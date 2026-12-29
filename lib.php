@@ -4734,6 +4734,79 @@ function maybe_seed_adultos_telegram(): void {
     } catch (Throwable $e) { /* nunca derruba a inicial */ }
 }
 
+// ---------- Pedido nº 392: leva HETERO garimpada (Telegram) ----------
+// Canais adultos hetero reais, verificados um a um em 2026-12-29 no
+// diretorio Telegram Grupos e na pagina oficial do t.me (nome, membros
+// e foto conferidos): criadoras com canal oficial de previas e canais
+// de casais/funk voltados ao publico masculino. Entram como GARIMPADOS
+// fixos, is_adult=1, platform='telegram', categoria 'Adulto 18+', na
+// secao Recentes (created_at = agora). Na insercao, cada link e sondado
+// (probe_invite le a pagina oficial do Telegram: nome, foto e descricao
+// reais); link quebrado ou sem foto real NAO entra. Curadoria dura:
+// so adulto legal; fora golpe, conteudo ilegal, vazado sem consentimento
+// e qualquer coisa envolvendo menor de idade (nomes com apelo a menor
+// foram excluidos do garimpo).
+function garimpados392_data(): array {
+    return [
+        ['Lari - Prévias +18', 'Adulto 18+', 'https://t.me/lari_previas_1009', '', 'Prévias diárias da Lari, amadora brasileira: fotos e vídeos de amostra todos os dias. Conteúdo +18, entrada proibida para menores de 18 anos.'],
+        ['Esila', 'Adulto 18+', 'https://t.me/+HVEKf4O0pTYxMGM8', '', 'Canal oficial da Esila: morena tatuada, conteúdo caseiro e real, com prévias grátis todo dia. Só para maiores de 18 anos.'],
+        ['Melisa', 'Adulto 18+', 'https://t.me/+RgJa2zxlM5k4Mzli', '', 'Canal oficial da Melisa: prévias grátis todo dia. Conteúdo adulto, só para maiores de 18 anos.'],
+        ['Prévias da Bia 🔥🔥', 'Adulto 18+', 'https://t.me/+8i0_I0D0oBU0ZmI5', '', 'Prévias da Bia: conteúdos pra alegrar a sua noite, sem restrições. Canal +18, só para maiores de 18 anos.'],
+        ['Mundo do Funk', 'Adulto 18+', 'https://t.me/+AK6kGujxq-8xMjkx', '', 'Mulheres dançando funk, de biquíni e lingerie: as melhores dançarinas e conteúdo provocante todo dia. Só para maiores de 18 anos.'],
+        ['Corno VIP Brasil', 'Adulto 18+', 'https://t.me/+O0rh-kMGHBVjOTcx', '', 'Conteúdos de casais reais e conversas adultas: espaço pra casais se divertirem, se inspirarem e trocarem experiências. Só para maiores de 18 anos.'],
+        ['🔒PRÉVIAS | EXCLUSIVO👑', 'Adulto 18+', 'https://t.me/mgbrasil18', '', 'Grupinho exclusivo de prévias da Laura Prado: conheça o conteúdo dela de perto. Só para maiores de 18 anos.'],
+    ];
+}
+function seed_garimpados392(): array {
+    $pdo = db();
+    $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
+    $uid = $st->fetchColumn();
+    if (!$uid) {
+        $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+        $uid = (int)$pdo->lastInsertId();
+    } else { $uid = (int)$uid; }
+    $inserted = 0; $skipped = 0;
+    $now = date('Y-m-d H:i:s');
+    $freeUntil = garimpado_fixed_until();
+    foreach (garimpados392_data() as [$name, $cat, $url, $photo, $desc]) {
+        $dup = $pdo->prepare("SELECT id FROM groups_whats WHERE invite_url = ? LIMIT 1");
+        $dup->execute([$url]);
+        if ($dup->fetch()) { $skipped++; continue; }
+        $probe = probe_invite($url);
+        if ($probe['verdict'] === 'broken') { $skipped++; continue; }
+        $probeName = trim((string)($probe['name'] ?? ''));
+        $genericNames = ['join group chat on telegram', 'telegram: join group chat', 'telegram: contact', 'telegram'];
+        if ($probeName !== '' && !in_array(mb_strtolower($probeName), $genericNames, true) && !str_starts_with(mb_strtolower($probeName), 'telegram: contact')) $name = $probeName;
+        $probePhoto = (string)($probe['photo_url'] ?? '');
+        if (str_contains($probePhoto, 'telegram.org/img')) $probePhoto = ''; // logo generico do Telegram nao e foto do grupo
+        if ($probePhoto !== '' && is_real_invite_photo($probePhoto)) $photo = $probePhoto;
+        if ($photo === '') { $skipped++; continue; } // foto obrigatoria
+        $probeDesc = trim((string)($probe['description'] ?? ''));
+        if ($probeDesc !== '' && mb_strlen($probeDesc) >= 30 && !str_contains(mb_strtolower($probeDesc), 'join group chat')) $desc = $probeDesc;
+        $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
+        try {
+            $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'telegram', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
+                ->execute([$uid, $name, $cat, $desc, $url, $photo, adult_orientation_210((string)$name, (string)$desc), $linkStatus, $now, $freeUntil, $now]);
+        } catch (Throwable $e392) {
+            try {
+                $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, 'telegram', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
+                    ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
+            } catch (Throwable $e392b) { $skipped++; continue; }
+        }
+        $inserted++;
+    }
+    return [$inserted, $skipped];
+}
+function maybe_seed_garimpados392(): void {
+    try {
+        if ((string)(setting_get('seed_garimpados392_done') ?? '') !== '') return;
+        seed_garimpados392();
+        setting_set('seed_garimpados392_done', date('Y-m-d H:i:s'));
+    } catch (Throwable $e) { /* nunca derruba a inicial */ }
+}
+
 // ---------- Pedido nº 156: quarta leva de grupos garimpados ----------
 // Mais 61 grupos reais garimpados em 2026-12-24 em diretorios publicos
 // (GruposBrasil, GruposdoWPP, OnGrupos e paginas oficiais dos grupos),
@@ -6172,7 +6245,7 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
         . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e($g['name']) . '</h3>'
         . ($paid ? '<p class="card-premium-row">' . premium_badge() . '</p>' : '')
         . '<p class="card-summary">' . e(card_summary($g)) . '</p>' . $stats . '</div></div>'
-        . '<a class="btn-join-card' . ($paid ? ' btn-join-premium' : '') . '" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=' . urlencode($origin) . '" rel="nofollow">Entrar no grupo</a></div></article>';
+        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=' . urlencode($origin) . '" rel="nofollow">Entrar no grupo</a></div></article>';
 }
 
 
@@ -6236,7 +6309,7 @@ function premium_card(array $g): string {
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
         . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
-        . '<a class="pcard-join" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=premium" rel="nofollow">' . icon_svg('message') . ' Entrar no grupo</a></div></article>';
+        . '<a class="pcard-join join-plat-' . group_platform($g) . '" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=premium" rel="nofollow">' . icon_svg('message') . ' Entrar no grupo</a></div></article>';
 }
 
 // Pedido nº 4: estatisticas do painel por plano.

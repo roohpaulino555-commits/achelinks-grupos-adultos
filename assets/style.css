@@ -748,3 +748,119 @@ img[width][height]{height:auto}
 .plat-wa{background:#e7f9ee;color:#0a7a42}
 .plat-tg{background:#e3f2fd;color:#1565c0}
 .plat-row a{display:inline-flex;align-items:center;gap:6px}
+
+/* ============================================================
+   Pedido nº 392 (dono, 2026-12-29): SITE TODO VERMELHO.
+   Tudo que era VERDE de marca/interface vira VERMELHO (#c10f1e,
+   vermelho da marca), inclusive a barra lateral (gaveta); botao
+   que nao combinar ganha fundo vermelho e fonte branca.
+   EXCECOES do pedido (NAO mudam):
+   - o fundo amarelo/dourado e a borda dourada do Premium (.pcard);
+   - os botoes/selos de PLATAFORMA nas cores deles: WhatsApp verde
+     (#25D366) e Telegram azul (#229ED9) — seletor grande da inicial
+     (.plat-big392) e o botao Entrar de cada cartao, que segue a
+     plataforma do grupo (.join-plat-whatsapp / .join-plat-telegram).
+   Este bloco fica no FIM do arquivo e usa !important pra vencer as
+   copias inline antigas do layout (que repetem o verde).
+   ============================================================ */
+:root{--green-btn:#c10f1e;--green-d:#8f0a16}
+.btn,.btn-sm{background:#c10f1e!important;color:#fff!important}
+.btn-publish-free{background:#c10f1e!important;color:#fff!important;border-color:#a50d1a!important}
+.search .btn{background:#c10f1e!important;color:#fff!important}
+.btn-divulgar{background:#c10f1e!important;color:#fff!important;box-shadow:0 4px 14px rgba(193,15,30,.4)!important}
+.btn-nav{background:#c10f1e!important;color:#fff!important}
+.btn-create{background:#c10f1e!important;color:#fff!important}
+.brand em{color:#c10f1e!important}
+.brand .dot{background:#c10f1e!important}
+section h2{border-left-color:#c10f1e!important}
+.ic-h2{color:#c10f1e!important}
+.ic-cat{color:#c10f1e!important}
+.cat-icon{background:#fdeeee!important;border-color:#f3c2c6!important}
+.bottom-nav a.b-center{color:#c10f1e!important}
+.bottom-nav a.b-center .b-icon{background:#c10f1e!important;box-shadow:0 6px 14px rgba(193,15,30,.45)!important}
+.btn-join{background:#fdeeee!important;color:#8f0a16!important}
+.btn-join-big,.btn-join-xl{background:#c10f1e!important;color:#fff!important;box-shadow:0 8px 20px rgba(193,15,30,.35)!important}
+.btn-join-card{background:#c10f1e!important;color:#fff!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
+.home-grid144 .btn-join-card{background:#c10f1e!important;color:#fff!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
+.pcard-join{background:#c10f1e!important;color:#fff!important;box-shadow:0 6px 16px rgba(193,15,30,.35)!important}
+.btn-join-card.join-plat-whatsapp,.home-grid144 .btn-join-card.join-plat-whatsapp{background:#25D366!important;color:#04331b!important;box-shadow:0 4px 12px rgba(37,211,102,.35)!important}
+.btn-join-card.join-plat-telegram,.home-grid144 .btn-join-card.join-plat-telegram{background:#229ED9!important;color:#fff!important;box-shadow:0 4px 12px rgba(34,158,217,.35)!important}
+.pcard-join.join-plat-whatsapp{background:#25D366!important;color:#04331b!important;box-shadow:0 6px 16px rgba(37,211,102,.35)!important}
+.pcard-join.join-plat-telegram{background:#229ED9!important;color:#fff!important;box-shadow:0 6px 16px rgba(34,158,217,.35)!important}
+.card-vip .btn-join,.card-paid .btn-join{background:#c10f1e!important;color:#fff!important}
+/* Gaveta lateral (barra lateral) em vermelho */
+.hamb-btn{background:#fdeeee!important}
+.hamb-btn span{background:#c10f1e!important}
+.drawer-overlay{background:rgba(40,6,10,.45)!important}
+.side-drawer{box-shadow:8px 0 28px rgba(90,8,18,.18)!important}
+.drawer-close{background:#fdeeee!important;color:#8f0a16!important}
+.drawer-block h3,.drawer-cats-title247{color:#c10f1e!important}
+.drawer-cat:active{background:#fdeeee!important}
+.drawer-expand{background:#c10f1e!important;color:#fff!important;border-color:#a50d1a!important}
+.drawer-rank247{background:#c10f1e!important;color:#fff!important;border-color:#a50d1a!important}
+.drawer-btn247{color:#fff!important}
+/* Rodape em vermelho (fundo escuro avermelhado, titulos em vermelho vivo) */
+.footer231{background:#17090b!important}
+.footer231-col h3{color:#e83a4a!important}
+.footer231-col a:active{color:#e83a4a!important}
+.footer231-legal{border-top-color:#36202a!important}
+/* Paginacao, ver mais, faq, detalhes */
+.pager-btn{background:#c10f1e!important;color:#fff!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
+.home-more summary{background:#fdeeee!important;color:#8f0a16!important;border-color:#f3c2c6!important}
+.faq-q::after{border-right-color:#c10f1e!important;border-bottom-color:#c10f1e!important}
+.faq-box[open]{border-color:#f3c2c6!important;background:#fffafa!important}
+.faq-q:active{background:#fdeeee!important}
+.detail-back{color:#c10f1e!important}
+.detail-cat{color:#8f0a16!important;border-color:#f3c2c6!important}
+.detail-stat strong{color:#c10f1e!important}
+.detail-hero{background:linear-gradient(180deg,#fdeeee,#fff)!important}
+.detail-promo{background:linear-gradient(180deg,#fdeeee,#fff7f7)!important;border-color:#f3c2c6!important}
+.type-caret{background:#c10f1e!important}
+/* Cabecalho, sino, painel do usuario */
+.btn-painel{background:#fdeeee!important;color:#8f0a16!important;border-color:#f3c2c6!important}
+.nav-bell{background:#fdeeee!important;color:#c10f1e!important}
+.bell-btn{background:#fdeeee!important;color:#8f0a16!important}
+.bell-fix{background:#c10f1e!important;color:#fff!important}
+.bell-sum206::after{color:#c10f1e!important}
+.panel-tabs a.on{background:#c10f1e!important;color:#fff!important}
+.stat-card{background:#fff7f7!important;border-color:#f3c2c6!important}
+.stat-card strong{color:#c10f1e!important}
+.mp-btn-primary{background:#c10f1e!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
+.mp-summary{background:#fdeeee!important;box-shadow:0 4px 16px rgba(193,15,30,.08)!important}
+.mp-stat-ic{color:#c10f1e!important;box-shadow:0 3px 10px rgba(193,15,30,.12)!important}
+.mp-divider{background:#f3c2c6!important}
+.mp-badge-free{background:#fdeeee!important;color:#8f0a16!important}
+.mp-btn-share{border-color:#c10f1e!important;color:#8f0a16!important}
+.mp-empty{border-color:#f3c2c6!important}
+.mp-empty .ic-empty{background:#fdeeee!important;color:#c10f1e!important}
+.mp-bar i{background:#c10f1e!important}
+.mp-hint{background:#fdeeee!important}
+.mp-rank192-off .mp-rank192-ic{color:#c10f1e!important}
+.mp-rank192-off .mp-rank192-arrow{color:#c10f1e!important}
+/* Cookies, cadastro, ofertas, sucesso */
+.ck176 a{color:#c10f1e!important}
+.ck176-ok{background:#c10f1e!important;color:#fff!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
+.ck176-cfg{color:#c10f1e!important}
+.photo-guide{border-color:#c10f1e!important;background:#fff7f7!important}
+.photo-guide strong{color:#c10f1e!important}
+.express-box{border-color:#c10f1e!important;background:#fdeeee!important}
+.ok{color:#8f0a16!important;background:#fdeeee!important}
+.adm-act-ok{background:#c10f1e!important;border-color:#c10f1e!important;color:#fff!important}
+.acts-compact .acts-count{background:#c10f1e!important}
+.acts-compact .acts-toggle{color:#c10f1e!important}
+.steps strong{color:#c10f1e!important}
+.empty-state .ic-empty{background:#fdeeee!important;color:#c10f1e!important}
+.card-round-img{border-color:#fdeeee!important}
+.card-v3 .card-stats strong{color:#c10f1e!important}
+.ori-slide211 a.ori-sel211 .cat-icon{background:#c10f1e!important;border-color:#a50d1a!important;box-shadow:0 4px 12px rgba(193,15,30,.4)!important}
+.ori-slide211 a.ori-sel211>span:last-child{color:#c10f1e!important}
+.bc-dot.on{background:#c10f1e!important}
+.adm-ic{color:#c10f1e!important}
+/* Pedido 392: botoes GRANDES de plataforma na inicial (cores deles) */
+.plat-big392{display:flex;gap:12px;margin-top:16px}
+.plat-btn392{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:19px 14px;border-radius:16px;font-size:1.2rem;font-weight:900;letter-spacing:.01em;text-decoration:none;line-height:1.15;text-align:center}
+.plat-wa392{background:#25D366;color:#04331b;box-shadow:0 8px 20px rgba(37,211,102,.4)}
+.plat-tg392{background:#229ED9;color:#fff;box-shadow:0 8px 20px rgba(34,158,217,.4)}
+.plat-btn392:active{transform:scale(.98)}
+.plat-btn392.on{outline:3px solid rgba(17,27,22,.6);outline-offset:2px}
+@media(max-width:380px){.plat-btn392{font-size:1.05rem;padding:17px 8px}}
