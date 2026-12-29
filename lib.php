@@ -5632,6 +5632,149 @@ function maybe_seed_garimpados400(): void {
 }
 
 
+// ---------- Pedido nº 400 (leva B): completar ~200 grupos ----------
+// Segunda onda da mineracao hetero de 2026-12-29: 76 WhatsApp
+// (HotClube paginas 5-10, A3Menage e GruposDePutaria) e 12
+// Telegram novos, mesma curadoria dura da leva A. Reusa a
+// insercao da leva A (garimpados400_insert_one): sonda oficial,
+// foto real obrigatoria, sem duplicar link. Lotes retomaveis
+// com cursor proprio (seed400b_cursor/seed400b_done).
+function garimpados400b_wa_data(): array {
+    return [
+        ['Prévias da Baiana', 'Adulto 18+', 'https://chat.whatsapp.com/DFgDSkJyzRr5vTj6w0O9VO', 'https://img.hotclube.com/groups/47l6js.webp', 'Prévias da criadora Baiana: conteúdo, chamadas de vídeo e acesso ao grupo VIP. Só para maiores de 18 anos.'],
+        ['Paiaços Ataca Novamente', 'Adulto 18+', 'https://chat.whatsapp.com/Jj4uS74OfzdDpMdV3ijPc0', 'https://img.hotclube.com/groups/4uf72y.webp', 'Grupo de mulheres, homens e casais que querem esquentar o clima com vídeos e nudes.'],
+        ['Hentai Brasil', 'Adulto 18+', 'https://chat.whatsapp.com/HFod0bfr1ZlBsDxEUCNVYK', 'https://img.hotclube.com/groups/er47n8.webp', 'Grupo de hentai e putaria: ficantes, sexo e figurinhas. Só para maiores de 18 anos.'],
+        ['Gozada Na Buceta', 'Adulto 18+', 'https://chat.whatsapp.com/F1srZyJKbZjDgl1xEkrRZa', 'https://img.hotclube.com/groups/onsdbv.webp', 'Amizade, diversão e putaria: troca de nudes e vídeos pornô. Só para maiores de 18 anos.'],
+        ['Vale Tudo', 'Adulto 18+', 'https://chat.whatsapp.com/L4WmNge69ZuLgoA1DxXbUe', 'https://img.hotclube.com/groups/s4jhb8.webp', 'Grupo de sexo liberado, só para maiores de 18 anos.'],
+        ['Anime Pornô (NUTZ_L10N)', 'Adulto 18+', 'https://chat.whatsapp.com/KjsXp7bKN3kJZ6idGeDzuk', 'https://img.hotclube.com/groups/j8fxxx.webp', 'Grupo de anime pornô e troca de vídeos, com festas temáticas. Só para maiores de 18 anos.'],
+        ['Se Joga Galera do PS', 'Adulto 18+', 'https://chat.whatsapp.com/KJkGzxRiyuj9Ydl1rr53VQ', 'https://img.hotclube.com/groups/tb386l.webp', 'Grupo adulto que vale tudo até putaria. Só para maiores de 18 anos.'],
+        ['Hot Love', 'Adulto 18+', 'https://chat.whatsapp.com/J3iVY3yGLNGKA4VWAAje0S', 'https://img.hotclube.com/groups/3ehcwd.webp', 'Grupo de uma mulher adulta com nudes no privado. Conteúdo pornográfico, só para maiores de 18 anos.'],
+        ['Cornolândia Brasileira', 'Adulto 18+', 'https://chat.whatsapp.com/HdtO3US2XEpBoIVwSi1ELz', 'https://img.hotclube.com/groups/0tjqhp.webp', 'Grupo adulto para cornos e quem tem esse fetiche: nudes das esposas e encontros. Só para maiores de 18 anos.'],
+        ['Redtube', 'Adulto 18+', 'https://chat.whatsapp.com/KVZei4Oi9E5FWakrGWEHnU', 'https://img.hotclube.com/groups/ap2211.webp', 'Grupo adulto de putaria: fotos, nudes e vídeos pornô.'],
+        ['Desejo e Tentação', 'Adulto 18+', 'https://chat.whatsapp.com/Gg6WZ5XMeIg1YwJpHmwVJQ', 'https://img.hotclube.com/groups/rp22x4.webp', 'Grupo adulto para falar de sexo e putaria sem vergonha e achar parceiro: vídeos eróticos e putaria 24h. Só para maiores de 18 anos.'],
+        ['Muito Sexo Mulheres de Arapiraca', 'Adulto 18+', 'https://chat.whatsapp.com/KQtglEtEXME5ad55mdfARM', '', 'Grupo para homens que gostam de ver mulheres se exibindo online. Só para maiores de 18 anos.'],
+        ['22Bolsonaro', 'Adulto 18+', 'https://chat.whatsapp.com/Dh1WiqSxLowAUqBunYTEv4', '', 'Grupo pornô para novas amizades, casais e encontros sem compromisso, com troca de nudes. Só para maiores de 18 anos.'],
+        ['Putaria da Cris', 'Adulto 18+', 'https://chat.whatsapp.com/Ec9psvYpae18ImH6zhwsER', 'https://img.hotclube.com/groups/yzxpan.webp', 'Grupo adulto da Cris para conversar e trocar nudes, incluindo os dela. Só para maiores de 18 anos.'],
+        ['Central das Meninas', 'Adulto 18+', 'https://chat.whatsapp.com/DI8X3St8ATkHlmM4XVF1Xc', '', 'Grupo de putaria 24h: conversa quente, amizade, conexão e paquera. Só para maiores de 18 anos.'],
+        ['Goianos Mil Grau', 'Adulto 18+', 'https://chat.whatsapp.com/FUSRSON7lYZAszYegqg6hG', 'https://img.hotclube.com/groups/mhf07y.webp', 'Grupo adulto para quem ama safadeza no WhatsApp. Só para maiores de 18 anos.'],
+        ['Publix Digital', 'Adulto 18+', 'https://chat.whatsapp.com/HqFlDoizlCi0iHasPOduTs', 'https://img.hotclube.com/groups/1dlt2s.webp', 'Vídeos amadores de sexo, conversa, putaria e mulheres online: pornô caseiro. Só para maiores de 18 anos.'],
+        ['VIP Desejos Proibidos', 'Adulto 18+', 'https://chat.whatsapp.com/LjF6r0tB6sTBHwpnZGKyar', 'https://img.hotclube.com/groups/e626r3.webp', 'Portal secreto de prazer: conteúdo proibido intenso e chamadas quentes privadas. Só para maiores de 18 anos.'],
+        ['The Land of Hentai', 'Adulto 18+', 'https://chat.whatsapp.com/CXQuan8PKEwFYsDyodsXzH', 'https://img.hotclube.com/groups/eg2vvh.webp', 'Grupo para desenhar, se divertir e compartilhar conteúdo NSFW. Só para maiores de 18 anos.'],
+        ['Hentai SS1', 'Adulto 18+', 'https://chat.whatsapp.com/FQzwFBuWy3t3UgOnhRoNyy', 'https://img.hotclube.com/groups/cfbucd.webp', 'Grupo de conteúdo hentai (2D/3D): fotos, vídeos, figurinhas e packs. Só para maiores de 18 anos.'],
+        ['Amizades', 'Adulto 18+', 'https://chat.whatsapp.com/EOJDYMQgvuQJh2q9k6UlC1', 'https://img.hotclube.com/groups/yi55o9.webp', 'Grupo de putaria sem fim, com mulheres safadas loucas por sexo. Só para maiores de 18 anos.'],
+        ['Algo Casual', 'Adulto 18+', 'https://chat.whatsapp.com/JuE3GTSD1ts2h9IAmXm4EM', 'https://img.hotclube.com/groups/i3ds5a.webp', 'Grupo adulto para relações sem compromisso, conhecer gente nova e achar um amor. Só para maiores de 18 anos.'],
+        ['Sem Limites', 'Adulto 18+', 'https://chat.whatsapp.com/F5xo0kKFGGaAhOEhy3vSI9', 'https://img.hotclube.com/groups/ghutz7.webp', 'Grupo de sexo anal e fisting para diversão e fetiche diferente em encontros casuais. Só para maiores de 18 anos.'],
+        ['Cabaré 24h', 'Adulto 18+', 'https://chat.whatsapp.com/BusN16bzu9FBwe6VwAdVJH', 'https://img.hotclube.com/groups/jjvlok.webp', 'Grupo de putaria de Recife-PE: nudes e conteúdo adulto liberados, também para quem gosta de exibir a parceira. Só para maiores de 18 anos.'],
+        ['Eu Quero Gozar', 'Adulto 18+', 'https://chat.whatsapp.com/IKKQnv5WGnT2fzyPpAQSQ2', 'https://img.hotclube.com/groups/xrj4p3.webp', 'Grupo de putaria para uma boa safadeza. Só para maiores de 18 anos.'],
+        ['Exibicionismo e Atração', 'Adulto 18+', 'https://chat.whatsapp.com/CLYXaS43cQ7KbexlpVHu2q', 'https://img.hotclube.com/groups/3jlfmv.webp', 'Grupo de exibicionismo com mulheres lindas: um dos maiores grupos de nudes de amadoras gostosas. Só para maiores de 18 anos.'],
+        ['Sua Putinha (Packs)', 'Adulto 18+', 'https://chat.whatsapp.com/I5Ca2BbLiBmBrEOOCgDMyL', 'https://img.hotclube.com/groups/s989n8.webp', 'Criadora que envia as próprias fotos e vídeos nus e vende os próprios packs. Só para maiores de 18 anos.'],
+        ['Cabaré dos Stickers', 'Adulto 18+', 'https://chat.whatsapp.com/JoGBVZOUvPU2jR2PVJSbNb', '', 'Grupo de piadas e figurinhas com conteúdo adulto, memes e zoeira. Só para maiores de 18 anos.'],
+        ['Bucetas Oncinhas', 'Adulto 18+', 'https://chat.whatsapp.com/Jzz5Rjb9lXEEvj9VzygHO6', '', 'Grupo de putaria e vendas online, só para gozar e se divertir, com mulheres quentes. Só para maiores de 18 anos.'],
+        ['Cantinho da Safada', 'Adulto 18+', 'https://chat.whatsapp.com/GsIrmcImWIuKfPjmcjmute', '', 'Grupo de putaria e vendas online com mulheres quentes. Só para maiores de 18 anos.'],
+        ['La Casa dos Stickers', 'Adulto 18+', 'https://chat.whatsapp.com/DEgeR6Kpp8dCUwuBlViQVX', 'https://img.hotclube.com/groups/watz1s.webp', 'Grupo antigo de cara nova: conversa, troca de figurinhas, memes, áudios e conteúdo adulto. Só para maiores de 18 anos.'],
+        ['Figurinhas e Putaria 18', 'Adulto 18+', 'https://chat.whatsapp.com/E06eMROOKuNEUa7ewU5wJ1', 'https://img.hotclube.com/groups/rupnyd.webp', 'Grupo para trocar figurinhas de putaria e fazer amizades: só figurinhas. Só para maiores de 18 anos.'],
+        ['Divulgação 307', 'Adulto 18+', 'https://chat.whatsapp.com/H8sqCybSIkVGs174mLYPEZ', 'https://img.hotclube.com/groups/9ca7kv.webp', 'Grupo adulto +18: mulheres peitudas lindas, sexo real, chamadas de vídeo em grupo e vídeos caseiros.'],
+        ['Hentai e Animes', 'Adulto 18+', 'https://chat.whatsapp.com/KdYjSqtNzFd0V3PY7X1Rgg', '', 'Grupo adulto de hentai e anime: envie conteúdo para receber conteúdo. Só para maiores de 18 anos.'],
+        ['Putaria 24H', 'Adulto 18+', 'https://chat.whatsapp.com/LrdWVfOXey92EHppJkupqt', 'https://img.hotclube.com/groups/qk40f9.webp', 'Grupo de putaria 24 horas. Só para maiores de 18 anos.'],
+        ['Close Prévias', 'Adulto 18+', 'https://chat.whatsapp.com/BqbqTslSGxv2Ga9tCXgh5J', 'https://img.hotclube.com/groups/3p2vgq.webp', 'Prévias da Tati: putaria garantida, fakes proibidos. Só para maiores de 18 anos.'],
+        ['Ebony Big Ass', 'Adulto 18+', 'https://chat.whatsapp.com/DcurgZigYGB3fXUaofyBOr', 'https://img.hotclube.com/groups/xkhvl6.webp', 'Grupo de fotos e vídeos íntimos de mulheres negras de bumbum grande. Só para maiores de 18 anos.'],
+        ['Fode Minha Esposa?', 'Adulto 18+', 'https://chat.whatsapp.com/JP5AXTLe0BvDTTk92bwMUG', 'https://img.hotclube.com/groups/bhvng7.webp', 'Grupo de safadeza, aberto das 19:30 às 03:00, com fotos e vídeos íntimos em visualização única. Só para maiores de 18 anos.'],
+        ['Morena Baixinha', 'Adulto 18+', 'https://chat.whatsapp.com/FOHRrqiVLEO4FRhFljNRB6', 'https://img.hotclube.com/groups/9gzwat.webp', 'Grupo VIP baiano de putaria e prévias: putaria liberada. Só para maiores de 18 anos.'],
+        ['Lorinhas Sapecas', 'Adulto 18+', 'https://chat.whatsapp.com/BInn1TsWE11DSL2pnabC87', 'https://img.hotclube.com/groups/5a990j.webp', 'Grupo de safadeza, aberto das 19:30 às 03:00, com fotos e vídeos íntimos em visualização única. Só para maiores de 18 anos.'],
+        ['As Proibidas', 'Adulto 18+', 'https://chat.whatsapp.com/BzY3XvtE2fS0qeI6KgQOyW', '', 'Grupo de mulheres casadas com conteúdo exclusivo para assinantes: o que acontece entre nós, fica entre nós.'],
+        ['Swing Festival Liberal', 'Adulto 18+', 'https://chat.whatsapp.com/IdYk56o6wvAKEEyFZhUPPg', 'https://img.hotclube.com/groups/ff4epq.webp', 'Grupo de exibição para casais e solteiros: interaja com respeito.'],
+        ['Putaria +18 (Chat Aberto)', 'Adulto 18+', 'https://chat.whatsapp.com/LD7C03rsXh2KrD3BSBkjk1', 'https://img.hotclube.com/groups/edopkc.webp', 'Grupo novo de conteúdo +18: chat livre e pornô à vontade, para diversão e tesão.'],
+        ['Mulheres 24 Horas (Privado)', 'Adulto 18+', 'https://chat.whatsapp.com/CjXcG1gDJBW1Z7fDLTFGiq', 'https://img.hotclube.com/groups/hmf9ta.webp', 'Putaria sem limites: fotos sensuais e vídeos provocantes. Só para maiores de 18 anos.'],
+        ['Casais Reais InTenSe', 'Adulto 18+', 'https://chat.whatsapp.com/BiUocGLg0s072oRh7i4vHg', '', 'Grupo de casais e swing da comunidade InTenSe.HoT (Diadema/SP): troca de casais, ménage e encontros liberais. Só para maiores de 18 anos.'],
+        ['Casal de Maceió A3Menage', 'Adulto 18+', 'https://chat.whatsapp.com/JJ2ifxeIxR8FDymo9EZ0rb', '', 'Casal de Maceió/AL procura encontros, ménage e troca de casais. Só para maiores de 18 anos.'],
+        ['Putaria 24H (2)', 'Adulto 18+', 'https://chat.whatsapp.com/EChWbnJdSliB3XcAevpIgq', '', 'Grupo só de putaria; proibido conteúdo com menor, briga, golpe e racismo. Só para maiores de 18 anos.'],
+        ['Bate Papo e Figurinhas 2026', 'Adulto 18+', 'https://chat.whatsapp.com/JOUN7am1hs8G6NJEUNzpS2', '', 'Grupo de bate-papo e figurinhas atualizado: figurinhas o dia todo, vídeos, fotos e muita conversa.'],
+        ['O Cabaré da Loira', 'Adulto 18+', 'https://chat.whatsapp.com/JFUdEkRsZ9GEg5a3Qo47DX', '', 'Figurinhas 18+, vídeos, conversa e diversão.'],
+        ['Pornô 24 Horas', 'Adulto 18+', 'https://chat.whatsapp.com/H5DZXNcNGWEEVfgbPrN2ME', '', 'Grupo aberto para fotos e vídeos em visualização única; nada contra a lei.'],
+        ['Putaria da Isa', 'Adulto 18+', 'https://chat.whatsapp.com/K6lrRJqlX49AaEF8K5TFfK', '', 'Grupo de putaria da Isa, exclusivo +18. Menores proibidos.'],
+        ['Grupo das Gostosas', 'Adulto 18+', 'https://chat.whatsapp.com/D0ws4Wg2EUL6HWKbpUtEGW', '', 'Vale tudo, menos menor de idade: respeite as pessoas do grupo.'],
+        ['Putaria da Let', 'Adulto 18+', 'https://chat.whatsapp.com/DDwoCNZiw3Z3yYaP8QEJdJ', '', 'Grupo da Letícia recebendo membros novos para conhecê-la melhor.'],
+        ['Putaria 24h (3)', 'Adulto 18+', 'https://chat.whatsapp.com/ESj8qNxwQdK4wb9dwlGrIa', '', 'Vale qualquer tipo de hentai ou pornô; sem invadir PV, vendas ou preconceito.'],
+        ['Os Piratas 2', 'Adulto 18+', 'https://chat.whatsapp.com/IMxuzilQU4VCDjfkD5HJNK', '', 'Figurinhas adultas o dia todo, bot com jogos e música, vídeos e fotos depois das 21h.'],
+        ['Navio Fantasia', 'Adulto 18+', 'https://chat.whatsapp.com/LszraAP5t7vGxw1Y1dIUfN', '', 'Figurinhas e vídeos adultos, chat 24h, bot com jogos e música.'],
+        ['Putaria Todo Dia', 'Adulto 18+', 'https://chat.whatsapp.com/D69jkDAAlXqBkAnuAHoCzY', '', 'Putaria sem limites; proibido conteúdo com menor, gore, golpe e spam.'],
+        ['Putaria Quente', 'Adulto 18+', 'https://chat.whatsapp.com/LTfbvbCvIwaAzYxxwagPEA', '', 'Grupo de vendas com muita putaria, para curtir e se divertir.'],
+        ['Gothic Curves', 'Adulto 18+', 'https://chat.whatsapp.com/Hu2qvkGbWpKCF4oXTOIHPu', '', 'Grupo de estética pornô gótica/emo/punk; sem gore, scat ou conteúdo degradante, sem menores.'],
+        ['Bate Papo, Figurinhas e Putaria', 'Adulto 18+', 'https://chat.whatsapp.com/CtUXlj2F3JfJP1FOaPJTMu', '', 'Espaço só para adultos: conversa, troca e interação, livre e descontraído.'],
+        ['Área Restrita', 'Adulto 18+', 'https://chat.whatsapp.com/FCVcMtRNhAj4TJhCtqQqdp', '', 'Troca de vídeos eróticos, venda de produtos eróticos e jogos; sem pedofilia, racismo ou invasão de PV.'],
+        ['Pornolândia Brasil', 'Adulto 18+', 'https://chat.whatsapp.com/BfqWmoTZbe286nABVhD7A1', '', 'Grupo oficial 18+ com regras: respeito acima de tudo, sem brigas.'],
+        ['Sexo de Escorpião', 'Adulto 18+', 'https://chat.whatsapp.com/HriTajlRGUt4fNVpzQgQ89', '', 'Grupo livre: pode enviar de tudo, pornô, hentai, vídeos e fotos em visualização única.'],
+        ['Grupo de Figurinhas', 'Adulto 18+', 'https://chat.whatsapp.com/GnjZKaG8PCZDib5iT7ccPD', '', 'Grupo adulto de troca de figurinhas para se divertir e matar o tédio.'],
+        ['Navio Fantasia 2', 'Adulto 18+', 'https://chat.whatsapp.com/HMHV27rW1xnI1wMG6mS8uQ', '', 'Melhores vídeos, figurinhas adultas, chat livre e contos eróticos diários.'],
+        ['Boteco dos Stickers Oficial', 'Adulto 18+', 'https://chat.whatsapp.com/EaA8alPOFIm1XbKlbLSwkU', '', 'Grupo grande e ativo: figurinhas top diárias, vídeos, memes e bot de música.'],
+        ['Putaria Sem Limites', 'Adulto 18+', 'https://chat.whatsapp.com/KGK0BXK2zLLDInY5FFdtFV', '', 'A safadeza corre solta: memes, jogos, paquera e muito conteúdo adulto, sem julgamento.'],
+        ['Marih Packs', 'Adulto 18+', 'https://chat.whatsapp.com/KIowQfEJZGLGgjUqxnJIZq', '', 'Marih vende os próprios packs de fotos; membros viram clientes pelo PV.'],
+        ['Boteco dos Stickers +', 'Adulto 18+', 'https://chat.whatsapp.com/JSsBrLdIdRW2Pa0CyNvrLj', '', 'Grupo reativado: figurinhas, vídeos e memes; nudes e vídeos 18+ em horário marcado.'],
+        ['Putaria no Sigilo', 'Adulto 18+', 'https://chat.whatsapp.com/LtkER6z7NMoFSyQq62XX1b', '', 'Grupo de putaria com ambiente organizado e respeitoso.'],
+        ['Clube de Figurinhas', 'Adulto 18+', 'https://chat.whatsapp.com/Kpk2nrugl1uG9TJj3a3nx4', '', 'Clube de figurinhas: cabaré depois das 22h, as melhores figurinhas do WhatsApp.'],
+        ['Putaria 2', 'Adulto 18+', 'https://chat.whatsapp.com/DC0oKjL43f75HlF1yH5IoV', '', 'Putaria 24 horas: chat aberto para falar de putaria.'],
+        ['Putaria Liberal', 'Adulto 18+', 'https://chat.whatsapp.com/If2ktmM9kugHQvhp7ENynx', '', 'Grupo de putaria liberal com muitos vídeos excitantes.'],
+        ['Putaria Sem Limite', 'Adulto 18+', 'https://chat.whatsapp.com/BHZIh81Xb6pD8vyK1mOxAZ', '', 'Fotos e vídeos só em visualização única. Menores proibidos.'],
+        ['Puteiro do NJ', 'Adulto 18+', 'https://chat.whatsapp.com/DyKfmM9YPoHE0JChcQJZMW', '', 'Grupo novo: vídeos quentes e figurinhas 24h, com bot completo.'],
+        ['Putaria BR 2.0', 'Adulto 18+', 'https://chat.whatsapp.com/FqRhXpDb9CR2ruWjfAFDpS', '', 'Grupo de putaria brasileira: links de grupos permitidos (reciprocidade).'],
+    ];
+}
+function garimpados400b_tg_data(): array {
+    return [
+        ['Mundo do Funk', 'Adulto 18+', 'https://t.me/+XE_GQ8tHZCNiZTdh', '', 'Mulheres dançando funk e mostrando a raba: dançarinas de biquíni, lingerie e nuas.'],
+        ['Góticas Foguentas', 'Adulto 18+', 'https://t.me/+oE8XSgcvufU3NDk5', '', 'Canal +18 de góticas foguentas.'],
+        ['Anal Brutal', 'Adulto 18+', 'https://t.me/+YNBUajFxBgkyMDcx', '', 'Conteúdo adulto selecionado com atualizações diárias; completo no VIP.'],
+        ['Corno VIP Brasil', 'Adulto 18+', 'https://t.me/+O0rh-kMGHBVjOTcx', '', 'Conteúdos de casais reais e conversas adultas: espaço para casais se divertirem e se inspirarem.'],
+        ['Clube Conteúdo VIP — Amadoras Brasil +18', 'Adulto 18+', 'https://t.me/clubeconteudovip', '', 'Prévias de amadoras brasileiras; conteúdo completo no VIP.'],
+        ['Mulher Sensual', 'Adulto 18+', 'https://t.me/sensual6969', '', 'Canal adulto brasileiro de mulher sensual.'],
+        ['Coroas Caseiras Prévias', 'Adulto 18+', 'https://t.me/+povjK6lfBHE2OWRh', '', 'Prévias de coroas caseiras brasileiras.'],
+        ['Mundo do Funk (Dançarinas)', 'Adulto 18+', 'https://t.me/+AK6kGujxq-8xMjkx', '', 'Mulheres dançando funk: dançarinas e rabudas de biquíni, lingerie e nuas.'],
+        ['Sexo Total', 'Adulto 18+', 'https://t.me/loirasrosinhas', '', 'Canal +18 de pornô amador: loiras em fotos e vídeos.'],
+        ['Garota BR', 'Adulto 18+', 'https://t.me/GarotaBrOfc', '', 'Vídeos curtos verticais de criadoras brasileiras: feed adulto em português.'],
+        ['Casadas Baianas', 'Adulto 18+', 'https://t.me/BahiaMundoliberal', '', 'Canal de casadas baianas do meio liberal e swing.'],
+        ['Confraria dos Cornos', 'Adulto 18+', 'https://t.me/+HKNLzsGVUtozMWQ5', '', 'Comunidade de cornos: humor e relatos de quem já foi traído.'],
+    ];
+}
+function garimpados400b_all_data(): array {
+    $all = [];
+    foreach (garimpados400b_wa_data() as $r) $all[] = ['whatsapp', $r];
+    foreach (garimpados400b_tg_data() as $r) $all[] = ['telegram', $r];
+    return $all;
+}
+function seed_garimpados400b_step(int $limit = 8): array {
+    $all = garimpados400b_all_data();
+    $total = count($all);
+    $cursor = (int)(setting_get('seed400b_cursor') ?? 0);
+    if ($cursor >= $total) { setting_set('seed400b_done', date('Y-m-d H:i:s')); return [0, 0, true]; }
+    $uid = garimpados400_uid();
+    $done = 0; $ins = 0;
+    while ($done < $limit && $cursor < $total) {
+        [$platform, $row] = $all[$cursor];
+        $cursor++;
+        try { if (garimpados400_insert_one($platform, $row, $uid) === 'ins') $ins++; } catch (Throwable $e) {}
+        $done++;
+        setting_set('seed400b_cursor', (string)$cursor);
+    }
+    $finished = $cursor >= $total;
+    if ($finished) setting_set('seed400b_done', date('Y-m-d H:i:s'));
+    return [$done, $ins, $finished];
+}
+function seed_garimpados400b(): array {
+    $ins = 0; $proc = 0; $guard = 0;
+    while ($guard++ < 40) {
+        [$d, $i, $fin] = seed_garimpados400b_step(10);
+        $proc += $d; $ins += $i;
+        if ($fin || $d === 0) break;
+    }
+    return [$ins, $proc - $ins];
+}
+function maybe_seed_garimpados400b(): void {
+    try {
+        if ((string)(setting_get('seed400b_done') ?? '') !== '') return;
+        seed_garimpados400b_step(8);
+    } catch (Throwable $e) { /* nunca derruba a inicial */ }
+}
+
 // ---------- Pedido nº 160: foto real de TODOS os grupos sem foto ----------
 // Causa do problema: as levas de garimpagem (principalmente a 4ª, nº 156)
 // traziam photo='' no dado garimpado de varios grupos e a insercao
