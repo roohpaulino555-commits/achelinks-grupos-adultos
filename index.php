@@ -369,7 +369,8 @@ if ($p === 'home') {
     maybe_seed_garimpados400();
     maybe_seed_garimpados400b();
     maybe_seed_garimpados400c();
-    maybe_seed_garimpados400d(); // Pedido 400: mineracao hetero ate ~200 grupos (WhatsApp + Telegram, so com foto)
+    maybe_seed_garimpados400d();
+    maybe_seed_garimpados400e(); // Pedido 400: mineracao hetero ate ~200 grupos (WhatsApp + Telegram, so com foto)
     backfill_platforms_adultos(); // grava a plataforma (whatsapp/telegram) dos grupos
     maybe_backfill_photos_160(); // pedido nº 160: varredura da foto real dos grupos sem foto, em lotes, com marcador
     process_free_expiry(20); // pedido nº 5: avisos de dia gratis acabando / grupo saiu do ar

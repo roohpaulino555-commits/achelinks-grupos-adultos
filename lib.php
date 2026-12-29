@@ -5960,6 +5960,53 @@ function maybe_seed_garimpados400d(): void {
     } catch (Throwable $e) { /* nunca derruba a inicial */ }
 }
 
+// ---------- Pedido nº 400 (leva E): Telegram paginas 13-20 ----------
+// 5 canais do GruposBrasil Telegram (pags. 13-20), verificados
+// com nome e foto. Fecha a mineracao dos ~200 grupos.
+// Lotes proprios (seed400e_cursor/seed400e_done).
+function garimpados400e_tg_data(): array {
+    return [
+        ['Isa Camargo Prévias', 'Adulto 18+', 'https://t.me/+8Qs3Jfci5mJkYmUx', '', 'Canal de prévias da Isa Camargo: acompanhe as atualizações dela.'],
+        ['OnlyPreviaHot', 'Adulto 18+', 'https://t.me/+0pGx_MmMFXc0MTRk', '', 'Conteúdo adulto quente: nudes, vídeos explícitos e putaria diária. Só para maiores de 18 anos.'],
+        ['Hentai Prime', 'Adulto 18+', 'https://t.me/+BecQzmb9z-Q1MTEx', '', 'Canal de animação hentai adulta: hentai, mangás e vídeos 3D +18 com atualizações diárias.'],
+        ['Cabaré da Bella', 'Adulto 18+', 'https://t.me/+xZUeiGWQ-Vs4NjFh', '', 'Grupo cabaré +18 exclusivo e sem censura: melhores conteúdos, mídias e conversas adultas.'],
+        ['Apenas Plugs', 'Adulto 18+', 'https://t.me/+bImEl_0A1X40ZDVh', '', 'Grupo que compartilha só vídeos adultos de mulheres usando plugs e consolos.'],
+    ];
+}
+function seed_garimpados400e_step(int $limit = 8): array {
+    $all = garimpados400e_tg_data();
+    $total = count($all);
+    $cursor = (int)(setting_get('seed400e_cursor') ?? 0);
+    if ($cursor >= $total) { setting_set('seed400e_done', date('Y-m-d H:i:s')); return [0, 0, true]; }
+    $uid = garimpados400_uid();
+    $done = 0; $ins = 0;
+    while ($done < $limit && $cursor < $total) {
+        $row = $all[$cursor];
+        $cursor++;
+        try { if (garimpados400_insert_one('telegram', $row, $uid) === 'ins') $ins++; } catch (Throwable $e) {}
+        $done++;
+        setting_set('seed400e_cursor', (string)$cursor);
+    }
+    $finished = $cursor >= $total;
+    if ($finished) setting_set('seed400e_done', date('Y-m-d H:i:s'));
+    return [$done, $ins, $finished];
+}
+function seed_garimpados400e(): array {
+    $ins = 0; $proc = 0; $guard = 0;
+    while ($guard++ < 20) {
+        [$d, $i, $fin] = seed_garimpados400e_step(10);
+        $proc += $d; $ins += $i;
+        if ($fin || $d === 0) break;
+    }
+    return [$ins, $proc - $ins];
+}
+function maybe_seed_garimpados400e(): void {
+    try {
+        if ((string)(setting_get('seed400e_done') ?? '') !== '') return;
+        seed_garimpados400e_step(8);
+    } catch (Throwable $e) { /* nunca derruba a inicial */ }
+}
+
 // ---------- Pedido nº 160: foto real de TODOS os grupos sem foto ----------
 // Causa do problema: as levas de garimpagem (principalmente a 4ª, nº 156)
 // traziam photo='' no dado garimpado de varios grupos e a insercao
