@@ -1815,7 +1815,12 @@ function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
 function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); if ($slot === 'painel_banner') painel_banner_seed_424(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
-function smartlink_partner_button_396(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
+function smartlink_partner_button_396(): string { return ''; }
+// Pedido nº 426 (dono, 2026-12-29): a caixinha 'Conteudo parceiro' do
+// nº 396 SAIU — ela era um botao/link com a URL do Smartlink na inicial,
+// e a regra final do nº 426 e que o Smartlink fica em UM lugar so do
+// site inteiro: o botao Entrar da PAGINA DO GRUPO. A funcao fica como
+// devolvedora de '' pra qualquer chamada antiga nao ressuscitar o botao.
 // Pedido nº 409 (dono, 2026-12-29): SUBSTITUI a restricao do nº 396 — o
 // Smartlink (zona 33180030, URL do campo adsterra_smartlink do admin) agora
 // entra em TODOS os botoes/links de grupo do site (todo <a> com destino
@@ -1849,7 +1854,21 @@ function smartlink_partner_button_396(): string { if (ads_excluded_area_414() ||
 // Exclusoes inalteradas: portao +18 (nº 414) e painel do usuario
 // (nº 411, com a excecao do banner do nº 424) seguem sem Smartlink —
 // esta funcao devolve '' neles.
-function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\']");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
+// Pedido nº 426 (dono, 2026-12-29): REGRA FINAL, ampliando o nº 425 —
+// o Smartlink fica em UM lugar so do site inteiro: o botao ENTRAR da
+// PAGINA DO GRUPO (o clique de entrar no grupo de verdade). Fora dele,
+// NENHUM botao ou link do site carrega o Smartlink: nem cards (nº 425),
+// nem botoes de entrar dos cartoes do Ranking, nem grupos relacionados,
+// nem menu lateral (impulsionados do nº 422), nem Premium, nem a
+// caixinha parceira da inicial (removida acima). Tecnicamente: (1) esta
+// funcao so devolve o script na rota ?p=grupo — em qualquer outra
+// pagina ela devolve '' e o script nem entra no HTML; (2) o seletor
+// casa SO o botao Entrar marcado com data-smartlink-entrar426 na
+// pagina do grupo (os dois botoes Entrar dela, topo e fim das secoes)
+// — nenhum outro link ?p=entrar, presente ou futuro, dispara.
+// Comportamento no clique certo segue o do nº 409: o grupo abre normal
+// na aba atual e o Smartlink abre junto numa outra aba.
+function smartlink_group_script_409(): string { if ((string)($_GET['p'] ?? '') !== 'grupo') return ''; if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire426(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as426=document.querySelectorAll("a[data-smartlink-entrar426]");for(var i426=0;i426<as426.length;i426++){as426[i426].addEventListener("click",fire426);}})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1892,7 +1911,7 @@ function adsterra_zones_408(): array { return [
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'painel_banner' => 'Painel do usuário — UM banner de impressão entre o cartão do grupo e o bloco verde "Por que destacar" (EXCEÇÃO do nº 424 ao nº 411; formato de banner, ex. 320x50 ou 300x250; SÓ este banner entra no painel — popunder, Smartlink e os demais formatos seguem proibidos lá)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — SOMENTE no botão Entrar da página do grupo (nº 409/410; nº 425 cancelou o nº 417: o botão Ver grupo dos cartões NÃO dispara Smartlink, o clique abre só a página do grupo) + botão parceiro da inicial',
+ 'smartlink' => 'Smartlink (Direct Link) — SOMENTE no botão Entrar da página do grupo (nº 409/410; nº 425 cancelou o nº 417 e o nº 426 é a regra final: em nenhum outro botão ou link do site — cards, Ranking, relacionados, menu lateral, Premium ou inicial — o Smartlink dispara)',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
