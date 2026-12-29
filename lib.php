@@ -54,7 +54,20 @@ function security_headers(): void {
     $frameAncestors = $isAdminArea ? "'self'" : "'self' https:";
     // Pedido nº 109: checkout PROPRIO com Pix — nenhum formulario posta pra
     // fora do site, entao o form-action volta a ser so 'self'.
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors {$frameAncestors}; base-uri 'self'; form-action 'self'");
+    // Pedido nº 407 (dono, 2026-12-29): CAUSA RAIZ dos anuncios salvos que
+    // NAO apareciam — este CSP com script-src 'self' BLOQUEAVA no navegador
+    // todos os scripts EXTERNOS da Adsterra (carwheelcn.com/sufae.com), e o
+    // default-src 'self' bloqueava os iframes de anuncio que eles criam.
+    // So o Smartlink aparecia, porque ele e um LINK comum, nao script.
+    // Correcao: nas paginas PUBLICAS deste site (que monetiza com Adsterra,
+    // SEM AdSense), o CSP libera scripts/iframes/conexoes https: de redes de
+    // anuncio; a area ADMIN segue com o CSP ESTRITO antigo (admin nao exibe
+    // anuncio nenhum).
+    if ($isAdminArea) {
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors {$frameAncestors}; base-uri 'self'; form-action 'self'");
+    } else {
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; font-src 'self' data: https:; frame-src 'self' https:; child-src 'self' https: blob:; connect-src 'self' https: wss:; media-src 'self' https: blob: data:; worker-src 'self' blob:; frame-ancestors {$frameAncestors}; base-uri 'self'; form-action 'self'");
+    }
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
         header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     }
@@ -1755,7 +1768,10 @@ function adsterra_smartlink_url_396(): string { return 'https://full-measure.org
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
 function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
 function smartlink_partner_button_396(): string { if (!ads_consent_ok()) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
-function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'meio') { $h = ''; foreach (['meio_native','meio_banner'] as $sub395) { $c395 = adsterra_code($sub395); if ($c395 !== '') $h .= '<div class="adsterra-slot adsterra-' . e($sub395) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $c395 . '</div>'; } return $h; } $code = adsterra_code($slot); if ($code === '') return ''; return '<div class="adsterra-slot adsterra-' . e($slot) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $code . '</div>'; }
+function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; // Pedido nº 407: espaco RESERVADO e VISIVEL em cada posicao (altura minima do formato + rotulo discreto "Publicidade"), pra caixa existir na pagina renderizada mesmo antes do script preencher e pra conferência visual ser possivel; o codigo salvo entra INTOCADO dentro da caixa.
+ $minH407 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250];
+ $wrap407 = function (string $name, string $code) use ($minH407): string { $mh = $minH407[$name] ?? 50; return '<div class="adsterra-slot adsterra-' . e($name) . '" data-ad-slot="' . e($name) . '" style="text-align:center;margin:14px auto;max-width:100%;min-height:' . $mh . 'px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden"><span style="display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#9aa7a0;margin:0 0 4px">Publicidade</span>' . $code . '</div>'; };
+ if ($slot === 'meio') { $h = ''; foreach (['meio_native','meio_banner'] as $sub395) { $c395 = adsterra_code($sub395); if ($c395 !== '') $h .= $wrap407($sub395, $c395); } return $h; } $code = adsterra_code($slot); if ($code === '') return ''; return $wrap407($slot, $code); }
 function adsterra_popunder(): string { $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return $code; }
 
 function group_url(array $g): string { return site_base().'/grupo/'.(int)$g['id'].'-'.slugify($g['name']).'/'; }
