@@ -1693,9 +1693,12 @@ function backfill_platforms_adultos(): void { try { $rows = db()->query("SELECT 
 // AcheLinks Grupos VIP: ADSTERRA (monetizacao deste site adulto; SEM
 // AdSense/Google em nenhuma pagina). Os codigos sao colados pelo dono no
 // admin (aba Adsterra) e ficam em site_settings; sem codigo, o espaco fica
-// oculto. Os scripts so carregam DEPOIS do aceite de anuncios no aviso de
-// cookies (consentimento conferido no servidor, cookie adultos_consent).
-function ads_consent_ok(): bool { $raw = (string)($_COOKIE['adultos_consent'] ?? ''); if ($raw === '') return false; $j = json_decode(urldecode($raw), true); return is_array($j) && !empty($j['anuncios']); }
+// oculto. Pedido nº 406 (dono, 2026-12-29): os scripts da Adsterra
+// carregam pra TODO visitante assim que a pagina abre, SEM depender do
+// aceite de anuncios no aviso de cookies — a barra de cookies continua
+// existindo como aviso, mas NAO bloqueia os anuncios. Por isso
+// ads_consent_ok() retorna sempre true neste site.
+function ads_consent_ok(): bool { return true; }
 // Pedido nº 395 (dono, 2026-12-29): codigos OFICIAIS da conta Adsterra
 // DESTE site (AcheLinks Grupos VIP, website ID 6325858, 4 zonas ativas),
 // copiados EXATAMENTE como a Adsterra fornece, sem alterar nenhum

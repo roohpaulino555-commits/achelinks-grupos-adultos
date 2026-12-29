@@ -211,9 +211,11 @@ function layout(string $title, string $body, array $seo = []): void {
 // texto curto, Aceitar / Recusar / Configurar. A escolha fica salva por
 // 1 ano (localStorage + cookie adultos_consent) e o aviso NAO volta
 // nas visitas seguintes. Cookies ESSENCIAIS (login, seguranca e o
-// intervalo da Shopee) ficam SEMPRE ligados; cookies de ANALISE e de
-// ANUNCIO so podem ligar DEPOIS do aceite — qualquer script futuro
-// dessas categorias deve conferir window.AGConsent antes de carregar.
+// intervalo da Shopee) ficam SEMPRE ligados; cookies de ANALISE so
+// ligam DEPOIS do aceite. Pedido nº 406 (dono, 2026-12-29): os
+// ANUNCIOS da Adsterra carregam pra TODO visitante desde a abertura
+// da pagina, sem depender deste aceite — a barra e so um aviso e
+// NAO bloqueia os anuncios (window.AGConsent.anuncios nasce true).
 function cookie_consent_176(): string {
     $css = '<style>'
         . '.ck176{position:fixed;left:10px;right:10px;bottom:92px;z-index:95;max-width:680px;margin:0 auto;background:#fff;border:1px solid #d7e5dc;border-radius:16px;box-shadow:0 10px 30px rgba(6,61,36,.18);padding:13px 15px;font-size:.88rem;color:#24352b;line-height:1.45}'
@@ -230,30 +232,30 @@ function cookie_consent_176(): string {
         . '@media(max-width:380px){.ck176{bottom:88px;padding:11px 12px}.ck176 button{padding:8px 13px}}'
         . '</style>';
     $html = '<div class="ck176" id="ck176" role="region" aria-label="Aviso de cookies" hidden>'
-        . '<p>Usamos cookies pra manter você conectado e melhorar o site. Os essenciais ficam sempre ligados; análise e anúncios, só com o seu aceite. <a href="' . e(site_base()) . '/privacidade/">Política de Privacidade e Cookies</a></p>'
+        . '<p>Usamos cookies pra manter você conectado, melhorar o site e exibir anúncios. Os essenciais e os anúncios ficam sempre ligados; análise, só com o seu aceite. <a href="' . e(site_base()) . '/privacidade/">Política de Privacidade e Cookies</a></p>'
         . '<div class="ck176-row"><button type="button" class="ck176-ok" id="ck176Ok">Aceitar</button>'
         . '<button type="button" class="ck176-no" id="ck176No">Recusar</button>'
         . '<button type="button" class="ck176-cfg" id="ck176Cfg">Configurar</button></div>'
         . '<div class="ck176-panel" id="ck176Panel">'
         . '<label><input type="checkbox" checked disabled> Essenciais <span class="meta">(login, segurança, intervalo da Shopee — sempre ligados)</span></label>'
         . '<label><input type="checkbox" id="ck176An"> Análise <span class="meta">(medir visitas e melhorar o site)</span></label>'
-        . '<label><input type="checkbox" id="ck176Ad"> Anúncios <span class="meta">(publicidade personalizada, quando existir)</span></label>'
+        . '<label><input type="checkbox" checked disabled> Anúncios <span class="meta">(publicidade exibida pra todos os visitantes, pra manter o site gratuito)</span></label>'
         . '<div class="ck176-row" style="margin-top:8px"><button type="button" class="ck176-ok" id="ck176Save">Salvar escolhas</button></div>'
         . '</div></div>';
     $js = '<script>(function(){'
         . 'var KEY="adultos_cookie_consent_v1";var saved=null;'
         . 'try{saved=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}'
         . 'if(!saved){var m=document.cookie.match(/(?:^|; )adultos_consent=([^;]*)/);if(m){try{saved=JSON.parse(decodeURIComponent(m[1]));}catch(e){}}}'
-        . 'window.AGConsent=saved||{essenciais:true,analise:false,anuncios:false};'
+        . 'window.AGConsent=saved||{essenciais:true,analise:false,anuncios:true};window.AGConsent.anuncios=true;'
         . 'if(saved)return;'
         . 'var bar=document.getElementById("ck176");if(!bar)return;bar.hidden=false;'
         . 'function save(c){window.AGConsent=c;try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}'
         . 'try{document.cookie="adultos_consent="+encodeURIComponent(JSON.stringify(c))+";max-age=31536000;path=/;SameSite=Lax"+(location.protocol==="https:"?";Secure":"");}catch(e){}'
         . 'bar.hidden=true;try{document.dispatchEvent(new CustomEvent("ag-consent",{detail:c}));}catch(e){}}'
         . 'document.getElementById("ck176Ok").addEventListener("click",function(){save({essenciais:true,analise:true,anuncios:true,em:new Date().toISOString()});});'
-        . 'document.getElementById("ck176No").addEventListener("click",function(){save({essenciais:true,analise:false,anuncios:false,em:new Date().toISOString()});});'
+        . 'document.getElementById("ck176No").addEventListener("click",function(){save({essenciais:true,analise:false,anuncios:true,em:new Date().toISOString()});});'
         . 'document.getElementById("ck176Cfg").addEventListener("click",function(){document.getElementById("ck176Panel").classList.toggle("open");});'
-        . 'document.getElementById("ck176Save").addEventListener("click",function(){save({essenciais:true,analise:!!document.getElementById("ck176An").checked,anuncios:!!document.getElementById("ck176Ad").checked,em:new Date().toISOString()});});'
+        . 'document.getElementById("ck176Save").addEventListener("click",function(){save({essenciais:true,analise:!!document.getElementById("ck176An").checked,anuncios:true,em:new Date().toISOString()});});'
         . '})();</script>';
     return $css . $html . $js;
 }
@@ -442,8 +444,8 @@ if ($p === 'home') {
         // Pedido nº 394: Adsterra SOMENTE neste site — espaco do MEIO entra
         // de verdade no meio desta lista de grupos (busca/categoria), entre
         // a primeira e a segunda metade dos cartoes. Sem codigo colado no
-        // admin (ou sem aceite de anuncios), adsterra_slot() devolve '' e a
-        // lista sai igual a antes, sem espaco vazio.
+        // admin, adsterra_slot() devolve '' e a lista sai igual a antes,
+        // sem espaco vazio. Pedido nº 406: sem trava de aceite de anuncios.
         $meio394 = count($rows) >= 4 ? adsterra_slot('meio') : '';
         $metade394 = $meio394 !== '' ? (int)ceil(count($rows) / 2) : 0;
         foreach ($rows as $i394 => $g) {
@@ -1335,21 +1337,21 @@ if ($p === 'termos') {
 // rodape e no aviso de cookies. Pagina simples e indexavel.
 if ($p === 'privacidade') {
     $priv = '<section class="box seo-text"><h1>Política de Privacidade e Cookies</h1>'
-        . '<p>Última atualização: 24 de dezembro de 2026. Esta página explica, de forma simples, quais dados o AcheLinks Grupos VIP usa e como funcionam os cookies do site, conforme a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).</p>'
+        . '<p>Última atualização: 29 de dezembro de 2026. Esta página explica, de forma simples, quais dados o AcheLinks Grupos VIP usa e como funcionam os cookies do site, conforme a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).</p>'
         . '<h2>1. O que é o AcheLinks Grupos VIP</h2><p>O AcheLinks Grupos VIP é um diretório de links de convite para grupos de WhatsApp. Você pode navegar e entrar nos grupos sem criar conta. A conta só é necessária pra divulgar o seu próprio grupo.</p>'
         . '<h2>2. Dados que usamos</h2><p><strong>Conta (só pra quem divulga grupo):</strong> nome, e-mail e os dados do grupo cadastrado (nome, categoria, descrição, foto e link de convite), usados pra mostrar o grupo no site e operar o seu painel.</p>'
         . '<p><strong>Pagamento de destaque:</strong> o pagamento é processado pela plataforma de pagamentos; o AcheLinks Grupos VIP recebe só a confirmação (pago ou não, valor e plano) pra ativar o destaque automaticamente. Não guardamos número de cartão.</p>'
         . '<p><strong>Navegação:</strong> contamos visitas, visualizações e cliques nos botões de entrar, de forma agregada, pra saber quais grupos e categorias funcionam melhor. Os registros técnicos do servidor (endereço IP, navegador, aparelho, páginas acessadas e horário) são usados pra segurança, prevenção de abuso e estatísticas agregadas.</p>'
         . '<h2>3. Cookies que o site usa</h2><p><strong>Essenciais (sempre ligados):</strong> mantêm você conectado, protegem o site contra abuso e lembram o intervalo da estratégia da Shopee. Sem eles, o login e a segurança não funcionam.</p>'
         . '<p><strong>Análise (só com o seu aceite):</strong> medem visitas e uso do site pra gente melhorar o AcheLinks Grupos VIP.</p>'
-        . '<p><strong>Anúncios (só com o seu aceite, quando existirem):</strong> permitem mostrar publicidade mais relevante. São os cookies de publicidade descritos na seção 4 abaixo (Adsterra).</p>'
+        . '<p><strong>Anúncios (sempre ligados, quando existirem):</strong> exibidos pra todos os visitantes, pra manter o site gratuito. São os cookies de publicidade descritos na seção 4 abaixo (Adsterra).</p>'
         . '<p>No aviso de cookies você pode <strong>Aceitar</strong>, <strong>Recusar</strong> ou <strong>Configurar</strong> cada categoria. A sua escolha fica lembrada por 1 ano neste aparelho e o aviso não volta a aparecer. Pra mudar a escolha, toque no botão abaixo: o aviso aparece de novo na próxima página.</p>'
         . '<p><button type="button" class="btn" onclick="try{localStorage.removeItem(\'adultos_cookie_consent_v1\');}catch(e){} document.cookie=\'adultos_consent=;max-age=0;path=/\'; location.href=\'?p=home\';">Rever minha escolha de cookies</button></p>'
-        . '<h2>4. Publicidade (Adsterra)</h2><p>O AcheLinks Grupos VIP pode exibir anúncios servidos pela <strong>Adsterra</strong> e pelos fornecedores parceiros dela, pra manter o site gratuito. Este site não usa Google AdSense. Quando os anúncios estiverem ativos e você tiver aceitado os cookies de anúncios no aviso de cookies, a Adsterra e os fornecedores parceiros dela podem usar cookies pra:</p>'
+        . '<h2>4. Publicidade (Adsterra)</h2><p>O AcheLinks Grupos VIP exibe anúncios servidos pela <strong>Adsterra</strong> e pelos fornecedores parceiros dela, pra manter o site gratuito, pra todos os visitantes desde a abertura da página. Este site não usa Google AdSense. Quando os anúncios estiverem ativos, a Adsterra e os fornecedores parceiros dela podem usar cookies pra:</p>'
         . '<p>• exibir anúncios com base nas suas visitas anteriores a este site e a outros sites;<br>• medir o desempenho dos anúncios e evitar que o mesmo anúncio se repita sem necessidade;<br>• mostrar publicidade personalizada, quando você permitiu essa personalização.</p>'
-        . '<p>Você pode recusar os cookies de anúncios no aviso de cookies deste site (botão Recusar ou Configurar) e gerenciar ou apagar cookies nas configurações do seu navegador.</p>'
-        . '<p>Recusar os cookies de anúncios não impede a navegação: o site continua funcionando normalmente, apenas sem publicidade personalizada.</p>'
-        . '<h2>5. Com quem compartilhamos</h2><p>Não vendemos os seus dados. Eles só são compartilhados com os serviços necessários pro site funcionar: hospedagem, plataforma de pagamentos (pra confirmar o destaque), o WhatsApp (quando você toca em Entrar e sai do AcheLinks Grupos VIP pro grupo) e, com o seu aceite de cookies de anúncios, a Adsterra e fornecedores de publicidade (pra exibir e medir anúncios, como explicado na seção 4).</p>'
+        . '<p>Você pode gerenciar ou apagar cookies nas configurações do seu navegador.</p>'
+        . '<p>Os anúncios não impedem a navegação: o site continua funcionando normalmente com eles.</p>'
+        . '<h2>5. Com quem compartilhamos</h2><p>Não vendemos os seus dados. Eles só são compartilhados com os serviços necessários pro site funcionar: hospedagem, plataforma de pagamentos (pra confirmar o destaque), o WhatsApp (quando você toca em Entrar e sai do AcheLinks Grupos VIP pro grupo) e a Adsterra e fornecedores de publicidade (pra exibir e medir anúncios, como explicado na seção 4).</p>'
         . '<h2>6. Seus direitos (LGPD)</h2><p>Você pode pedir a confirmação, o acesso, a correção ou a exclusão dos seus dados de conta a qualquer momento. Quem tem conta pode excluir os próprios grupos no painel; pra excluir a conta e os dados dela, ou tirar qualquer dúvida sobre privacidade, fale com o responsável pelo site pela página de Contato deste site.</p>'
         . '<h2>7. Segurança e retenção</h2><p>Usamos conexão segura (HTTPS), senhas guardadas com hash e acesso restrito ao painel administrativo. Os dados ficam guardados só enquanto a conta ou o anúncio existirem, ou pelo prazo necessário pra cumprir obrigações legais.</p>'
         . '<h2>8. Crianças e área Adulto 18+</h2><p>O AcheLinks Grupos VIP não é dirigido a crianças. A área Adulto 18+ é restrita a maiores de 18 anos, fica separada do restante do site e só abre após confirmação de maioridade. Nunca colete ou publique dados de menores de idade.</p>'
@@ -3003,7 +3005,7 @@ if ($p === 'admin') {
             header('Location: ?p=admin&aba=adsterra&adsterra=ok'); exit;
         }
     }
-    if (($_GET['adsterra'] ?? '') === 'ok') $adsterraMsg = '<p class="ok">Códigos da Adsterra salvos! Os espaços com código já valem no site (depois do aceite de anúncios nos cookies).</p>';
+    if (($_GET['adsterra'] ?? '') === 'ok') $adsterraMsg = '<p class="ok">Códigos da Adsterra salvos! Os espaços com código já valem no site pra todo visitante (pedido nº 406: sem depender do aceite de anúncios nos cookies).</p>';
     // Pedido nº 77: salvar a Estrategia Shopee em 2 cliques (liga/desliga +
     // link DE APLICATIVO + validade do cookie em horas) em site_settings.
     $shopeeMsg = '';
@@ -3885,7 +3887,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
         $h .= '<p class="meta">Pagamentos completos ficam em Comercial &gt; Pagamentos.</p>';
     } elseif ($abaAdmin === 'adsterra') {
         $h .= '<h2>Adsterra — anúncios deste site (sem AdSense)</h2>'
-            . '<p class="meta">Este site é adulto e monetiza com a <strong>Adsterra</strong>: cole aqui os códigos da sua conta Adsterra. Sem código colado, o espaço fica <strong>oculto</strong> no site. Os anúncios só carregam depois que o visitante aceita anúncios no aviso de cookies. Espaços: <strong>Topo</strong> (Banner 320x50, abaixo da busca na inicial), <strong>Meio</strong> (Native Banner e Banner 300x250, no meio da lista de grupos) e <strong>Popunder</strong> (script do popunder, no fim da página). Um campo por zona (pedido nº 395).</p>'
+            . '<p class="meta">Este site é adulto e monetiza com a <strong>Adsterra</strong>: cole aqui os códigos da sua conta Adsterra. Sem código colado, o espaço fica <strong>oculto</strong> no site. Os anúncios carregam pra todo visitante assim que a página abre, sem depender do aceite no aviso de cookies (pedido nº 406). Espaços: <strong>Topo</strong> (Banner 320x50, abaixo da busca na inicial), <strong>Meio</strong> (Native Banner e Banner 300x250, no meio da lista de grupos) e <strong>Popunder</strong> (script do popunder, no fim da página). Um campo por zona (pedido nº 395).</p>'
             . $adsterraMsg
             . '<form method="post" action="?p=admin&aba=adsterra">' . $csrfField
             . '<p><label>Código do TOPO — Banner 320x50<br><textarea name="adsterra_topo" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Banner 320x50 da sua conta Adsterra">' . e(adsterra_code('topo')) . '</textarea></label></p>'
