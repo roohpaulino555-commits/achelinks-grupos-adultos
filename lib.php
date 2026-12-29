@@ -1895,6 +1895,32 @@ function smartlink_partner_button_396(): string { return ''; }
 // — nenhum outro link ?p=entrar, presente ou futuro, dispara.
 // Comportamento no clique certo segue o do nº 409: o grupo abre normal
 // na aba atual e o Smartlink abre junto numa outra aba.
+// Pedido nº 429 (dono, 2026-12-29): CORRECAO FINAL que SUBSTITUI o
+// nº 428. REGRA CERTA: Smartlink (e qualquer anuncio por clique)
+// PROIBIDO em: (1) TODO botao 'Ver grupo', onde quer que apareca
+// (cards da inicial, listas, busca, categoria, relacionados,
+// Premium e Ranking) — marcadores antigos (428) removidos e
+// trocados por data-no-smartlink429, destino /grupo/ bloqueado e
+// texto 'Ver grupo' bloqueado; (2) TODO botao ENTRAR NO GRUPO, em
+// qualquer parte do site, incluindo o Entrar da pagina do grupo
+// (?p=entrar, links de convite, classes btn-join-xl/btn-join-big e
+// texto 'Entrar no grupo' seguem 100% limpos); (3) botoes de
+// cookies (#ck176 / data-cookie-clean427). LIBERADO SOMENTE nos
+// botoes de NAVEGACAO/ESTRUTURA do site, por LISTA BRANCA
+// (isNav429): botao do Ranking (?p=ranking / gaveta), a logo e o
+// cabecalho (header.site-header), o Meu Painel/perfil
+// (.btn-painel / ?p=painel), menus e gaveta lateral (.side-drawer,
+// EXCETO os cartaozinhos de grupo impulsionado do nº 422, que levam
+// pra pagina do grupo), seletores de plataforma (.plat-big392),
+// a busca (form.search), categorias (.cat-row / /categoria/),
+// menu inferior (.bottom-nav) e rodape (.footer231). Todo o resto
+// NAO dispara: sem fallback de cartao clicavel (o clique no cartao
+// que resolvia pro 'Ver grupo' nao dispara mais). Tecnica: UM
+// ouvinte delegado; bloqueio duro (blocked429) avaliado ANTES da
+// lista branca; sem preventDefault — o destino abre normal na aba
+// atual e o Smartlink abre junto em outra aba. Exclusoes antigas
+// seguem: painel do usuario (nº 411) e portao +18 (nº 414) sem
+// Smartlink (a funcao devolve '' e o layout nem chama nessas areas).
 // Pedido nº 428 (dono, 2026-12-29): CORRECAO que SUBSTITUI os nº 425,
 // 426 e a parte de cookies do nº 427. REGRA CERTA: (1) Smartlink FORA
 // do botao ENTRAR da pagina do grupo; (2) FORA de qualquer botao
@@ -1918,7 +1944,7 @@ function smartlink_partner_button_396(): string { return ''; }
 // Botoes de formulario POST de acao (votar, denunciar, curtir,
 // salvar, login, pagamento) nao disparam; o botao da BUSCA (form
 // GET) dispara, como o dono listou.
-function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw428 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s\"\'<>]+#', $raw428, $m428)) return ''; $cfg428 = json_encode($m428[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg428 . ';function isJoin428(el){if(!el)return false;if(el.hasAttribute("data-no-smartlink428")||el.hasAttribute("data-smartlink-entrar426"))return true;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(/[?&]p=entrar(&|$)/.test(href))return true;if(/(chat\.whatsapp\.com|wa\.me|t\.me\/|telegram\.me|telegram\.org)/i.test(href))return true;if(el.classList&&(el.classList.contains("btn-join-xl")||el.classList.contains("btn-join-big")))return true;var txt=(el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(txt==="entrar no grupo"||txt.indexOf("entrar no grupo")===0)return true;return false;}document.addEventListener("click",function(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423,[data-no-smartlink428]"))return;var el=t.closest("a,button");if(!el){var card=t.closest(".card-clickable,.pcard");if(card){el=card.querySelector("a.card-link,a.btn-join-card,a.pcard-join");}if(!el)return;}if(el.closest("#ck176,[data-cookie-clean427],.agegate423"))return;if(isJoin428(el))return;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(el.tagName==="A"&&(href===""||href.charAt(0)==="#"||/^javascript:/i.test(href)))return;if(el.tagName==="BUTTON"&&el.type==="submit"){var fm=el.closest("form");var fa=fm?((fm.getAttribute("action")||"")+" "+(fm.getAttribute("method")||"")):"";if(fm&&/post/i.test(fa))return;if(fm&&/(link-voto|denunciar|grupo-curtir|grupo-salvar|notif-ler|maioridade)/.test(fa))return;}try{window.open(U,"_blank","noopener");}catch(e){}});})();</script>'; }
+function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw429 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s\"\'<>]+#', $raw429, $m429)) return ''; $cfg429 = json_encode($m429[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); $js429 = '(function(){var U=CFG429;function txt429(el){return (el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();}function blocked429(el){if(!el)return true;if(el.hasAttribute("data-no-smartlink429")||el.hasAttribute("data-no-smartlink428")||el.hasAttribute("data-smartlink-entrar426"))return true;if(el.closest("#ck176,[data-cookie-clean427],.agegate423"))return true;if(el.closest(".drawer-boost422"))return true;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(/[?&]p=entrar(&|$)/.test(href))return true;if(/(chat\.whatsapp\.com|wa\.me|t\.me\/|telegram\.me|telegram\.org)/i.test(href))return true;if(/\/grupo\//.test(href))return true;if(el.classList&&(el.classList.contains("btn-join-xl")||el.classList.contains("btn-join-big")||el.classList.contains("btn-join-card")||el.classList.contains("pcard-join")||el.classList.contains("rk186-join")||el.classList.contains("card-link")))return true;var tx=txt429(el);if(tx==="ver grupo"||tx.indexOf("ver grupo")===0||tx.indexOf("entrar no grupo")>=0)return true;return false;}function isNav429(el){if(el.hasAttribute("data-smartlink-nav429"))return true;if(el.closest("header.site-header"))return true;if(el.closest(".bottom-nav"))return true;if(el.closest(".footer231"))return true;if(el.closest(".plat-big392"))return true;if(el.closest(".cat-row"))return true;if(el.closest(".side-drawer"))return true;if(el.closest("form.search"))return true;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(/[?&]p=ranking(&|$)/.test(href))return true;if(/[?&]p=painel(&|$)/.test(href))return true;if(/\/categoria\//.test(href))return true;if(el.classList&&el.classList.contains("btn-painel"))return true;return false;}document.addEventListener("click",function(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423,[data-no-smartlink429],[data-no-smartlink428]"))return;var el=t.closest("a,button");if(!el)return;if(blocked429(el))return;if(!isNav429(el))return;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(el.tagName==="A"&&(href===""||href.charAt(0)==="#"||/^javascript:/i.test(href)))return;if(el.tagName==="BUTTON"&&el.type==="submit"){var fm=el.closest("form");if(fm&&!/search/.test(fm.className||""))return;}try{window.open(U,"_blank","noopener");}catch(e){}});})();'; return '<script>' . str_replace('CFG429', (string)$cfg429, $js429) . '</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1961,7 +1987,7 @@ function adsterra_zones_408(): array { return [
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'painel_banner' => 'Painel do usuário — UM banner de impressão entre o cartão do grupo e o bloco verde "Por que destacar" (EXCEÇÃO do nº 424 ao nº 411; formato de banner, ex. 320x50 ou 300x250; SÓ este banner entra no painel — popunder, Smartlink e os demais formatos seguem proibidos lá)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — regra do nº 428: dispara nos botões comuns do site (Ver grupo dos cards, menus/navegação, seletores de plataforma, busca, relacionados, gaveta lateral e demais botões) e NUNCA no botão Entrar/Entrar no grupo (página do grupo ou qualquer outro lugar) nem nos botões de cookies (Aceitar/Recusar/Configurar/Salvar)',
+ 'smartlink' => 'Smartlink (Direct Link) — regra FINAL do nº 429: dispara SOMENTE nos botões de navegação/estrutura do site (Ranking, logo/cabeçalho, Meu Painel, menus e gaveta lateral, seletores de plataforma, busca, categorias, menu inferior e rodapé) e NUNCA no botão Ver grupo (cards, listas, busca, categoria, relacionados, Premium e Ranking), NUNCA no botão Entrar/Entrar no grupo (página do grupo ou qualquer outro lugar) e NUNCA nos botões de cookies (Aceitar/Recusar/Configurar/Salvar)',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
@@ -7251,7 +7277,7 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
     // e pras listas Em Alta, Recentes, busca, categoria e relacionados,
     // que usam este mesmo cartao.
     // Pedido nº 428 (dono, 2026-12-29, substitui o nº 425): o clique
-    // neste botao 'Ver grupo'/cartao DISPARA o Smartlink (em outra aba,
+    // neste botao 'Ver grupo'/cartao NAO dispara Smartlink nenhum (nº 429: Ver grupo proibido; o ouvinte delegado de smartlink_group_script_409 bloqueia este destino) e abre a
     // pelo ouvinte delegado de smartlink_group_script_409) e abre a
     // pagina do grupo normal na aba atual. Quem segue limpo e o botao
     // ENTRAR NO GRUPO (ver exclusao 428 naquela funcao).
@@ -7260,7 +7286,7 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
         . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e($g['name']) . '</h3>'
         . ($paid ? '<p class="card-premium-row">' . premium_badge() . '</p>' : '')
         . '<p class="card-summary">' . e(card_summary($g)) . '</p>' . $stats . '</div></div>'
-        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" data-smartlink428="1" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
+        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" data-no-smartlink429="1" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
 }
 
 
@@ -7324,7 +7350,7 @@ function premium_card(array $g): string {
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
         . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
-        . '<a class="pcard-join join-plat-' . group_platform($g) . '" data-smartlink428="1" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
+        . '<a class="pcard-join join-plat-' . group_platform($g) . '" data-no-smartlink429="1" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
 }
 
 // Pedido nº 4: estatisticas do painel por plano.
