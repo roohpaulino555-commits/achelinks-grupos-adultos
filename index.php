@@ -404,19 +404,12 @@ if ($p === 'home') {
     // Pedido nº 393: a categoria Adulto 18+ NAO e mais substituida pelo
     // portao no servidor — a lista renderiza inteira (indexavel) e o
     // portao aparece so como camada visual por cima (ver layout()).
-    // Pedido nº 210: depois da maioridade, POP-UP DE ORIENTACAO — sem
-    // escolha salva na sessao, a area +18 abre o pop-up (Gay, Hetero,
-    // Lesbica, Bi, Trans + visao Geral) e nao lista grupo nenhum. Com a
-    // escolha na sessao, nao pergunta de novo durante a visita.
-    $adultOri210 = (string)($_SESSION['adult_orientation'] ?? '');
-    if ($cat === 'Adulto 18+') {
-        if ($adultOk) backfill_adult_orientation_210();
-        // Pedido nº 393: sem escolha de orientacao, a pagina NAO e mais
-        // substituida pelo pop-up (que escondia a lista do Google):
-        // vale a visao Geral por padrao e a pessoa troca pelo seletor
-        // fixo acima dos grupos, que segue na pagina.
-        if (!in_array($adultOri210, ['gay','hetero','lesbica','bi','trans','geral'], true)) $adultOri210 = 'geral';
-    }
+    // Pedido nº 421 (substitui os nº 210/211 e corrige o nº 402): NAO
+    // existe segmentacao por orientacao neste site — ele e 100% hetero,
+    // pra publico masculino. Sem filtro, sem seletor, sem sessao de
+    // orientacao: a area +18 lista todos os grupos direto. Qualquer
+    // escolha antiga salva na sessao e apagada.
+    unset($_SESSION['adult_orientation']);
     // AcheLinks Grupos VIP: o diretorio inteiro e +18 — a lista padrao
     // e a busca mostram os grupos adultos; categoria comum filtra pela
     // categoria. Filtro por PLATAFORMA (Todos/WhatsApp/Telegram).
@@ -495,24 +488,10 @@ if ($p === 'home') {
     if ($cat === 'Adulto 18+') {
         // Pedido nº 49 (item 4): aviso de responsabilidade na area adulta.
         $search .= '<section class="box"><p><strong>Aviso:</strong> o AcheLinks Grupos VIP é apenas um diretório de links: não administra e não participa dos grupos listados. O conteúdo de cada grupo é responsabilidade exclusiva dos donos e administradores dele. As imagens dos grupos +18 são exibidas nesta área, só para quem confirmou a maioridade. Viu algo errado? Use o botão <strong>Denunciar</strong> na página do grupo. Qualquer suspeita envolvendo menor de idade causa remoção imediata e banimento de quem cadastrou.</p></section>';
-        // Pedido nº 210: faixa da orientacao escolhida + trocar.
-        // Pedido nº 211 (complemento do nº 210, dono 2026-12-24 17:17):
-        // a faixa vira um SELETOR FIXO em SLIDE logo acima dos grupos, no
-        // mesmo estilo da fileira de categorias da inicial (chips cat-row:
-        // icone redondo + rotulo, deslizando pro lado). A orientacao que
-        // veio do pop-up do nº 210 ja entra SELECIONADA (destaque verde);
-        // tocar em outra troca a lista de baixo na hora (rota
-        // ?p=orientacao210&set=<slug>, que grava na sessao e volta pra
-        // area ja filtrada). 'Geral' abre a fileira, como o 'Todas' das
-        // categorias, e mostra todos os grupos +18.
-        $oriLbl210 = adult_orientations_210()[$adultOri210] ?? 'Geral';
-        $oriIcons211 = ['geral' => 'grid', 'gay' => 'users', 'hetero' => 'heart', 'lesbica' => 'sparkles', 'bi' => 'star', 'trans' => 'flag'];
-        $oriSlide211 = '';
-        foreach (['geral' => 'Geral'] + adult_orientations_210() as $slug211 => $label211) {
-            $sel211 = $adultOri210 === $slug211;
-            $oriSlide211 .= '<a href="?p=orientacao210&amp;set=' . e($slug211) . '"' . ($sel211 ? ' class="ori-sel211" aria-current="true"' : '') . '><span class="cat-icon">' . icon_svg($oriIcons211[$slug211] ?? 'shield18', 'ic ic-cat') . '</span><span>' . e($label211) . '</span></a>';
-        }
-        $search .= '<section class="box ori-slide-box211"><p style="margin:0 0 2px">Mostrando conteúdo +18: <strong>' . e($adultOri210 === 'geral' ? 'Geral — todos' : $oriLbl210) . '</strong></p><div class="chips cat-row ori-slide211" role="navigation" aria-label="Trocar orientação da área +18">' . $oriSlide211 . '</div></section>';
+        // Pedido nº 421: a secao 'Mostrando conteudo +18' com os circulos
+        // de filtro por orientacao (Geral/Gay/Hetero/Lesbica) foi APAGADA
+        // — o site e totalmente hetero e nao tem esse filtro em lugar
+        // nenhum. Fica so o aviso de responsabilidade acima.
     }
     if ($q !== '' || $cat !== '') {
         // Pedido nº 4: na busca e na categoria, pago sempre antes do gratis.
@@ -522,13 +501,8 @@ if ($p === 'home') {
         // Recentes do nº 145 — todo grupo no ar fica ALCANCAVEL, com o
         // total aberto ("X grupos no ar") e "Pagina X de Y" (param sp).
         $allRows146 = fetch_groups($where, $params, paid_first_order('clicks DESC, created_at DESC'), 1000, false);
-        // Pedido nº 210: na area +18 com orientacao especifica escolhida,
-        // so entram grupos daquela orientacao (classificacao por
-        // palavras-chave do cadastro, com 'geral' como classificacao de
-        // quem nao casou com nenhuma — esses so aparecem na visao Geral).
-        if ($cat === 'Adulto 18+' && in_array($adultOri210, ['gay','hetero','lesbica','bi','trans'], true)) {
-            $allRows146 = array_values(array_filter($allRows146, fn($g210) => group_adult_orientation_210($g210) === $adultOri210));
-        }
+        // Pedido nº 421: sem filtro por orientacao — na area +18 entram
+        // TODOS os grupos adultos no ar, sem recorte nenhum.
         // Pedido nº 159: busca e categoria ordenadas pela RECOMENDACAO
         // (desempenho real + categorias que este visitante mais abre;
         // na busca, o termo casando no nome/categoria segue na frente).
@@ -575,9 +549,7 @@ if ($p === 'home') {
         // categoria. O comportamento do nº 171 continua — grupo com
         // destaque ativo aparece primeiro, no topo da categoria, com o
         // selo Premium do group_card — mas sem caixa explicativa nenhuma.
-        $empty210 = ($cat === 'Adulto 18+' && in_array($adultOri210, ['gay','hetero','lesbica','bi','trans'], true))
-            ? '<section class="box empty-state">' . icon_svg('search', 'ic ic-empty') . '<p>Nenhum grupo desta orientação por aqui ainda.</p><p>Troque a orientação no seletor logo acima pra ver outros grupos.</p><p><a class="btn" href="?p=cadastrar-grupo">Cadastre o seu grátis</a></p></section>'
-            : '<section class="box empty-state">' . icon_svg('search', 'ic ic-empty') . '<p>Nenhum grupo encontrado aqui ainda.</p><p><a class="btn" href="?p=cadastrar-grupo">Cadastre o seu grátis</a></p></section>';
+        $empty210 = '<section class="box empty-state">' . icon_svg('search', 'ic ic-empty') . '<p>Nenhum grupo encontrado aqui ainda.</p><p><a class="btn" href="?p=cadastrar-grupo">Cadastre o seu grátis</a></p></section>';
         $body = $search . adsterra_slot('topo') . ($rows ? $list146 . $pager146 : $empty210);
     } else {
         // Pedido nº 4: home e primeiras posicoes sao de quem paga.
@@ -950,26 +922,12 @@ if ($p === 'maioridade' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Location: ' . $next393); exit;
 }
 
-// Pedido nº 210: salva a orientacao escolhida no pop-up da area +18 na
-// SESSAO (dura a visita) e volta pra area ja filtrada. GET nesta rota
-// (link "Trocar orientacao") limpa a escolha e reabre o pop-up.
-// Pedido nº 211: GET com ?set=<slug> e o toque no SLIDE de orientacoes
-// fixo acima dos grupos — grava aquela orientacao na sessao e volta pra
-// area +18 ja filtrada por ela, na hora, sem reabrir o pop-up.
+// Pedido nº 421: a rota do antigo filtro de orientacao (nº 210/211)
+// NAO existe mais — o site e 100% hetero e nao segmenta por orientacao.
+// Link antigo que cair aqui vai direto pra PAGINA INICIAL, sem filtro.
 if ($p === 'orientacao210') {
-    if (empty($_SESSION['adult_ok'])) { header('Location: ?p=home&cat=' . urlencode('Adulto 18+')); exit; }
-    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['set'])) {
-        $set211 = (string)$_GET['set'];
-        if (in_array($set211, ['gay','hetero','lesbica','bi','trans','geral'], true)) $_SESSION['adult_orientation'] = $set211;
-        header('Location: ?p=home&cat=' . urlencode('Adulto 18+') . '#resultados'); exit;
-    }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $ori210 = (string)($_POST['ori'] ?? '');
-        if (in_array($ori210, ['gay','hetero','lesbica','bi','trans','geral'], true)) $_SESSION['adult_orientation'] = $ori210;
-        header('Location: ?p=home&cat=' . urlencode('Adulto 18+')); exit;
-    }
     unset($_SESSION['adult_orientation']);
-    header('Location: ?p=home&cat=' . urlencode('Adulto 18+')); exit;
+    header('Location: ?p=home'); exit;
 }
 
 if ($p === 'grupo') {
@@ -1033,7 +991,7 @@ if ($p === 'grupo') {
     $detailHead = '<div class="detail-hero">' . $banner
         . '<img class="detail-photo-lg" width="132" height="132" src="' . e($detailPhoto) . '" alt="Foto do grupo de WhatsApp ' . e($g['name']) . '" fetchpriority="high">'
         . '<h1 class="detail-name">' . e($g['name']) . '</h1>'
-        . '<a class="detail-cat" href="' . e(category_url($g['category'])) . '">' . e($g['category']) . ($place ? ' · ' . e($place) : '') . '</a>'
+        . '<a class="detail-cat" href="?p=home">' . e($g['category']) . ($place ? ' · ' . e($place) : '') . '</a>'
         . (($gold || $isNewD) ? '<p class="detail-badges">' . $gold . $isNewD . '</p>' : '')
         . '<div class="detail-stats">'
         . '<div class="detail-stat"><strong>' . number_format((int)$g['views'], 0, ',', '.') . '</strong><span>visualizações</span></div>'
@@ -1081,7 +1039,9 @@ if ($p === 'grupo') {
     $promo = '<div class="detail-promo"><h2>Tem um grupo de WhatsApp?</h2>'
         . '<p>Divulgue seu grupo também no AcheLinks Grupos VIP: é grátis e fica no ar, aparece nas listas e na busca e pode receber destaque pra aparecer primeiro.</p>'
         . '<a class="btn big" href="?p=cadastrar-grupo">Divulgue seu grupo também</a></div>';
-    $body = adsterra_slot('topo') . '<a class="detail-back" href="' . e(category_url($g['category'])) . '">&larr; Ver mais grupos de ' . e($g['category']) . '</a>'
+    // Pedido nº 421 (item 2): voltar da pagina do grupo cai na PAGINA
+    // INICIAL do site — nunca na pagina da area +18/categoria.
+    $body = adsterra_slot('topo') . '<a class="detail-back" href="?p=home">&larr; Ver mais grupos</a>'
         . '<section class="box detail detail-v2">' . $flash . $detailHead
         . '<div class="detail-join">' . $joinBtn
         . '<p class="link-detail">' . link_badge($g, true) . '</p></div>'
@@ -1688,8 +1648,8 @@ if ($p === 'cadastrar-grupo') {
             if ($state !== '' && !in_array($state, uf_list(), true)) $state = '';
             // Pedido nº 415: cadastro SEM campo de categoria — o site ja
             // e +18 por definicao; a categoria e fixada por dentro
-            // ('Adulto 18+', que alimenta is_adult e a classificacao por
-            // orientacao) e qualquer 'category' enviado e ignorado.
+            // ('Adulto 18+', que alimenta is_adult) e qualquer 'category'
+            // enviado e ignorado.
             $g = ['name' => trim($_POST['name'] ?? ''), 'category' => 'Adulto 18+',
                   'description' => trim($_POST['description'] ?? ''), 'invite_url' => $reg['invite_url'],
                   'banner_url' => $bannerPath, 'photo_url' => $photoPath, 'rules' => implode('; ', $rules),
@@ -1710,9 +1670,8 @@ if ($p === 'cadastrar-grupo') {
                 $linkStatus = $status === 'approved' ? ($reg['link_status'] ?? 'unknown') : 'unknown';
                 // Pedido nº 5: aprovado entra gratis por apenas 1 dia (24h).
                 $freeExp = $status === 'approved' ? '9999-12-31 23:59:59' : null; // n 201: sem expiracao de 24h
-                // Pedido nº 210: grupo da categoria Adulto ja nasce
-                // classificado pela orientacao (palavras-chave do nome e
-                // da descricao; na duvida, 'geral').
+                // Pedido nº 421: sem classificacao por orientacao —
+                // grupo adulto nasce simplesmente 'hetero' (coluna legada).
                 $oriNew210 = $g['category'] === 'Adulto 18+' ? adult_orientation_210((string)$g['name'], (string)$g['description']) : '';
                 try {
                     db()->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, status, block_reason, review_note, link_status, link_checked_at, free_expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
@@ -1963,8 +1922,7 @@ if ($p === 'editar-grupo' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     // qualquer 'category' enviado e ignorado.
     $cat = 'Adulto 18+';
     if ($name === '') { $_SESSION['painel_err'] = 'Confira o nome do grupo.'; header('Location: ?p=painel'); exit; }
-    // Pedido nº 210: editar grupo adulto reclassifica a orientacao
-    // pelas palavras-chave do novo nome/descricao.
+    // Pedido nº 421: sem classificacao por orientacao (coluna legada = 'hetero').
     $descEdit210 = trim((string)($_POST['description'] ?? ''));
     $oriEdit210 = adult_orientation_210($name, $descEdit210);
     // Pedido nº 217: o pop-up de Editar tambem traz FOTO e LINK (como no

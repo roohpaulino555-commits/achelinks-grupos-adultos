@@ -849,10 +849,8 @@ function db(): PDO {
     ensure_column($pdo, 'reports', 'resolved_at', "TEXT DEFAULT NULL");
     ensure_column($pdo, 'reports', 'is_adult', "INTEGER NOT NULL DEFAULT 0");
     ensure_column($pdo, 'users', 'banned', "INTEGER NOT NULL DEFAULT 0");
-    // Migracao pedido nº 210: orientacao do grupo adulto (gay, hetero,
-    // lesbica, bi, trans ou geral), classificada por palavras-chave do
-    // nome/descricao no cadastro (adult_orientation_210). Vazia = ainda
-    // nao classificada; a area +18 classifica na leitura (backfill).
+    // Coluna legada do antigo filtro (nº 210, apagado no nº 421): mantida
+    // so por compatibilidade do banco; todo grupo adulto vale 'hetero'.
     ensure_column($pdo, 'groups_whats', 'adult_orientation', "TEXT DEFAULT ''");
     // Migracao pedido nº 1: banner, regras, cidade/estado no cadastro do grupo.
     ensure_column($pdo, 'groups_whats', 'banner_url', "TEXT DEFAULT ''");
@@ -3917,58 +3915,27 @@ function replace_garimpado_by_owner_157(string $inviteUrl, int $newGroupId): int
     return $removed;
 }
 
-// ---------- Pedido nº 210: orientacao na area Adulto +18 ----------
-// Ao entrar na area +18 (depois da confirmacao de idade), um pop-up
-// pergunta a orientacao da pessoa (Gay, Hetero, Lesbica, Bi ou Trans) e
-// a area mostra so os grupos daquela orientacao. A escolha fica na
-// SESSAO (dura a visita, sem perguntar a cada clique). No cadastro de
-// grupo da categoria Adulto 18+, o sistema classifica o grupo pela
-// orientacao usando PALAVRAS-CHAVE do nome e da descricao; na duvida,
-// cai na classificacao 'geral' (visivel na visao Geral/Todos da area).
-// As proibicoes de sempre seguem valendo na antifraude (menor, vazado
-// sem consentimento etc. — ver antifraud()).
+// ---------- Pedido nº 421: SEM segmentacao por orientacao ----------
+// O site e 100% hetero, pra publico masculino: nao existe filtro,
+// categoria ou rotulo por orientacao em lugar nenhum (o filtro dos
+// nº 210/211 foi apagado). As funcoes abaixo ficam so por compatibilidade
+// com a coluna adult_orientation ja existente no banco/cadastros: todo
+// grupo adulto e gravado simplesmente como 'hetero', sem classificacao.
 function adult_orientations_210(): array {
-    return ['gay' => 'Gay', 'hetero' => 'Hétero', 'lesbica' => 'Lésbica', 'bi' => 'Bi', 'trans' => 'Trans', 'geral' => 'Geral'];
+    return ['hetero' => 'Hétero'];
 }
 function adult_orientation_norm_210(string $s): string {
-    $s = mb_strtolower($s);
-    $map = ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','í'=>'i','ì'=>'i','î'=>'i','ï'=>'i','ó'=>'o','ò'=>'o','ô'=>'o','õ'=>'o','ö'=>'o','ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','ñ'=>'n'];
-    return strtr($s, $map);
+    return $s;
 }
 function adult_orientation_210(string $name, string $description): string {
-    $t = ' ' . adult_orientation_norm_210($name . ' ' . $description) . ' ';
-    $has = function (array $words) use ($t): bool {
-        foreach ($words as $w) { if (str_contains($t, $w)) return true; }
-        return false;
-    };
-    // Ordem: sinais mais especificos primeiro.
-    if (preg_match('/\btrans\b/', $t) || $has(['travesti', 'transexual', 'transsexual', 'transgenero', 'shemale', 'crossdresser', 'mulher trans', 'homem trans'])) return 'trans';
-    if ($has(['lesbica', 'lesbicas', 'lesbian', 'sapatao', 'sapatas', 'mulher com mulher', 'mulheres com mulheres', 'so mulheres', 'so pra mulheres', 'so para mulheres', 'meninas com meninas'])) return 'lesbica';
-    if ($has(['bissexual', 'bissexuais', 'pansexual', 'pansexuais']) || preg_match('/\bbi\b/', $t)) return 'bi';
-    if ($has([' gay', ' gays', 'gay ', 'homossexual', 'homossexuais', 'ursos gay', 'urso gay', 'bear gay', 'homens com homens', 'homem com homem', 'encontro gay', 'papo gay'])) return 'gay';
-    if ($has(['hetero', 'heterossexual', 'heterossexuais', 'casal', 'casais', 'swing', 'troca de casal', 'menage', 'homem e mulher', 'mulher', 'mulheres', 'novinha', 'novinhas', 'gostosa', 'gostosas', 'peitos', 'musas', 'solteiras', 'solteira '])) return 'hetero';
-    return 'geral';
+    return 'hetero';
 }
-// Orientacao EFETIVA de um grupo: a gravada; se vazia, classifica na
-// hora pelas palavras-chave (grupos antigos/garimpados) — sem gravar
-// aqui, a gravacao em lote e do backfill abaixo.
 function group_adult_orientation_210(array $g): string {
-    $o = (string)($g['adult_orientation'] ?? '');
-    if (in_array($o, ['gay','hetero','lesbica','bi','trans','geral'], true)) return $o;
     if (empty($g['is_adult'])) return '';
-    return adult_orientation_210((string)($g['name'] ?? ''), (string)($g['description'] ?? ''));
+    return 'hetero';
 }
-// Backfill (1 vez por hora no maximo): grava a orientacao dos grupos
-// adultos ainda sem classificacao, pra busca/filtro ficarem estaveis.
 function backfill_adult_orientation_210(): void {
-    try {
-        $last = (string)(setting_get('adult_orientation_backfill_210_at') ?? '');
-        if ($last !== '' && strtotime($last) !== false && time() - strtotime($last) < 3600) return;
-        setting_set('adult_orientation_backfill_210_at', date('Y-m-d H:i:s'));
-        $rows = db()->query("SELECT id, name, description FROM groups_whats WHERE is_adult = 1 AND (adult_orientation IS NULL OR adult_orientation = '')")->fetchAll(PDO::FETCH_ASSOC);
-        $up = db()->prepare("UPDATE groups_whats SET adult_orientation = ? WHERE id = ?");
-        foreach ($rows as $r) $up->execute([adult_orientation_210((string)$r['name'], (string)$r['description']), (int)$r['id']]);
-    } catch (Throwable $e) { /* classificacao na leitura cobre */ }
+    // Sem classificacao por orientacao (nº 421): nada a preencher.
 }
 
 // ---------- Antifraude automatica ----------
