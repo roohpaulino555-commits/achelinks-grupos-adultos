@@ -296,7 +296,7 @@ function autonomia_maybe_trigger(): void {
 //    registrados); pendencia externa NUNCA some sozinha: so sai da fila
 //    com a confirmacao (ack) da Central. Nada fica sem aviso.
 // 6) FORA DO VIGIA: a conta do dono (is_admin / admin_email) e as
-//    contas-sistema (@gruposadultos.achelinks.com.br, ex.: garimpados) nao sao
+//    contas-sistema (@gruposvip.achelinks.com.br, ex.: garimpados) nao sao
 //    "inscrito novo" e nunca geram aviso.
 function signup_watch249_site_name(): string { return 'AcheLinks Grupos VIP'; }
 function signup_watch249_ensure(int $excludeUid = 0): void {
@@ -330,7 +330,7 @@ function signup_watch249_is_system(array $u): bool {
     $email = mb_strtolower(trim((string)($u['email'] ?? '')));
     if ($email === '') return true;
     if ($email === mb_strtolower(admin_email())) return true;
-    if (str_ends_with($email, '@gruposadultos.achelinks.com.br')) return true; // contas-sistema (garimpados etc.)
+    if (str_ends_with($email, '@gruposvip.achelinks.com.br')) return true; // contas-sistema (garimpados etc.)
     return false;
 }
 function signup_watch249_admin_uid(): int {
@@ -351,7 +351,7 @@ function signup_watch249_admin_uid(): int {
 function signup_watch249_report(array $u, int $groupsCount, string $firstGroup = ''): array {
     $rep = [
         'site' => signup_watch249_site_name(),
-        'site_url' => (string)(cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br'),
+        'site_url' => (string)(cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br'),
         'user_id' => (int)$u['id'],
         'name' => (string)($u['name'] ?? ''),
         'email' => (string)($u['email'] ?? ''),
@@ -1124,7 +1124,7 @@ function notify_owner_link_broken(array $g, string $source): bool {
     // CORRIGIR LINK — o link direto pra correcao DESTE grupo no painel
     // (?p=painel&corrigir=<id>#corrigir-<id>), usado no e-mail abaixo e
     // renderizado como botao na caixinha do sininho (index.php, layout).
-    $panelUrl = (cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br') . '/?p=painel&corrigir=' . $gid . '#corrigir-' . $gid;
+    $panelUrl = (cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br') . '/?p=painel&corrigir=' . $gid . '#corrigir-' . $gid;
     // Pedido nº 206: a NOTIFICACAO (balaozinho do sino) e CURTA; o texto
     // completo e as instrucoes detalhadas vao SO no e-mail ($mailBody).
     if ($source === 'visitante') {
@@ -1446,9 +1446,9 @@ function optimize_existing_images(int $limit = 20): array {
 }
 
 // ---------- Pedido nº 66: envio de e-mail DE VERDADE ----------
-// Diagnostico (2026-12-22, DNS publico de gruposadultos.achelinks.com.br):
+// Diagnostico (2026-12-22, DNS publico de gruposvip.achelinks.com.br):
 //   TXT  = "v=spf1 -all"  -> NENHUM servidor autorizado a enviar pelo
-//          dominio: todo e-mail de @gruposadultos.achelinks.com.br reprova no SPF.
+//          dominio: todo e-mail de @gruposvip.achelinks.com.br reprova no SPF.
 //   _dmarc = "v=DMARC1; p=reject" -> quem reprova em SPF/DKIM e REJEITADO.
 //   Sem registro DKIM, sem MX util (MX "0 .") e sem caixa postal do
 //   dominio. Resultado: o mail() antigo (so um From cru, sem envelope,
@@ -1457,7 +1457,7 @@ function optimize_existing_images(int $limit = 20): array {
 //   pelos demais provedores — por isso NENHUM e-mail chegava.
 // Correcao neste codigo:
 //   1) Se o config.php tiver SMTP autenticado (mail_smtp_host/user/pass,
-//      ver config.example.php — caixa no-reply@gruposadultos.achelinks.com.br criada no
+//      ver config.example.php — caixa no-reply@gruposvip.achelinks.com.br criada no
 //      hPanel da Hostinger, que publica SPF/DKIM compativeis), o envio e
 //      por SMTP autenticado (SSL/TLS), que e o caminho que PASSA em
 //      SPF/DKIM/DMARC e chega na caixa de entrada.
@@ -1471,7 +1471,7 @@ function optimize_existing_images(int $limit = 20): array {
 //      mostra o diagnostico + botao de e-mail de teste pro dono.
 function mail_from_address(): string {
     $f = trim((string)(cfg()['mail_from'] ?? ''));
-    return ($f !== '' && filter_var($f, FILTER_VALIDATE_EMAIL)) ? $f : 'no-reply@gruposadultos.achelinks.com.br';
+    return ($f !== '' && filter_var($f, FILTER_VALIDATE_EMAIL)) ? $f : 'no-reply@gruposvip.achelinks.com.br';
 }
 function mail_from_name(): string {
     $n = trim((string)(cfg()['mail_from_name'] ?? ''));
@@ -1498,7 +1498,7 @@ function mail_mime_encode(string $s): string {
 }
 function mail_build_headers(string $to, string $subject): array {
     $from = mail_from_address();
-    $domain = substr(strrchr($from, '@') ?: '@gruposadultos.achelinks.com.br', 1);
+    $domain = substr(strrchr($from, '@') ?: '@gruposvip.achelinks.com.br', 1);
     return [
         'From: ' . mail_mime_encode(mail_from_name()) . ' <' . $from . '>',
         'Reply-To: ' . $from,
@@ -1537,7 +1537,7 @@ function mail_smtp_send(string $to, string $subject, string $body, array $smtp):
     $fail = function (string $why) use ($fp): array { @fwrite($fp, "QUIT\r\n"); fclose($fp); return [false, $why]; };
     $greet = $read();
     if ((int)substr($greet, 0, 3) !== 220) return $fail('saudacao SMTP inesperada: ' . trim($greet));
-    $ehloHost = (string)($_SERVER['HTTP_HOST'] ?? 'gruposadultos.achelinks.com.br');
+    $ehloHost = (string)($_SERVER['HTTP_HOST'] ?? 'gruposvip.achelinks.com.br');
     [$ok, $r] = $cmd('EHLO ' . preg_replace('/[^a-z0-9.\-]/i', '', $ehloHost), [250]);
     if (!$ok) return $fail('EHLO recusado: ' . $r);
     if ($secure === 'tls') {
@@ -1596,7 +1596,7 @@ function notify_email(string $to, string $subject, string $body): bool {
     return send_site_mail($to, $subject, $body);
 }
 function mail_dns_status(): array {
-    $domain = 'gruposadultos.achelinks.com.br';
+    $domain = 'gruposvip.achelinks.com.br';
     $txt = [];
     foreach ((array)(@dns_get_record($domain, DNS_TXT) ?: []) as $r) $txt[] = (string)($r['txt'] ?? (isset($r['entries']) ? implode('', (array)$r['entries']) : ''));
     $spf = '';
@@ -1615,7 +1615,7 @@ function mail_dns_status(): array {
     if ($spf === '' ) $issues[] = 'Sem registro SPF: provedores nao sabem quem pode enviar pelo dominio.';
     elseif (preg_match('/[~\-]all/', $spf)) $issues[] = 'SPF atual ("' . $spf . '") NAO autoriza nenhum servidor: todo e-mail do dominio reprova no SPF. Ativar o e-mail da Hostinger (ou incluir o servidor de envio no SPF) corrige.';
     if ($dkim === '') $issues[] = 'Sem DKIM publicado: ative o DKIM da caixa de e-mail no hPanel da Hostinger.';
-    if ($mx === [] || (($mx[0]['target'] ?? '') === '.' )) $issues[] = 'MX vazio/nulo: o dominio nao tem servico de e-mail ativo. Crie a caixa no-reply@gruposadultos.achelinks.com.br no hPanel (E-mails) — a Hostinger publica MX/SPF/DKIM.';
+    if ($mx === [] || (($mx[0]['target'] ?? '') === '.' )) $issues[] = 'MX vazio/nulo: o dominio nao tem servico de e-mail ativo. Crie a caixa no-reply@gruposvip.achelinks.com.br no hPanel (E-mails) — a Hostinger publica MX/SPF/DKIM.';
     if (stripos($dmarc, 'p=reject') !== false && ($dkim === '' || preg_match('/[~\-]all/', $spf))) $issues[] = 'DMARC esta em p=reject: enquanto SPF/DKIM nao passarem, o e-mail e REJEITADO (nem na caixa de spam ele fica).';
     $smtp = mail_smtp_config();
     $transport = ($smtp['host'] !== '' && $smtp['user'] !== '' && $smtp['pass'] !== '')
@@ -1667,7 +1667,7 @@ function site_base(): string {
     // Correcao SEO: config de exemplo (example.com) ou ausente nao pode vazar
     // para canonical, sitemap e CSS. Nesse caso usa o dominio real do pedido.
     if ($u === '' || str_contains($u, 'example.com')) {
-        $host = $_SERVER['HTTP_HOST'] ?? 'gruposadultos.achelinks.com.br';
+        $host = $_SERVER['HTTP_HOST'] ?? 'gruposvip.achelinks.com.br';
         $u = 'https://' . preg_replace('/[^a-z0-9.\-:]/i', '', $host);
     }
     return rtrim($u, '/');
@@ -3027,7 +3027,7 @@ function notify_owner_expiry(array $g, string $type, string $title, string $body
     if (!$owner) return false;
     db()->prepare("INSERT INTO notifications (user_id, group_id, type, source, title, body) VALUES (?,?,?, 'sistema', ?, ?)")
         ->execute([(int)$owner['id'], (int)$g['id'], $type, $title, $body]);
-    $panelUrl = (cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br') . '/?p=painel';
+    $panelUrl = (cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br') . '/?p=painel';
     notify_email($owner['email'], $title, "Olá, {$owner['name']}!\n\n" . ($emailBody !== '' ? $emailBody : $body) . "\n\nContinuar agora: {$panelUrl}\n");
     return true;
 }
@@ -3283,7 +3283,7 @@ function cleanup_test_data_246(PDO $pdo): void {
             $uid = (int)$u['id'];
             $email = mb_strtolower(trim((string)($u['email'] ?? '')));
             if (!empty($u['is_admin'])) continue;
-            if ($email === 'garimpados@gruposadultos.achelinks.com.br') continue;
+            if ($email === 'garimpados@gruposvip.achelinks.com.br') continue;
             if ($adminEmail !== '' && $email === $adminEmail) continue;
             if (!$isTestUser($u)) continue;
             try {
@@ -3371,7 +3371,7 @@ function notify_owner_free(array $g, string $type, string $title, string $body):
     if ($dup->fetch()) return false;
     db()->prepare("INSERT INTO notifications (user_id, group_id, type, source, title, body) VALUES (?,?,?, 'sistema', ?, ?)")
         ->execute([(int)$owner['id'], (int)$g['id'], $type, $title, $body]);
-    $panelUrl = (cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br') . '/?p=painel';
+    $panelUrl = (cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br') . '/?p=painel';
     notify_email($owner['email'], $title, "Olá, {$owner['name']}!\n\n{$body}\n\nPague e mantenha seu grupo no ar: {$panelUrl}\n");
     return true;
 }
@@ -4446,11 +4446,11 @@ function garimpados_data(): array {
 function seed_garimpados(bool $probeLinks = true): int {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -4478,7 +4478,7 @@ function seed_garimpados(bool $probeLinks = true): int {
         $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 0, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
             ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $checkedAt, $freeUntil, $now]);
         // Pedido nº 10: garimpado tambem consome o dia gratis do grupo no registro (carencia de 7 dias).
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return $inserted;
@@ -4553,11 +4553,11 @@ function garimpados2_data(): array {
 function seed_garimpados2(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -4583,7 +4583,7 @@ function seed_garimpados2(): array {
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 0, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
             ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return [$inserted, $skipped];
@@ -4626,11 +4626,11 @@ function garimpados3_data(): array {
 function seed_garimpados3(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -4661,7 +4661,7 @@ function seed_garimpados3(): array {
             $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
                 ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
         }
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return [$inserted, $skipped];
@@ -4687,11 +4687,11 @@ function garimpados_telegram_adultos_data(): array {
 function seed_adultos_telegram(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else { $uid = (int)$uid; }
     $inserted = 0; $skipped = 0;
@@ -4820,11 +4820,11 @@ function garimpados4_data(): array {
 function seed_garimpados4(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -4849,7 +4849,7 @@ function seed_garimpados4(): array {
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 0, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
             ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return [$inserted, $skipped];
@@ -4950,11 +4950,11 @@ function garimpados5_data(): array {
 function seed_garimpados5(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -4979,7 +4979,7 @@ function seed_garimpados5(): array {
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 0, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
             ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return [$inserted, $skipped];
@@ -5056,11 +5056,11 @@ function garimpados6_data(): array {
 function seed_garimpados6(): array {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $st->execute(['garimpados@gruposadultos.achelinks.com.br']);
+    $st->execute(['garimpados@gruposvip.achelinks.com.br']);
     $uid = $st->fetchColumn();
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
-            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposadultos.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
+            ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
         $uid = (int)$pdo->lastInsertId();
     } else {
         $uid = (int)$uid;
@@ -5085,7 +5085,7 @@ function seed_garimpados6(): array {
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 0, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
             ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposadultos.achelinks.com.br', (int)$pdo->lastInsertId());
+        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
         $inserted++;
     }
     return [$inserted, $skipped];
@@ -5474,7 +5474,7 @@ function notify_owner_group_status(array $g, string $status, string $reason = ''
     }
     db()->prepare("INSERT INTO notifications (user_id, group_id, type, source, title, body) VALUES (?,?,?, 'sistema', ?, ?)")
         ->execute([(int)$owner['id'], $gid, $type, $title, $body]);
-    $panelUrl = (cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br') . '/?p=painel';
+    $panelUrl = (cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br') . '/?p=painel';
     notify_email($owner['email'], $title, "Olá, {$owner['name']}!\n\n{$body}\n\nSeu painel: {$panelUrl}\n");
     return true;
 }

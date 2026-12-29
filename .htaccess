@@ -21,7 +21,7 @@ DirectoryIndex index.php
   RewriteEngine On
   # SEO: www do endereco novo -> dominio principal novo (301)
   RewriteCond %{HTTP_HOST} ^www\.gruposadultos\.achelinks\.com\.br$ [NC]
-  RewriteRule ^(.*)$ https://gruposadultos.achelinks.com.br/$1 [L,R=301]
+  RewriteRule ^(.*)$ https://gruposvip.achelinks.com.br/$1 [L,R=301]
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

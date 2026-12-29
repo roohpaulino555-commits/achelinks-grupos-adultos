@@ -1591,7 +1591,7 @@ if ($p === 'cadastrar-grupo') {
                     // Pedido nº 125: primeiro grupo do convidado = premio pro afiliado + bonus +6h neste grupo.
                     affiliate_on_first_group((int)$u['id'], $newGroupId);
                     notify_email($u['email'], 'Seu grupo já está no ar no AcheLinks Grupos VIP',
-                        "Olá, {$u['name']}!\n\nSeu grupo \"{$g['name']}\" já está no ar no AcheLinks Grupos VIP, grátis e sem sair do ar em 24 horas — ele fica no ar como grupo normal. " . plan_benefits_text() . "Pra ir pro topo (carrossel Premium, categoria, relacionados e busca), pague um plano de destaque no seu painel (" . expiry_plans_text() . ").\nVeja em " . (cfg()['site_url'] ?? 'https://gruposadultos.achelinks.com.br') . "\n");
+                        "Olá, {$u['name']}!\n\nSeu grupo \"{$g['name']}\" já está no ar no AcheLinks Grupos VIP, grátis e sem sair do ar em 24 horas — ele fica no ar como grupo normal. " . plan_benefits_text() . "Pra ir pro topo (carrossel Premium, categoria, relacionados e busca), pague um plano de destaque no seu painel (" . expiry_plans_text() . ").\nVeja em " . (cfg()['site_url'] ?? 'https://gruposvip.achelinks.com.br') . "\n");
                     unset($_SESSION['reg']);
                     // Pedido nº 102 (completa o nº 26): fim do cadastro numa
                     // TELA PROPRIA de conclusao — antes a oferta caia
@@ -3542,7 +3542,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
             try { $stP225 = db()->prepare("SELECT p.*, COALESCE(g.name,'(grupo excluido)') AS group_name FROM payments p LEFT JOIN groups_whats g ON g.id=p.group_id WHERE p.user_id=? AND p.status='approved' ORDER BY p.id DESC"); $stP225->execute([(int)$c['id']]); $cPays = $stP225->fetchAll(PDO::FETCH_ASSOC); foreach ($cPays as $cp) $cInvested += (float)$cp['amount']; } catch (Throwable $e225) { $cPays = []; $cInvested = 0.0; }
             // Sites da familia onde esta conta (mesmo e-mail) tem presenca
             // neste banco: esta instalacao = AcheLinks Grupos VIP.
-            $sites225 = [['name' => 'AcheLinks Grupos VIP', 'url' => 'https://gruposadultos.achelinks.com.br/', 'groups' => $cGroups]];
+            $sites225 = [['name' => 'AcheLinks Grupos VIP', 'url' => 'https://gruposvip.achelinks.com.br/', 'groups' => $cGroups]];
             $cSites = count($sites225);
             $fmt225 = static fn(float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
             $modal225 = '<div class="cli225-overlay" id="cli225-' . (int)$c['id'] . '" role="dialog" aria-modal="true" aria-label="Detalhe do cliente">'
@@ -3878,7 +3878,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
         if ($ds['issues']) {
             $h .= '<p class="err"><strong>Problemas que impedem o e-mail de chegar:</strong></p>';
             foreach ($ds['issues'] as $iss) $h .= '<p class="err">' . e($iss) . '</p>';
-            $h .= '<p class="meta"><strong>Como corrigir (uma vez, no hPanel da Hostinger):</strong> 1) E-mails → criar a caixa <strong>no-reply@gruposadultos.achelinks.com.br</strong> (a Hostinger publica MX/SPF/DKIM do domínio); 2) ativar o DKIM da caixa; 3) no config.php do servidor, preencher mail_smtp_host=smtp.hostinger.com, mail_smtp_port=465, mail_smtp_secure=ssl, mail_smtp_user=no-reply@gruposadultos.achelinks.com.br e mail_smtp_pass com a senha dessa caixa. Depois use o botão de teste abaixo: o e-mail tem que chegar na caixa de entrada.</p>';
+            $h .= '<p class="meta"><strong>Como corrigir (uma vez, no hPanel da Hostinger):</strong> 1) E-mails → criar a caixa <strong>no-reply@gruposvip.achelinks.com.br</strong> (a Hostinger publica MX/SPF/DKIM do domínio); 2) ativar o DKIM da caixa; 3) no config.php do servidor, preencher mail_smtp_host=smtp.hostinger.com, mail_smtp_port=465, mail_smtp_secure=ssl, mail_smtp_user=no-reply@gruposvip.achelinks.com.br e mail_smtp_pass com a senha dessa caixa. Depois use o botão de teste abaixo: o e-mail tem que chegar na caixa de entrada.</p>';
         } else {
             $h .= '<p class="ok">DNS de e-mail OK: SPF, DKIM e DMARC estão compatíveis com o envio.</p>';
         }
