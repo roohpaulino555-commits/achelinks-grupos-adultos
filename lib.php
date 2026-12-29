@@ -1839,7 +1839,18 @@ function smartlink_partner_button_396(): string { if (ads_excluded_area_414() ||
 // Zona desligada no gerenciador (nº 408) ou campo vazio/sem URL https =
 // script nao entra na pagina e os botoes seguem como antes. A caixinha
 // secundaria 'Conteudo parceiro' do nº 396 continua como esta.
-function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\']");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
+// Pedido nº 417 (dono, 2026-12-29): ESTENDE o nº 409 — o Smartlink
+// dispara TAMBEM no clique do botao 'Ver grupo' do CARD (inicial, Em
+// Alta, Recentes, busca, categoria, Premium e Ranking): a pagina do
+// grupo abre normal na aba atual e, no mesmo clique, o Smartlink abre
+// em outra aba, no mesmo esquema do botao Entrar. Os botoes reais de
+// grupo dos cartoes carregam o marcador data-sl-card417 (group_card,
+// premium_card e o botao rk186-join do Ranking); o cartao-casa 'Seu
+// grupo aqui' (link pros planos) NAO tem o marcador e nao dispara.
+// O botao Entrar da pagina do grupo continua disparando (nº 409/410).
+// Exclusoes inalteradas: portao +18 (nº 414) e painel do usuario
+// (nº 411) seguem sem nenhum anuncio — esta funcao devolve '' neles.
+function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\'],a[data-sl-card417]");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1856,7 +1867,7 @@ function adsterra_zones_408(): array { return [
  'meio_banner' => 'Feed da lista e página do grupo — Banner 300x250 (a cada 6 grupos, 2ª inserção; na página do grupo, entre as seções, nº 410)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo (nº 410: os cartões levam pra página do grupo; o grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
+ 'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo e no botão Ver grupo dos cartões (comum, Premium e Ranking, nº 417: a página do grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
@@ -7161,7 +7172,7 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
         . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e($g['name']) . '</h3>'
         . ($paid ? '<p class="card-premium-row">' . premium_badge() . '</p>' : '')
         . '<p class="card-summary">' . e(card_summary($g)) . '</p>' . $stats . '</div></div>'
-        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
+        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" data-sl-card417="1" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
 }
 
 
@@ -7225,7 +7236,7 @@ function premium_card(array $g): string {
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
         . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
-        . '<a class="pcard-join join-plat-' . group_platform($g) . '" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
+        . '<a class="pcard-join join-plat-' . group_platform($g) . '" data-sl-card417="1" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
 }
 
 // Pedido nº 4: estatisticas do painel por plano.
