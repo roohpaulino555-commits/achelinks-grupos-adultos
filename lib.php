@@ -2696,7 +2696,7 @@ function impulse_group_credit244(int $uid, int $groupId, int $qty, int $paymentI
         db()->prepare("UPDATE groups_whats SET impulse_balance244 = COALESCE(impulse_balance244,0) + ? WHERE id=?")->execute([$qty, $groupId]);
         try { db()->prepare("INSERT INTO notifications (user_id,group_id,type,source,title,body) VALUES (?,?, 'impulse_credit244','sistema',?,?)")
             ->execute([$uid, $groupId, 'Você ganhou ' . $qty . ($qty === 1 ? ' impulso' : ' impulsos') . ' no grupo ' . $gname . '!',
-                'Sua compra foi confirmada e ' . $qty . ($qty === 1 ? ' impulso entrou' : ' impulsos entraram') . ' no saldo do grupo "' . $gname . '", sem validade. Use quando quiser nele: 1 impulso = 12h de Premium, somando ao destaque ativo.']); } catch (Throwable $e) {}
+                'Sua compra foi confirmada e ' . $qty . ($qty === 1 ? ' impulso foi ativado' : ' impulsos foram ativados') . ' no grupo "' . $gname . '": ele está no Premium agora (1 impulso = 12h de Premium, somando ao destaque ativo).']); } catch (Throwable $e) {}
         return true;
     } catch (Throwable $e) { return false; }
 }
@@ -2735,8 +2735,57 @@ function activate_impulse_credit_if_any240(array $row): int {
     // e o saldo cai NAQUELE grupo. Sem grupo valido, cai no saldo geral
     // antigo (reserva), pra compra paga nunca se perder.
     $gid244 = (int)($row['group_id'] ?? 0);
-    if ($gid244 > 0 && impulse_group_credit244((int)$row['user_id'], $gid244, $qty, (int)$row['id'])) return $qty;
+    if ($gid244 > 0 && impulse_group_credit244((int)$row['user_id'], $gid244, $qty, (int)$row['id'])) {
+        // Pedido nº 416 (BUG do dono): a compra de IMPULSIONAMENTO pago
+        // parava no saldo e o Premium so nascia num SEGUNDO clique manual
+        // ("Usar impulso" no painel) — quem pagava e ia pra inicial nao
+        // via o grupo no carrossel Premium e achava que nao funcionou.
+        // Correcao: os impulsos recem-creditados sao APLICADOS na hora
+        // neste grupo (1 impulso = 12h de Premium, somando ao destaque
+        // ativo). Se o grupo ainda nao estiver aprovado/no ar, o uso
+        // falha sem debitar e o saldo fica intacto pra usar depois —
+        // compra paga nunca se perde (nº 222).
+        try { impulse_group_use244((int)$row['user_id'], $gid244, $qty); } catch (Throwable $e) {}
+        return $qty;
+    }
     return impulse_credit240((int)$row['user_id'], $qty, (int)$row['id']) ? $qty : 0;
+}
+// Pedido nº 416: AUTOCORRECAO do impulsionamento pago nao ativado.
+// Grupo aprovado com saldo de impulsos (nº 244) vindo de pagamento
+// APROVADO de pacote/Monte seu pacote amarrado a ELE, cujo pagamento e
+// POSTERIOR ao ultimo destaque gravado (ou seja: pagou e o destaque
+// nunca nasceu daquele pagamento): aplica no grupo exatamente a
+// quantidade paga ainda nao ativada (limitada ao saldo atual do
+// grupo), 1 impulso = 12h de Premium. Idempotente: depois de aplicar,
+// highlight_until fica depois do pagamento e a regra nao dispara de
+// novo. Saldo GERAL da conta (sem grupo amarrado) e saldo de qualquer
+// outro grupo NAO sao tocados. Roda no cron e, com trava de tempo, na
+// abertura da inicial.
+function premium_reconcile416(int $limit = 20): int {
+    $applied = 0;
+    try {
+        $st = db()->prepare("SELECT gw.id, gw.user_id, gw.highlight_until, COALESCE(gw.impulse_balance244,0) AS bal244, "
+            . "(SELECT COALESCE(SUM(pay.impulse_qty240),0) FROM payments pay WHERE pay.group_id = gw.id AND pay.status='approved' AND COALESCE(pay.impulse_qty240,0) > 0 AND COALESCE(pay.paid_at, pay.created_at) > COALESCE(gw.highlight_until, '1970-01-01 00:00:00')) AS qty416 "
+            . "FROM groups_whats gw WHERE gw.status='approved' AND COALESCE(gw.impulse_balance244,0) > 0 "
+            . "AND EXISTS (SELECT 1 FROM payments pay2 WHERE pay2.group_id = gw.id AND pay2.status='approved' AND COALESCE(pay2.impulse_qty240,0) > 0 AND COALESCE(pay2.paid_at, pay2.created_at) > COALESCE(gw.highlight_until, '1970-01-01 00:00:00')) "
+            . "ORDER BY gw.id ASC LIMIT " . (int)$limit);
+        $st->execute();
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $g416) {
+            $use416 = min((int)$g416['bal244'], (int)$g416['qty416']);
+            if ($use416 > 0 && impulse_group_use244((int)$g416['user_id'], (int)$g416['id'], $use416)) $applied++;
+        }
+    } catch (Throwable $e) { try { autonomia_log('premium_reconcile416_falhou', $e->getMessage()); } catch (Throwable $e2) {} }
+    return $applied;
+}
+// Trava de tempo da autocorrecao na inicial: roda no maximo 1x a cada
+// 5 minutos (marcador em site_settings), sem pesar a pagina.
+function premium_reconcile416_throttled(): void {
+    try {
+        $last416 = (int)(setting_get('premium_reconcile416_at') ?? 0);
+        if (time() - $last416 < 300) return;
+        setting_set('premium_reconcile416_at', (string)time());
+        premium_reconcile416(20);
+    } catch (Throwable $e) { /* autocorrecao nunca derruba a inicial */ }
 }
 function impulse_use240(int $uid, int $groupId, int $qty = 1): bool {
     if ($uid <= 0 || $groupId <= 0 || $qty <= 0) return false;

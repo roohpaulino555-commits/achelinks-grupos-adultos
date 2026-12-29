@@ -389,6 +389,7 @@ if ($p === 'home') {
     maybe_backfill_photos_160(); // pedido nº 160: varredura da foto real dos grupos sem foto, em lotes, com marcador
     process_free_expiry(20); // pedido nº 5: avisos de dia gratis acabando / grupo saiu do ar
     process_expiry_offers(20); // pedido nº 7: oferta automatica pro plano pago acabando (2 dias)
+    premium_reconcile416_throttled(); // pedido nº 416: impulsionamento PAGO e nao ativado vira Premium sozinho (grupo certo, pelo que foi pago)
     revalidate_due_links(2); // pedido nº 2: revalidacao periodica durante as visitas
     bump('visit');
     $q = trim($_GET['q'] ?? '');
@@ -586,7 +587,13 @@ if ($p === 'home') {
         // exibido em Em alta nao repete em Recentes na mesma visita
         // (mais grupos diferentes por pagina). EXCECAO do pedido: a secao
         // Premium (antiga Destaques) segue FIXA no topo, so com pagos.
-        $destaques115 = fetch_groups("is_adult=1 AND highlight_until IS NOT NULL AND highlight_until > '$now'" . platform_sql_cond($platFiltro), [], 'highlight_until DESC', 12);
+        // Pedido nº 416: o carrossel Premium mostra TODO grupo com
+        // destaque ATIVO (highlight_until no futuro) — e o produto
+        // vendido. A flag is_adult NAO entra mais nesta consulta: se
+        // ela divergir do cadastro (edicao de categoria/legado), um
+        // grupo PAGO sumia do Premium mesmo com o impulso valendo.
+        // fetch_groups ja garante aprovado, link nao quebrado e no ar.
+        $destaques115 = fetch_groups("highlight_until IS NOT NULL AND highlight_until > '$now'" . platform_sql_cond($platFiltro), [], 'highlight_until DESC', 60);
         $destaques115 = array_values(array_filter($destaques115, fn($g) => !is_test_group169($g)));
         // Pedido nº 143: Em Alta e Recentes buscam SO grupos SEM destaque
         // ativo ($freeOnly143) e ordenam sem paid_first_order — pago nao
@@ -2579,7 +2586,7 @@ if ($p === 'planos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         // fica fixo no rodape da pagina e envia o form dos planos (form=).
         $body124 = $style124 . $head124
             . '<form method="post" action="?p=destacar" id="pl124Form">' . $groupField
-            . '<h2 class="pl124-h2">Escolha o plano</h2>' . $cards . '<p class="meta" style="margin:0 0 14px">Os impulsos dos pacotes viram <strong>saldo do grupo escolhido, sem validade</strong>: você usa quando quiser, nele — 1 impulso = 12h de Premium, somando ao destaque que já estiver ativo.</p>' . '</form>'
+            . '<h2 class="pl124-h2">Escolha o plano</h2>' . $cards . '<p class="meta" style="margin:0 0 14px">Os impulsos dos pacotes são <strong>ativados automaticamente no grupo escolhido</strong> assim que o pagamento confirma: 1 impulso = 12h de Premium, somando ao destaque que já estiver ativo, e o grupo entra no carrossel Premium da inicial na hora.</p>' . '</form>'
             . '<div class="pl197-cta" id="pl197Cta" aria-live="polite"><button class="pl197-cta-btn" type="submit" form="pl124Form">Continuar para o pagamento<span id="pl197Info"></span> <span class="pl124-cta-arrow">&rarr;</span></button><span class="pl197-cta-note2" id="pl197Note"></span></div>'
             . '<h2 class="pl124-h2">Quer montar do seu jeito?</h2>' . $expressHtml
             . $social
@@ -2588,7 +2595,7 @@ if ($p === 'planos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     } else {
         $ctaHref = $u ? '?p=cadastrar-grupo' : '?p=entrar-conta';
         $body124 = $style124 . $head124
-            . '<h2 class="pl124-h2">Escolha o plano</h2><div>' . $cards . '</div>' . '<p class="meta" style="margin:0 0 14px">Os impulsos dos pacotes viram <strong>saldo do grupo escolhido, sem validade</strong>: você usa quando quiser, nele — 1 impulso = 12h de Premium, somando ao destaque que já estiver ativo.</p>'
+            . '<h2 class="pl124-h2">Escolha o plano</h2><div>' . $cards . '</div>' . '<p class="meta" style="margin:0 0 14px">Os impulsos dos pacotes são <strong>ativados automaticamente no grupo escolhido</strong> assim que o pagamento confirma: 1 impulso = 12h de Premium, somando ao destaque que já estiver ativo, e o grupo entra no carrossel Premium da inicial na hora.</p>'
             . '<div class="pl197-cta" id="pl197Cta" aria-live="polite"><a class="pl197-cta-btn" href="' . $ctaHref . '">Continuar para o pagamento<span id="pl197Info"></span> <span class="pl124-cta-arrow">&rarr;</span></a><span class="pl197-cta-note2" id="pl197Note"></span></div>'
             . '<h2 class="pl124-h2">Quer montar do seu jeito?</h2>' . $expressHtml
             . $social
@@ -2667,7 +2674,7 @@ if ($p === 'destacar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 'O CPF é exigido para gerar o Pix. Ele fica guardado com segurança na sua conta (só no servidor) e, nas próximas compras, já vem preenchido mascarado — você não precisa digitar de novo.';
         $chk = '<section class="box"><h1>Checkout do destaque</h1>' . plan_benefits_collapsed_html_199() . $cpfErr109
             . '<p><strong>Grupo:</strong> ' . e((string)$g['name']) . '<br><strong>Plano:</strong> ' . e($planLabel) . '<br><strong>Total:</strong> R$ ' . number_format($price, 2, ',', '.') . '</p>'
-            . ($impulseQty240 > 0 ? '<p class="meta">Pedido nº 240: esta compra vira <strong>saldo de ' . $impulseQty240 . ($impulseQty240 === 1 ? ' impulso' : ' impulsos') . ' deste grupo, sem validade</strong> — depois de pagar, você usa os impulsos neste grupo, pelo botão Usar impulso do cartão dele no Meu Painel (1 impulso = 12h de Premium).</p>' : '')
+            . ($impulseQty240 > 0 ? '<p class="meta">Pedido nº 416: esta compra <strong>ativa ' . $impulseQty240 . ($impulseQty240 === 1 ? ' impulso' : ' impulsos') . ' neste grupo assim que o pagamento confirmar</strong> — o grupo entra no Premium na hora (1 impulso = 12h de Premium, somando ao destaque que já estiver ativo).</p>' : '')
             . '<p class="meta">Pagamento com <strong>Pix aqui mesmo, nesta página</strong>: você gera o código, paga no aplicativo do seu banco e o destaque é ativado automaticamente assim que o pagamento é confirmado — sem sair do site, sem atendimento e sem comprovante.</p>'
             . '<form method="post" action="?p=destacar" onsubmit="var b=this.querySelector(\'button[type=submit],button\');if(b){b.disabled=true;b.textContent=\'Gerando seu Pix…\';}return true;"><input type="hidden" name="group_id" value="' . (int)$g['id'] . '"><input type="hidden" name="days" value="' . $days . '">' . ($packKey239 !== '' ? '<input type="hidden" name="pack" value="' . e($packKey239) . '">' : '') . ($customQty239 > 0 ? '<input type="hidden" name="custom_impulses" value="' . $customQty239 . '">' : '') . ($customHours240 > 0 ? '<input type="hidden" name="custom_hours240" value="' . $customHours240 . '">' : '') . '<input type="hidden" name="confirm" value="1">'
             . '<label style="display:block;text-align:left;margin:14px 0 4px"><strong>CPF de quem vai pagar</strong><br><input type="text" name="payer_cpf" required inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="' . e($cpfShow224) . '" style="width:100%;padding:13px;border:1px solid #ccc;border-radius:10px;font-size:1rem;margin-top:6px"></label>'
@@ -2739,7 +2746,7 @@ if ($p === 'pix' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($row['status'] === 'approved') {
         $impQtyPix240 = (int)($row['impulse_qty240'] ?? 0);
         if ($impQtyPix240 > 0) {
-            layout('Pagamento', '<section class="box"><h1>Pagamento confirmado!</h1><p class="ok">Seu Pix foi confirmado e <strong>' . $impQtyPix240 . ($impQtyPix240 === 1 ? ' impulso entrou' : ' impulsos entraram') . ' no saldo deste grupo, sem validade</strong>. Use quando quiser, nele, pelo botão Usar impulso do cartão dele no Meu Painel: 1 impulso = 12h de Premium.</p><p><a class="btn" href="?p=painel">Ir para o meu painel</a></p></section>'); exit;
+            layout('Pagamento', '<section class="box"><h1>Pagamento confirmado!</h1><p class="ok">Seu Pix foi confirmado e <strong>' . $impQtyPix240 . ($impQtyPix240 === 1 ? ' impulso já está ativo' : ' impulsos já estão ativos') . ' neste grupo</strong>: ele está no Premium agora, no carrossel Premium da página inicial (1 impulso = 12h de Premium).</p><p><a class="btn" href="?p=painel">Ir para o meu painel</a></p></section>'); exit;
         }
         layout('Pagamento', '<section class="box"><h1>Pagamento confirmado!</h1><p class="ok">Seu Pix foi confirmado e o plano já está ativo no grupo <strong>' . e((string)$row['group_name']) . '</strong>.</p><p><a class="btn" href="?p=painel">Ir para o meu painel</a></p></section>'); exit;
     }
@@ -2753,7 +2760,7 @@ if ($p === 'pix' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         layout('Pagamento', '<section class="box"><h1>Este Pix não vale mais</h1><p>Este código Pix venceu ou foi cancelado. Volte ao seu painel e gere um novo para ativar o plano.</p><p><a class="btn" href="?p=painel">Ir para o meu painel</a></p></section>'); exit;
     }
     $planLabel = ((int)($row['impulse_qty240'] ?? 0) > 0)
-        ? (int)$row['impulse_qty240'] . ' impulsos — saldo deste grupo (sem validade)'
+        ? (int)$row['impulse_qty240'] . ' impulsos — ativados neste grupo na confirmação'
         : (is_express_days((int)$row['plan_days'])
         ? 'Impulso ' . (int)($row['plan_hours'] ?? express_hours()) . 'h Premium'
         : 'Destaque de ' . (int)$row['plan_days'] . ' dias');
