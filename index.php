@@ -815,7 +815,7 @@ if ($p === 'ranking') {
         return '<img width="' . $size . '" height="' . $size . '" loading="lazy" decoding="async" src="' . e($rkPhoto186($g)) . '" data-fb="' . e($rkFallback186($g)) . '" onerror="this.onerror=null;this.src=this.dataset.fb" alt="Foto do grupo de WhatsApp ' . e($g['name']) . '">';
     };
     $rkJoin186 = function (array $g): string {
-        return '<a class="rk186-join" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&amp;origem=ranking" rel="nofollow">Entrar</a>';
+        return '<a class="rk186-join" href="' . e(group_url($g)) . '">Ver grupo</a>';
     };
     $rkClicks186 = function (array $g): string {
         return '<span class="rk186-clicks">' . icon_svg('zap') . ' ' . number_format((int)$g['clicks'], 0, ',', '.') . ' cliques</span>';
@@ -1041,6 +1041,14 @@ if ($p === 'grupo') {
         . $adultBox
         . '<div class="detail-section"><h2>Sobre o grupo</h2><p>' . nl2br(e($g['description'])) . '</p></div>'
         . $rulesHtml
+        // Pedido nº 410: a PAGINA DO GRUPO tambem e superficie de anuncio
+        // da estrutura do nº 408 — alem do Topo (acima) e do Fim de pagina
+        // e Popunder (layout), ela ganha a zona do MEIO (Native + Banner
+        // 300x250, os mesmos codigos/liga-desliga do gerenciador 408)
+        // entre as secoes e o segundo botao Entrar, pra render mais
+        // impressoes por visita. Zona desligada/sem codigo devolve ''
+        // e a pagina segue igual, sem espaco vazio.
+        . adsterra_slot('meio')
         . ($broken ? '' : '<div class="detail-join">' . $joinBtn . '</div>')
         . '<div class="detail-help">' . $vote
         . $reportForm . '</div>'
@@ -3906,7 +3914,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
                 . '<p style="margin:0"><label>Código da zona<br><textarea name="adsterra_' . e($z408) . '" rows="' . $rows408 . '" style="width:100%;max-width:720px" placeholder="Cole aqui o código desta zona da sua conta Adsterra">' . e(adsterra_code($z408)) . '</textarea></label></p></fieldset>';
         }
         $h .= '<h2>Anúncios (Adsterra) — gerenciador por zona, sem AdSense</h2>'
-            . '<p class="meta">Estrutura fixa de publicidade do site (pedido nº 408): <strong>Topo</strong> (Banner 320x50), <strong>Feed da lista</strong> (Native e Banner 300x250, a cada 6 grupos), <strong>Fim de página</strong> (antes do rodapé, em todas as páginas públicas) e <strong>Popunder</strong> (carregador no fim da página). <strong>Smartlink</strong> (pedido nº 409): a URL dele vale em TODOS os botões de grupo — a pessoa clica, o grupo abre normal na aba atual e o Smartlink abre junto numa outra aba, sem trocar nem atrasar o destino do grupo; desligar a zona Smartlink abaixo desliga esse disparo (a caixinha Conteúdo parceiro da inicial usa a mesma zona). Cada zona tem código e liga/desliga próprios abaixo: ligada com código, o anúncio aparece pro visitante; desligada ou sem código, a zona some sem quebrar o layout. Os anúncios carregam pra todo visitante assim que a página abre (pedido nº 406).</p>'
+            . '<p class="meta">Estrutura fixa de publicidade do site (pedido nº 408): <strong>Topo</strong> (Banner 320x50), <strong>Feed da lista</strong> (Native e Banner 300x250, a cada 6 grupos), <strong>Página do grupo</strong> (pedido nº 410: Topo, zona do meio Native + Banner 300x250 entre as seções e Fim de página), <strong>Fim de página</strong> (antes do rodapé, em todas as páginas públicas) e <strong>Popunder</strong> (carregador no fim da página). <strong>Smartlink</strong> (pedidos nº 409/410): a URL dele vale no botão Entrar da página do grupo (os botões dos cartões agora levam pra página do grupo, não pro convite) — a pessoa clica, o grupo abre normal na aba atual e o Smartlink abre junto numa outra aba, sem trocar nem atrasar o destino do grupo; desligar a zona Smartlink abaixo desliga esse disparo (a caixinha Conteúdo parceiro da inicial usa a mesma zona). Cada zona tem código e liga/desliga próprios abaixo: ligada com código, o anúncio aparece pro visitante; desligada ou sem código, a zona some sem quebrar o layout. Os anúncios carregam pra todo visitante assim que a página abre (pedido nº 406).</p>'
             . $adsterraMsg
             . '<form method="post" action="?p=admin&aba=adsterra">' . $csrfField
             . $campos408

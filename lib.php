@@ -1773,8 +1773,12 @@ function smartlink_partner_button_396(): string { if (!ads_consent_ok() || !adst
 // Pedido nº 409 (dono, 2026-12-29): SUBSTITUI a restricao do nº 396 — o
 // Smartlink (zona 33180030, URL do campo adsterra_smartlink do admin) agora
 // entra em TODOS os botoes/links de grupo do site (todo <a> com destino
-// ?p=entrar&id=..., que e o botao Entrar no grupo e equivalentes: cartao,
-// cartao Premium, ranking e pagina do grupo). Comportamento EXATO: o
+// ?p=entrar&id=...). Pedido nº 410 (mesmo dia): os botoes dos CARTOES
+// (comum, Premium e Ranking) nao apontam mais pro ?p=entrar — levam pra
+// PAGINA DO GRUPO; o unico link publico restante com ?p=entrar e o botao
+// Entrar da propria pagina do grupo, entao na pratica o Smartlink
+// dispara SO nele, junto do clique que entra no grupo de verdade.
+// Comportamento EXATO: o
 // script NAO intercepta o clique — sem preventDefault, sem trocar nem
 // atrasar o destino: o grupo abre NORMAL na aba atual pelo ?p=entrar; no
 // MESMO clique, window.open dispara o Smartlink numa OUTRA aba. O ouvinte
@@ -1800,11 +1804,11 @@ function smartlink_group_script_409(): string { if (!ads_consent_ok() || !adster
 // marca (identidade do site) e rotulo "Publicidade".
 function adsterra_zones_408(): array { return [
  'topo' => 'Topo — Banner 320x50',
- 'meio_native' => 'Feed da lista — Native Banner (a cada 6 grupos, 1ª inserção)',
- 'meio_banner' => 'Feed da lista — Banner 300x250 (a cada 6 grupos, 2ª inserção)',
+ 'meio_native' => 'Feed da lista e página do grupo — Native Banner (a cada 6 grupos, 1ª inserção; na página do grupo, entre as seções, nº 410)',
+ 'meio_banner' => 'Feed da lista e página do grupo — Banner 300x250 (a cada 6 grupos, 2ª inserção; na página do grupo, entre as seções, nº 410)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — em TODOS os botões de grupo (grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
+ 'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo (nº 410: os cartões levam pra página do grupo; o grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
@@ -7030,15 +7034,20 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
     // Pedido nº 43: CARTAO INTEIRO CLICAVEL. O .card-link e um link so,
     // com ::after cobrindo todo o <article> (stretched link): clicar na
     // foto, no nome, no resuminho, nos cliques ou em qualquer area vazia
-    // do cartao vai pra PAGINA DO GRUPO. Unica excecao: o botao ENTRAR,
-    // que fica ACIMA da camada (position:relative;z-index:2 no CSS) e
-    // continua indo direto pro convite do WhatsApp (?p=entrar).
+    // do cartao vai pra PAGINA DO GRUPO.
+    // Pedido nº 410 (dono, 2026-12-29): o BOTAO do cartao tambem leva pra
+    // PAGINA DO GRUPO (capa e perfil) — nao leva mais direto pro convite
+    // (?p=entrar). Entrar no grupo de verdade e SO pelo botao Entrar da
+    // pagina do grupo, que mantem o comportamento do nº 409 (grupo abre
+    // normal e o Smartlink dispara junto em outra aba). Vale pra inicial
+    // e pras listas Em Alta, Recentes, busca, categoria e relacionados,
+    // que usam este mesmo cartao.
     return '<article class="card card-v3 card-clickable' . ($paid ? ' card-premium' : '') . '">'
         . '<a class="card-link" href="' . e(group_url($g)) . '" aria-label="Ver grupo ' . e($g['name']) . '"></a>' . $img
         . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e($g['name']) . '</h3>'
         . ($paid ? '<p class="card-premium-row">' . premium_badge() . '</p>' : '')
         . '<p class="card-summary">' . e(card_summary($g)) . '</p>' . $stats . '</div></div>'
-        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=' . urlencode($origin) . '" rel="nofollow">Entrar no grupo</a></div></article>';
+        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
 }
 
 
@@ -7102,7 +7111,7 @@ function premium_card(array $g): string {
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
         . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
-        . '<a class="pcard-join join-plat-' . group_platform($g) . '" href="' . e(site_base()) . '/?p=entrar&id=' . (int)$g['id'] . '&origem=premium" rel="nofollow">' . icon_svg('message') . ' Entrar no grupo</a></div></article>';
+        . '<a class="pcard-join join-plat-' . group_platform($g) . '" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
 }
 
 // Pedido nº 4: estatisticas do painel por plano.
