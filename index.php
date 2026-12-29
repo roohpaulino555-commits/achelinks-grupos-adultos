@@ -1349,13 +1349,14 @@ if ($p === 'termos') {
     $termos = '<section class="box seo-text"><h1>Termos de uso do AcheLinks Grupos VIP</h1>'
         . '<h2>1. O que é o AcheLinks Grupos VIP</h2><p>O AcheLinks Grupos VIP é um diretório de links de convite para grupos de WhatsApp. O AcheLinks Grupos VIP não administra e não participa dos grupos listados: cada grupo é responsabilidade exclusiva dos seus donos e administradores.</p>'
         . '<h2>2. Cadastro de grupos</h2><p>Quem cadastra um grupo declara ser responsável por ele e garante que o link é o convite oficial. O grupo cadastrado fica visível grátis, sem sair do ar em 24 horas, aparecendo nas listas, na busca e na categoria; o destaque (topo e carrossel Premium, pelo período do plano) segue os planos pagos com Pix no próprio site, com ativação automática. Acabou o destaque, o grupo continua no ar como normal. Casa de aposta, golpe e spam não são permitidos.</p>'
-        . '<h2>3. Área Adulto 18+</h2><p>Grupos da categoria Adulto 18+ ficam somente dentro da área separada Adulto 18+, atrás de confirmação de maioridade ("Você tem 18 anos ou mais?"), e nunca aparecem na página inicial, nos destaques nem nas listas gerais. A foto, o banner e as demais imagens cadastradas de grupo +18 são exibidos dentro da área Adulto 18+, somente após a confirmação de maioridade, junto com nome, descrição (sem conteúdo explícito) e link. É proibido qualquer conteúdo envolvendo menor de idade: qualquer suspeita causa remoção imediata do grupo e banimento permanente de quem o cadastrou, sem aviso prévio. Todo grupo +18 tem botão Denunciar.</p>'
+        . '<p>O cadastro <strong>não tem campo de categoria</strong>: este site é só de grupos adultos, então todo grupo cadastrado já entra como Adulto 18+. O conteúdo adulto (+18) é o tema do site e é liberado; valem os limites da seção 3.</p>'
+        . '<h2>3. Área Adulto 18+</h2><p>Grupos da categoria Adulto 18+ ficam somente dentro da área separada Adulto 18+, atrás de confirmação de maioridade ("Você tem 18 anos ou mais?"), e nunca aparecem na página inicial, nos destaques nem nas listas gerais. A foto, o banner e as demais imagens cadastradas de grupo +18 são exibidos dentro da área Adulto 18+, somente após a confirmação de maioridade, junto com nome, descrição (sem conteúdo explícito) e link. É proibido qualquer conteúdo envolvendo menor de idade: qualquer suspeita causa remoção imediata do grupo e banimento permanente de quem o cadastrou, sem aviso prévio. Também são proibidos: conteúdo sem consentimento (material vazado ou revenge porn); golpe, fraude e venda de produto ilegal; violência extrema e qualquer conteúdo ilegal. E o grupo tem que ser de verdade o que o nome e a descrição dizem — grupo anunciado com um tema e outro conteúdo por dentro é removido. Todo grupo +18 tem botão Denunciar.</p>'
         . '<h2>4. Denúncias e remoção</h2><p>Qualquer visitante pode denunciar um grupo na página dele. O AcheLinks Grupos VIP pode remover grupos e banir contas que violem estes termos, a qualquer momento e sem aviso prévio.</p>'
         . '<h2>5. Responsabilidade</h2><p>Ao entrar em um grupo pelo link, você sai do AcheLinks Grupos VIP e passa a estar sujeito às regras daquele grupo e aos termos do WhatsApp. O AcheLinks Grupos VIP não se responsabiliza por conteúdo, conversas, negociações ou danos ocorridos dentro dos grupos.</p>'
         . '<h2>6. Conta de quem divulga</h2><p>Pra divulgar um grupo é preciso criar uma conta com nome e e-mail válidos. Você é responsável pelas informações que cadastra, pela guarda da sua senha e por tudo o que for publicado pela sua conta. Contas com dados falsos ou usadas pra golpe, spam ou violação destes termos podem ser suspensas ou excluídas.</p>'
         . '<h2>7. Planos de destaque e pagamento</h2><p>Os planos de destaque são pagos com Pix no próprio site e ativados automaticamente assim que o pagamento é confirmado. O destaque vale pelo prazo do plano contratado (contado da confirmação do pagamento) e, ao vencer, o grupo sai do destaque automaticamente, sem renovação automática e sem nova cobrança. Se o pagamento for confirmado e o destaque não ativar, fale com a gente pela página de Contato pra regularizarmos ou devolvermos o valor pago pelo período não entregue.</p>'
         . '<h2>8. Publicidade</h2><p>O AcheLinks Grupos VIP pode exibir anúncios da rede de publicidade Adsterra, pra manter o site no ar. Os anúncios são identificados como publicidade, não fazem parte dos grupos listados e não significam recomendação do AcheLinks Grupos VIP. O uso de cookies de publicidade está explicado na Política de Privacidade e Cookies.</p>'
-        . '<h2>9. Alterações destes termos</h2><p>Estes termos podem ser atualizados pra acompanhar mudanças do site. A versão vigente é sempre a publicada nesta página, com a data da última atualização. Última atualização: 24 de dezembro de 2026.</p>'
+        . '<h2>9. Alterações destes termos</h2><p>Estes termos podem ser atualizados pra acompanhar mudanças do site. A versão vigente é sempre a publicada nesta página, com a data da última atualização. Última atualização: 29 de dezembro de 2026.</p>'
         . '<h2>10. Lei aplicável e contato</h2><p>Estes termos são regidos pelas leis do Brasil. Dúvidas sobre estes termos podem ser enviadas pela página de Contato do site.</p>'
         . '<p><a href="?p=home">Voltar ao início</a></p></section>';
     layout('Termos de uso', $termos, ['robots'=>'index,follow','canonical'=>site_base().'/termos/','description'=>'Termos de uso do AcheLinks Grupos VIP: regras para encontrar e divulgar grupos de WhatsApp, área Adulto 18+, destaques pagos e denúncias.','schema'=>['@context'=>'https://schema.org','@type'=>'WebPage','name'=>'Termos de uso do AcheLinks Grupos VIP','description'=>'Termos de uso do AcheLinks Grupos VIP: regras para encontrar e divulgar grupos de WhatsApp, área Adulto 18+, destaques pagos e denúncias.','url'=>site_base().'/termos/','inLanguage'=>'pt-BR']]);
@@ -1629,7 +1630,8 @@ if ($p === 'cadastrar-grupo') {
         }
     }
 
-    // Etapa 2: banner opcional, foto, categoria, nome, descricao, regras, cidade/estado.
+    // Etapa 2: banner opcional, foto, nome, descricao, regras, cidade/estado.
+    // (Pedido nº 415: SEM categoria — fixa 'Adulto 18+' por dentro.)
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['step'] ?? '') === '2') {
         $reg = $_SESSION['reg'] ?? null;
         if (!$reg) { header('Location: ?p=cadastrar-grupo'); exit; }
@@ -1650,7 +1652,11 @@ if ($p === 'cadastrar-grupo') {
             $rules = array_values(array_intersect(rules_options(), (array)($_POST['rules'] ?? [])));
             $state = strtoupper(trim($_POST['state'] ?? ''));
             if ($state !== '' && !in_array($state, uf_list(), true)) $state = '';
-            $g = ['name' => trim($_POST['name'] ?? ''), 'category' => $_POST['category'] ?? '',
+            // Pedido nº 415: cadastro SEM campo de categoria — o site ja
+            // e +18 por definicao; a categoria e fixada por dentro
+            // ('Adulto 18+', que alimenta is_adult e a classificacao por
+            // orientacao) e qualquer 'category' enviado e ignorado.
+            $g = ['name' => trim($_POST['name'] ?? ''), 'category' => 'Adulto 18+',
                   'description' => trim($_POST['description'] ?? ''), 'invite_url' => $reg['invite_url'],
                   'banner_url' => $bannerPath, 'photo_url' => $photoPath, 'rules' => implode('; ', $rules),
                   // Pedido nº 10: a antifraude reconhece o mesmo grupo tambem pelo cadastro do anunciante.
@@ -1750,8 +1756,8 @@ if ($p === 'cadastrar-grupo') {
 
     if ($step === 2 && !empty($_SESSION['reg'])) {
         $reg = $_SESSION['reg'];
-        $opts = '';
-        foreach (categories() as $ct) $opts .= '<option>' . e($ct) . '</option>';
+        // Pedido nº 415: sem seletor de categoria no cadastro (o site e
+        // +18 por definicao; a classificacao e interna). $opts removido.
         $ufs = '<option value="">Estado (opcional)</option>';
         foreach (uf_list() as $uf) $ufs .= '<option>' . $uf . '</option>';
         $checks = '';
@@ -1779,9 +1785,9 @@ if ($p === 'cadastrar-grupo') {
         $previewCard = '<div class="pv-wrap"><h2 class="pv-title">Prévia do seu anúncio</h2><p class="meta">É assim que o seu grupo vai aparecer no site. A prévia muda na hora, conforme você preenche o nome, a descrição e a foto — antes de você concluir e publicar.</p>'
             . '<article class="card card-v3 pv-card"><span class="card-round"><img class="card-round-img" id="pvPhoto" width="96" height="96" src="' . e($pvDefaultPhoto) . '" alt="Prévia da foto do grupo"></span>'
             . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3 id="pvName">' . e($reg['name'] !== '' ? $reg['name'] : 'Nome do grupo') . '</h3>'
-            . '<p class="card-summary" id="pvSummary">Grupo no WhatsApp</p><p class="meta card-stats">' . icon_svg('eye') . ' <strong>0 visualizações</strong></p></div></div>'
+            . '<p class="card-summary" id="pvSummary">Grupo adulto +18</p><p class="meta card-stats">' . icon_svg('eye') . ' <strong>0 visualizações</strong></p></div></div>'
             . '<span class="btn-join-card">Entrar no grupo</span></div></article></div>';
-        $previewScript = '<script>(function(){var n=document.getElementById("regName"),d=document.getElementById("regDescription"),c=document.getElementById("regCategory"),f=document.getElementById("regPhoto"),pn=document.getElementById("pvName"),ps=document.getElementById("pvSummary"),pp=document.getElementById("pvPhoto"),rp=document.getElementById("regPhotoImg"),rn=document.getElementById("regPhotoName");if(!n||!pn)return;var defPhoto=pp.getAttribute("src");function summ(){var s=(d?d.value:"").replace(/\s+/g," ").trim();if(s.length>=10){var parts=s.split(/[.!?,;:]/);var first=(parts[0]||s).trim();if(first.length>=4)s=first;}if(s.length<10){var cat=c?c.value:"";s=cat?("Grupo de "+cat+" no WhatsApp"):"Grupo no WhatsApp";}var w=s.split(/\s+/).filter(Boolean);if(w.length>5)w=w.slice(0,5);return w.join(" ").replace(/[ .,;:!?]+$/,"");}function upd(){var nm=(n.value||"").trim()||"Nome do grupo";pn.textContent=nm;if(rn)rn.textContent=nm;ps.textContent=summ();}[n,d,c].forEach(function(el){if(el){el.addEventListener("input",upd);el.addEventListener("change",upd);}});if(f){f.addEventListener("change",function(){if(f.files&&f.files[0]){var u120=URL.createObjectURL(f.files[0]);pp.src=u120;if(rp)rp.src=u120;}else{pp.src=defPhoto;if(rp)rp.src=defPhoto;}});}upd();})();</script>';
+        $previewScript = '<script>(function(){var n=document.getElementById("regName"),d=document.getElementById("regDescription"),f=document.getElementById("regPhoto"),pn=document.getElementById("pvName"),ps=document.getElementById("pvSummary"),pp=document.getElementById("pvPhoto"),rp=document.getElementById("regPhotoImg"),rn=document.getElementById("regPhotoName");if(!n||!pn)return;var defPhoto=pp.getAttribute("src");function summ(){var s=(d?d.value:"").replace(/\s+/g," ").trim();if(s.length>=10){var parts=s.split(/[.!?,;:]/);var first=(parts[0]||s).trim();if(first.length>=4)s=first;}if(s.length<10){s="Grupo adulto +18";}var w=s.split(/\s+/).filter(Boolean);if(w.length>5)w=w.slice(0,5);return w.join(" ").replace(/[ .,;:!?]+$/,"");}function upd(){var nm=(n.value||"").trim()||"Nome do grupo";pn.textContent=nm;if(rn)rn.textContent=nm;ps.textContent=summ();}[n,d].forEach(function(el){if(el){el.addEventListener("input",upd);el.addEventListener("change",upd);}});if(f){f.addEventListener("change",function(){if(f.files&&f.files[0]){var u120=URL.createObjectURL(f.files[0]);pp.src=u120;if(rp)rp.src=u120;}else{pp.src=defPhoto;if(rp)rp.src=defPhoto;}});}upd();})();</script>';
         // Pedido nº 102: validacao VISIVEL na pagina (JS) — antes, faltando
         // banner/descricao, o clique em Publicar so disparava a bolhinha
         // nativa do navegador la em cima no campo, longe do botao, e a
@@ -1798,16 +1804,17 @@ if ($p === 'cadastrar-grupo') {
             . ''
             . '<input type="hidden" name="photo_url" value="' . e($reg['photo_url']) . '">'
             . '<input id="regName" name="name" required value="' . e($reg['name']) . '" placeholder="Nome do grupo">'
-            . '<select id="regCategory" name="category">' . $opts . '</select>'
+            . '<p class="meta" style="margin:2px 0 10px">Categoria: <strong>Adulto 18+</strong> — este site é só de grupos adultos, então você não precisa escolher categoria: o cadastro já entra nela sozinho.</p>'
             . $fetchedDescNote
             . '<textarea id="regDescription" name="description" required minlength="20" placeholder="Descrição do grupo (mínimo 20 caracteres): objetivo e regras">' . e($fetchedDesc) . '</textarea>'
+            . site_rules_415_html()
             . '<fieldset class="rules-box"><legend>Regras do grupo</legend>' . $checks . '</fieldset>'
             . '<input name="city" placeholder="Cidade (opcional)">'
             . '<select name="state">' . $ufs . '</select>'
             . '</form>'
             . $previewCard
             . '<div class="publish-bar"><p class="reg-error" id="regError" role="alert"></p><button class="btn btn-publish" type="submit" form="regForm" id="regPublishBtn">Publicar grátis</button></div>' . $previewScript . $validateScript
-            . '<p class="meta">Banner opcional. <strong>Grátis e fica no ar:</strong> seu grupo fica divulgado de graça, sem sair do ar em 24 horas, aparecendo nas listas, na busca e na categoria como grupo normal. O que se vende é o <strong>destaque</strong>: carrossel Premium, topo da categoria, dos relacionados e da busca, pelo período do plano.</p></section>');
+            . '<p class="meta">Banner opcional. <strong>Grátis e fica no ar:</strong> seu grupo fica divulgado de graça, sem sair do ar em 24 horas, aparecendo nas listas, na busca e na categoria Adulto 18+ como grupo normal. O que se vende é o <strong>destaque</strong>: carrossel Premium, topo da categoria, dos relacionados e da busca, pelo período do plano.</p></section>');
         exit;
     }
 
@@ -1815,7 +1822,7 @@ if ($p === 'cadastrar-grupo') {
         . '<form method="post"><input type="hidden" name="step" value="1">'
         . '<input name="invite_url" required placeholder="Cole o link: chat.whatsapp.com/... (grupo/comunidade) ou whatsapp.com/channel/... (canal)">'
         . '<button class="btn">Validar link e continuar</button></form>'
-        . '<p class="meta">Pelo link, o site puxa sozinho a foto, o nome e — quando o WhatsApp mostra — a descrição do grupo, da comunidade ou do canal, já preenchidos pra você só conferir. Na próxima etapa você pode enviar o banner (opcional) e completa o cadastro: a foto do grupo é pedida quadrada (1:1), pro redondinho do anúncio, e você vê uma prévia de como seu grupo vai aparecer nas listas antes de publicar. Divulgado, seu grupo fica no ar grátis, sem sair do ar em 24 horas, e ganha visibilidade pra quem procura esse tema.</p></section>');
+        . '<p class="meta">Pelo link, o site puxa sozinho a foto, o nome e — quando o WhatsApp mostra — a descrição do grupo, da comunidade ou do canal, já preenchidos pra você só conferir. Na próxima etapa você pode enviar o banner (opcional) e completa o cadastro: a foto do grupo é pedida quadrada (1:1), pro redondinho do anúncio, e você vê uma prévia de como seu grupo vai aparecer nas listas antes de publicar. Não tem escolha de categoria: este site é só de grupos adultos (+18) e todo cadastro já entra como Adulto 18+; na etapa 2 você confere as regras do site, que valem pra todo grupo cadastrado. Divulgado, seu grupo fica no ar grátis, sem sair do ar em 24 horas, e ganha visibilidade pra quem procura esse tema.</p></section>');
     exit;
 }
 
@@ -1917,12 +1924,15 @@ if ($p === 'editar-grupo' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $g = $st->fetch(PDO::FETCH_ASSOC);
     if (!$g) { $_SESSION['painel_err'] = 'Grupo não encontrado no seu painel.'; header('Location: ?p=painel'); exit; }
     $name = trim((string)($_POST['name'] ?? ''));
-    $cat = trim((string)($_POST['category'] ?? ''));
-    if ($name === '' || !in_array($cat, categories(), true)) { $_SESSION['painel_err'] = 'Confira o nome e a categoria do grupo.'; header('Location: ?p=painel'); exit; }
+    // Pedido nº 415: editar tambem NAO tem categoria — o site e +18 por
+    // definicao e a categoria fica fixa por dentro ('Adulto 18+');
+    // qualquer 'category' enviado e ignorado.
+    $cat = 'Adulto 18+';
+    if ($name === '') { $_SESSION['painel_err'] = 'Confira o nome do grupo.'; header('Location: ?p=painel'); exit; }
     // Pedido nº 210: editar grupo adulto reclassifica a orientacao
     // pelas palavras-chave do novo nome/descricao.
     $descEdit210 = trim((string)($_POST['description'] ?? ''));
-    $oriEdit210 = $cat === 'Adulto 18+' ? adult_orientation_210($name, $descEdit210) : '';
+    $oriEdit210 = adult_orientation_210($name, $descEdit210);
     // Pedido nº 217: o pop-up de Editar tambem traz FOTO e LINK (como no
     // cadastro). Foto: so troca se uma imagem nova for escolhida (sem
     // arquivo, mantem a atual). Link: so valida/troca se mudou — precisa
@@ -2254,8 +2264,8 @@ if ($p === 'painel') {
         // Pedido nº 125 + nº 129 (fileira 1): ao lado do Destacar, o botao
         // de CONTORNO Compartilhar e ganhar, na mesma altura.
         if ($isOnAir) $primary .= '<a class="mp-btn mp-btn-share" href="?p=compartilhar">' . icon_svg('gift') . ' Compartilhar e ganhar</a>';
-        $catOpts = '';
-        foreach (categories() as $ct) $catOpts .= '<option value="' . e($ct) . '"' . ($ct === $g['category'] ? ' selected' : '') . '>' . e($ct) . '</option>';
+        // Pedido nº 415: pop-up de editar SEM seletor de categoria
+        // (categoria fixa 'Adulto 18+' por dentro, como no cadastro).
         // Pedido nº 217: Editar vira POP-UP (modal) arrumado — nada de
         // formulario inline baguncado. Todas as informacoes do grupo em
         // campos organizados, um embaixo do outro, largura cheia (nome,
@@ -2274,7 +2284,7 @@ if ($p === 'painel') {
             . '<div class="mp-edit217-body">'
             . '<div class="mp-edit217-photo-row">' . $editPhotoHtml217 . '<label class="mp-edit217-field mp-edit217-photo-field"><span>Foto do grupo</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif"><small>Sem escolher uma nova, a foto atual continua.</small></label></div>'
             . '<label class="mp-edit217-field"><span>Nome do grupo</span><input name="name" required value="' . e($g['name']) . '"></label>'
-            . '<label class="mp-edit217-field"><span>Categoria</span><select name="category">' . $catOpts . '</select></label>'
+            . '<p class="meta" style="margin:0">Categoria: <strong>Adulto 18+</strong> (fixa — este site é só de grupos adultos).</p>'
             . '<label class="mp-edit217-field"><span>Descrição</span><textarea name="description" rows="4">' . e((string)($g['description'] ?? '')) . '</textarea></label>'
             . '<label class="mp-edit217-field"><span>Regras</span><textarea name="rules" rows="3" placeholder="Regras separadas por ;">' . e((string)($g['rules'] ?? '')) . '</textarea></label>'
             . '<label class="mp-edit217-field"><span>Link de convite do WhatsApp</span><input name="invite_url" required value="' . e((string)($g['invite_url'] ?? '')) . '" placeholder="https://chat.whatsapp.com/..."></label>'
@@ -4093,7 +4103,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
             . $form113($g, 'approve', 'Liberar — publicar este grupo', 'adm-act-ok', 'Liberar e publicar o grupo "' . (string)$g['name'] . '"?')
             . '</div>';
         if (!$recentGroups113) $h .= '<p class="meta">Nenhum grupo ainda.</p>';
-        $h .= '<h2>Regras atuais da antifraude (somente leitura)</h2><p class="meta">Fluxo do nº 113: a análise é SILENCIOSA pro cliente. Bloqueio automático SÓ no claro: casa de aposta/slot/cassino, golpe inequívoco, conteúdo ilegal (inclui qualquer referência sexual a menor) e link que não é o convite oficial chat.whatsapp.com. Todo o resto PUBLICA e, se houver sinal, cai sinalizado na seção acima com nome, foto, link, cliente e motivo pro dono decidir. ADULTO só com sinal real: palavra-chave adulta no nome/descrição (safada, novinha e similares) e/ou imagem explícita; “figurinhas” sozinho NUNCA é adulto. Ao barrar, a pessoa vê mensagem pública genérica e clara, sem citar a análise (nº 58/102); o motivo detalhado fica só aqui.</p>';
+        $h .= '<h2>Regras atuais da antifraude (somente leitura)</h2><p class="meta">Fluxo do nº 113: a análise é SILENCIOSA pro cliente. Bloqueio automático SÓ no claro: casa de aposta/slot/cassino, golpe inequívoco, conteúdo ilegal (inclui qualquer referência sexual a menor) e link que não é o convite oficial chat.whatsapp.com. Pedido nº 415 (regras do site adulto liberal, as mesmas do cadastro): barram também no claro conteúdo sem consentimento oferecido (vazado/revenge), violência extrema e venda de produto ilegal; frases de proibição (“proibido menor…”, “proibido vazado…”) são regra do grupo e NÃO contam como conteúdo. Conteúdo adulto +18 é liberado (é o tema do site) e o cadastro não tem categoria: todo grupo novo já entra como Adulto 18+. Todo o resto PUBLICA e, se houver sinal, cai sinalizado na seção acima com nome, foto, link, cliente e motivo pro dono decidir. ADULTO só com sinal real: palavra-chave adulta no nome/descrição (safada, novinha e similares) e/ou imagem explícita; “figurinhas” sozinho NUNCA é adulto. Ao barrar, a pessoa vê mensagem pública genérica e clara, sem citar a análise (nº 58/102); o motivo detalhado fica só aqui.</p>';
         $h .= '<h2>Links quebrados</h2>';
         $brk76=db()->query("SELECT id,name,category,link_checked_at,COALESCE(link_reports_broken,0) b,COALESCE(link_reports_ok,0) okv FROM groups_whats WHERE link_status='broken' ORDER BY link_checked_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
         foreach($brk76 as $b) $h .= '<p><strong>' . e($b['name']) . '</strong> · ' . e($b['category']) . ' · ' . (int)$b['b'] . ' aviso(s) de quebrado · ' . (int)$b['okv'] . ' confirmação(ões) de funcionando' . (!empty($b['link_checked_at'])?' · verificado em '.e(date('d/m/Y H:i',strtotime((string)$b['link_checked_at']))):'') . '</p>';

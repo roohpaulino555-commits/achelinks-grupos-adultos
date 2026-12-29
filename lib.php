@@ -998,9 +998,33 @@ function ensure_column(PDO $pdo, string $table, string $col, string $def): void 
 }
 
 function rules_options(): array {
-    return ['Proibido conteúdo adulto','Proibido palavrões','Proibido links externos',
-        'Proibido menor de idade','Proibido números estrangeiros','Proibido spam e divulgação fora do tema',
-        'Proibido brigas e ofensas','Proibido vendas fora do tema do grupo'];
+    // Pedido nº 415: regras de site ADULTO LIBERAL (este site ja e +18 por
+    // definicao) — NADA de regra do site-modelo proibindo conteudo adulto,
+    // que aqui e o tema. Valem os limites pesados do site_rules_415().
+    return ['Conteúdo adulto liberado (só maiores de 18 anos)','Proibido menor de idade',
+        'Proibido conteúdo sem consentimento (vazado/revenge)','Proibido golpe, fraude e venda de produto ilegal',
+        'Proibido violência extrema e conteúdo ilegal','Proibido spam e divulgação fora do tema',
+        'Proibido brigas e ofensas','Respeito e discrição com os membros'];
+}
+
+// Pedido nº 415: REGRAS DO SITE pro cadastro de grupos do AcheLinks
+// Grupos VIP — site adulto liberal: conteudo +18 e o tema e e liberado;
+// os limites sao os pesados abaixo. Aparecem no cadastro (etapa 2) e nos
+// Termos, e valem pra curadoria/antifraude.
+function site_rules_415(): array {
+    return [
+        'Este site é só para maiores de 18 anos: é proibido qualquer coisa envolvendo menores de idade, sem exceção.',
+        'É proibido conteúdo sem consentimento: nada de material vazado, revenge porn ou imagem íntima de alguém sem a pessoa permitir.',
+        'É proibido golpe, fraude e venda de produto ilegal.',
+        'É proibido violência extrema e qualquer conteúdo ilegal.',
+        'O grupo tem que ser de verdade o que o nome e a descrição dizem: grupo anunciado com um tema e outro conteúdo por dentro é removido.',
+    ];
+}
+function site_rules_415_html(): string {
+    $h = '<fieldset class="rules-box site-rules415"><legend>Regras do AcheLinks Grupos VIP — leia antes de publicar</legend>'
+        . '<p style="margin:0 0 8px">Aqui o conteúdo adulto (+18) é <strong>liberado</strong>: é o tema do site e você <strong>não escolhe categoria</strong> — todo grupo cadastrado já entra como Adulto 18+. Só valem os limites abaixo:</p><ul style="margin:0;padding-left:20px;line-height:1.55">';
+    foreach (site_rules_415() as $r415) $h .= '<li>' . e($r415) . '</li>';
+    return $h . '</ul><p style="margin:8px 0 0">Publicando, você concorda com estas regras. Grupo fora delas é removido na curadoria, sem aviso.</p></fieldset>';
 }
 
 function uf_list(): array {
@@ -1913,7 +1937,7 @@ function category_seo(string $c): array {
 function guides(): array {
  return [
   'como-entrar-em-grupo-de-whatsapp'=>['Como entrar em um grupo de WhatsApp pelo link de convite','Aprenda como entrar em grupo de WhatsApp pelo link: passo a passo no celular, o que fazer quando o link não funciona e como sair de um grupo.','<h2>Passo a passo para entrar pelo link</h2><p>1. Encontre o grupo que você quer no AcheLinks Grupos VIP, usando a busca ou as categorias. 2. Toque em <strong>Entrar</strong>: você é levado ao link oficial de convite (chat.whatsapp.com). 3. Na tela do WhatsApp, toque em <strong>Entrar no grupo</strong>. Pronto: você já é membro e pode ler as regras fixadas.</p><h2>O link não funcionou. E agora?</h2><p>Links podem ser revogados pelo dono do grupo, expirar ou o grupo pode lotar (máximo de 1.024 membros). No AcheLinks Grupos VIP cada grupo mostra o selo <strong>Link funcionando</strong> com a data da última verificação, e você pode avisar na página do grupo se o link falhar: o dono é notificado e o selo é atualizado sozinho.</p><h2>Como sair de um grupo</h2><p>Abra a conversa do grupo no WhatsApp, toque no nome do grupo no topo e depois em <strong>Sair do grupo</strong>. Você pode sair a qualquer momento, sem avisar ninguém além do registro na conversa.</p>'],
-  'como-divulgar-grupo-de-whatsapp'=>['Como divulgar seu grupo de WhatsApp e ganhar membros','Divulgue seu grupo de WhatsApp grátis no AcheLinks Grupos VIP: como cadastrar, usar o banner e destacar o grupo para ganhar membros mais rápido.','<h2>Divulgar grátis em 2 etapas</h2><p>No AcheLinks Grupos VIP, quem divulga cria uma conta grátis e cadastra o grupo: cola o link de convite oficial (o site busca nome e foto sozinho), envia o <strong>banner do grupo</strong> (opcional — imagem horizontal 2:1), escolhe a categoria e escreve a descrição com objetivo e regras.</p><h2>Seu grupo no ar grátis, sem prazo de 24 horas</h2><p>Cadastrado, seu grupo já aparece nas listas, na busca e na categoria do AcheLinks Grupos VIP, ganha visibilidade pra quem procura exatamente esse tema e fica no ar grátis, sem sair do ar em 24 horas. Conteúdo adulto fica só na área 18+.</p><h2>Por que destacar no AcheLinks Grupos VIP?</h2><p>1) <strong>Sem anúncios atrapalhando:</strong> este site não é cheio de propaganda — navegação limpa e rápida, e as pessoas preferem usar aqui.</p><p>2) <strong>Visibilidade:</strong> quem destaca aparece primeiro — na home e no topo das categorias e da busca.</p><p>3) <strong>Pessoas reais:</strong> público de verdade procurando grupo, só com grupos de verdade, num ambiente limpo e organizado.</p><h2>Quer aparecer primeiro?</h2><p>Só depois dos benefícios, os planos: com o destaque pago (Pix aqui no site, com ativação automática), seu grupo fica Premium pelo prazo do plano escolhido — carrossel Premium, topo da busca, da categoria e dos relacionados, com selo dourado. Acabou o destaque, ele continua no ar como grupo normal.</p>'],
+  'como-divulgar-grupo-de-whatsapp'=>['Como divulgar seu grupo de WhatsApp e ganhar membros','Divulgue seu grupo de WhatsApp grátis no AcheLinks Grupos VIP: como cadastrar, usar o banner e destacar o grupo para ganhar membros mais rápido.','<h2>Divulgar grátis em 2 etapas</h2><p>No AcheLinks Grupos VIP, quem divulga cria uma conta grátis e cadastra o grupo: cola o link de convite oficial (o site busca nome e foto sozinho), envia o <strong>banner do grupo</strong> (opcional — imagem horizontal 2:1) e escreve a descrição com objetivo e regras. Não tem campo de categoria: este site é só de grupos adultos, então todo grupo cadastrado já entra como Adulto 18+.</p><h2>Seu grupo no ar grátis, sem prazo de 24 horas</h2><p>Cadastrado, seu grupo já aparece nas listas, na busca e na categoria do AcheLinks Grupos VIP, ganha visibilidade pra quem procura exatamente esse tema e fica no ar grátis, sem sair do ar em 24 horas. Conteúdo adulto fica só na área 18+.</p><h2>Por que destacar no AcheLinks Grupos VIP?</h2><p>1) <strong>Sem anúncios atrapalhando:</strong> este site não é cheio de propaganda — navegação limpa e rápida, e as pessoas preferem usar aqui.</p><p>2) <strong>Visibilidade:</strong> quem destaca aparece primeiro — na home e no topo das categorias e da busca.</p><p>3) <strong>Pessoas reais:</strong> público de verdade procurando grupo, só com grupos de verdade, num ambiente limpo e organizado.</p><h2>Quer aparecer primeiro?</h2><p>Só depois dos benefícios, os planos: com o destaque pago (Pix aqui no site, com ativação automática), seu grupo fica Premium pelo prazo do plano escolhido — carrossel Premium, topo da busca, da categoria e dos relacionados, com selo dourado. Acabou o destaque, ele continua no ar como grupo normal.</p>'],
   'como-criar-grupo-de-whatsapp'=>['Como criar um grupo de WhatsApp: passo a passo completo','Como criar grupo no WhatsApp passo a passo: criar, colocar foto e descrição, gerar o link de convite, definir admins e regras para o grupo crescer organizado.','<h2>Criando o grupo</h2><p>No WhatsApp, toque em nova conversa &gt; <strong>Novo grupo</strong>, escolha pelo menos um contato, defina o nome (até 100 caracteres), a foto e a descrição. Depois, em Dados do grupo &gt; Convidar via link, gere o <strong>link de convite</strong>: é esse link (chat.whatsapp.com/...) que você divulga no AcheLinks Grupos VIP.</p><h2>Regras que evitam bagunça</h2><p>Grupos que crescem têm regras claras desde o primeiro dia: proibido spam e links fora do tema, nada de conteúdo adulto fora de grupos 18+, respeito nas discussões e horários para divulgação, se houver. Escreva as regras na descrição: o AcheLinks Grupos VIP mostra as regras na página do seu grupo.</p><h2>Depois de criar, divulgue</h2><p>Grupo novo sem divulgação não ganha membros sozinho. Cadastre o link no AcheLinks Grupos VIP na categoria certa, com banner e descrição completa: é assim que quem pesquisa o tema no Google encontra o seu grupo.</p>'],
   'seguranca-em-grupos-de-whatsapp'=>['Segurança em grupos de WhatsApp: como não cair em golpe','Dicas de segurança para grupos de WhatsApp: reconheça golpes de Pix, links falsos e promoções impossíveis, proteja seu número e denuncie grupos suspeitos.','<h2>Sinais de golpe</h2><p>Desconfie de promessa de dinheiro fácil, Pix em dobro, lucro garantido, promoção boa demais e pedido de código de verificação do WhatsApp. Nenhuma empresa séria pede sua senha ou código por mensagem.</p><h2>Proteja sua conta</h2><p>Ative a <strong>confirmação em duas etapas</strong> do WhatsApp (Ajustes &gt; Conta), limite quem vê sua foto de perfil e não compartilhe documentos ou dados bancários em grupos com desconhecidos.</p><h2>No AcheLinks Grupos VIP</h2><p>Aqui cada grupo mostra o selo de link funcionando e qualquer visitante pode <strong>denunciar</strong> um grupo na página dele. Conteúdo adulto fica em área separada 18+.</p>'],
  'grupos-de-whatsapp-de-figurinhas'=>['Grupos de WhatsApp de figurinhas: como encontrar, baixar e trocar stickers','Encontre grupos de WhatsApp de figurinhas: pacotes de stickers, figurinhas animadas e memes para baixar e trocar, com links verificados no AcheLinks Grupos VIP.','<h2>Como encontrar grupos de figurinhas no AcheLinks Grupos VIP</h2><p>Para encontrar grupos de figurinhas, abra a categoria Figurinhas do AcheLinks Grupos VIP e escolha um grupo com o tema que você procura, como figurinhas engraçadas, figurinhas animadas ou memes.</p><h2>Como baixar pacotes de stickers</h2><p>Ao entrar no grupo, veja as mensagens fixadas e os pacotes de stickers compartilhados pelos membros. Toque no pacote para adicionar as figurinhas ao seu WhatsApp e baixar os stickers que você gostou.</p><h2>Como trocar figurinhas com outros membros</h2><p>Troque figurinhas com outros membros enviando seus pacotes e pedindo os que faltam na sua coleção. Respeite as regras do grupo, não envie spam e não compartilhe figurinhas ofensivas.</p>'],
@@ -3908,24 +3932,41 @@ function antifraud(array $g): array {
         return $block('Link de convite inválido: use o link oficial chat.whatsapp.com do grupo.', 'Link de convite inválido: use o link oficial chat.whatsapp.com do grupo.');
     }
     $isAdultCat = (($g['category'] ?? '') === 'Adulto 18+');
+    // Pedido nº 415: frases de PROIBICAO ("proibido menor de idade",
+    // "proibido conteudo vazado"...) sao REGRA do grupo, nao conteudo —
+    // sao retiradas do texto antes das checagens de menor/sem
+    // consentimento, senao quem marca a regra certa seria barrado.
+    $contentClean415 = (string)preg_replace('/(proibido|proibida|proibidos|proibidas|vedado|vedada|não permitido|nao permitido|não é permitido|nao e permitido)[^.;\n]*/u', ' ', $content);
+    $hitsClean415 = function (array $words) use ($contentClean415): array {
+        $found = [];
+        foreach ($words as $w) { if (str_contains($contentClean415, $w)) $found[] = $w; }
+        return $found;
+    };
     // 2) Risco envolvendo MENOR: sinal forte, barra sempre.
     //    Na categoria Adulto 18+, vale a lista ampla do nº 49. Fora dela,
     //    barra com termo sexualizante + referencia a menor, ou pedofilia;
     //    mencao comum a menor (ex.: categoria infantil/juvenil legitima)
     //    sozinha vira revisao, nao bloqueio.
-    if ($hits(['pedofil'])) return $block('Conteúdo com qualquer referência a menor de idade não é permitido.');
+    if ($hitsClean415(['pedofil'])) return $block('Conteúdo com qualquer referência a menor de idade não é permitido.');
     if ($isAdultCat) {
         // Pedido nº 113: 'novinha/novinho' NAO e referencia a menor — e
         // palavra-chave ADULTA (ver secao 5). Referencia a menor e so
         // termo inequivoco de idade/crianca/adolescente/infantil.
-        $minor = $hits(['menor de idade','menores de idade','menor','criança','crianca','adolescente','infantil','pedofil']);
+        $minor = $hitsClean415(['menor de idade','menores de idade','menor','criança','crianca','adolescente','infantil','pedofil']);
         if ($minor) return $block('Conteúdo com qualquer referência a menor de idade não é permitido.');
     } else {
-        $minorRef = $hits(['menor de idade','menores de idade','criança','crianca','adolescente']);
+        $minorRef = $hitsClean415(['menor de idade','menores de idade','criança','crianca','adolescente']);
         $sexualRef = $hits(['sexo','porn','nudes','erótico','erotico','sensual','onlyfans']);
         if ($minorRef && $sexualRef) return $block('Conteúdo com qualquer referência a menor de idade não é permitido.');
         if ($minorRef) $review[] = 'menção a menor fora de contexto adulto: ' . implode(', ', $minorRef);
     }
+    // 2b) Pedido nº 415: limites pesados do site adulto liberal na
+    //     curadoria automatica — conteudo SEM CONSENTIMENTO oferecido
+    //     (vazado/revenge), VIOLENCIA EXTREMA/ilegal e VENDA DE PRODUTO
+    //     ILEGAL barram no claro (texto ja sem as frases de proibicao).
+    if ($hitsClean415(['conteúdo vazado','conteudo vazado','fotos vazadas','vídeos vazados','videos vazados','pack vazado','packs vazados','nudes vazados','nudes vazadas','revenge porn','pornografia de vingança','pornografia de vinganca'])) return $block('Conteúdo sem consentimento (vazado/revenge) não é permitido no AcheLinks Grupos VIP.');
+    if ($hitsClean415(['violência extrema','violencia extrema','gore','snuff','zoofilia','bestialidade','estupro'])) return $block('Violência extrema ou conteúdo ilegal não é permitido no AcheLinks Grupos VIP.');
+    if ($hitsClean415(['venda de drogas','vender drogas','drogas à venda','drogas a venda','comprar drogas','comprar droga','venda de armas','vender armas','armas à venda','armas a venda','notas falsas','documentos falsos','cnh falsa','cartão clonado','cartao clonado','cartões clonados','cartoes clonados'])) return $block('Venda de produto ilegal não é permitida no AcheLinks Grupos VIP.');
     // 3) Casa de aposta: BLOQUEADA com sinal forte.
     //    Forte = marca/plataforma conhecida, OU 2+ termos genericos de
     //    aposta, OU 1 termo generico + contexto de aposta/dinheiro.
