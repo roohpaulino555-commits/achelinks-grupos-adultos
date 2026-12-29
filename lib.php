@@ -1712,6 +1712,16 @@ function backfill_platforms_adultos(): void { try { $rows = db()->query("SELECT 
 // existindo como aviso, mas NAO bloqueia os anuncios. Por isso
 // ads_consent_ok() retorna sempre true neste site.
 function ads_consent_ok(): bool { return true; }
+// Pedido nº 411 (dono, 2026-12-29): PAINEL DO USUARIO SEM ANUNCIOS —
+// area EXCLUIDA PERMANENTE da publicidade no gerenciador (nº 408).
+// No Meu Painel (?p=painel, onde o dono de grupo publica e gerencia os
+// links dele) NAO entra nada de publicidade: sem banner, sem nativo,
+// sem popunder e sem disparo de Smartlink. TODAS as funcoes de anuncio
+// abaixo (adsterra_slot, adsterra_popunder, smartlink_group_script_409
+// e smartlink_partner_button_396) devolvem '' nesta area, qualquer que
+// seja a zona ligada no admin. Os anuncios continuam SOMENTE nas
+// paginas publicas (inicial, listas, busca e pagina do grupo).
+function ads_user_panel_excluded_411(): bool { return (($_GET['p'] ?? '') === 'painel'); }
 // Pedido nº 395 (dono, 2026-12-29): codigos OFICIAIS da conta Adsterra
 // DESTE site (AcheLinks Grupos VIP, website ID 6325858, 4 zonas ativas),
 // copiados EXATAMENTE como a Adsterra fornece, sem alterar nenhum
@@ -1769,7 +1779,7 @@ function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
 function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
-function smartlink_partner_button_396(): string { if (!ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
+function smartlink_partner_button_396(): string { if (ads_user_panel_excluded_411() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
 // Pedido nº 409 (dono, 2026-12-29): SUBSTITUI a restricao do nº 396 — o
 // Smartlink (zona 33180030, URL do campo adsterra_smartlink do admin) agora
 // entra em TODOS os botoes/links de grupo do site (todo <a> com destino
@@ -1791,7 +1801,7 @@ function smartlink_partner_button_396(): string { if (!ads_consent_ok() || !adst
 // Zona desligada no gerenciador (nº 408) ou campo vazio/sem URL https =
 // script nao entra na pagina e os botoes seguem como antes. A caixinha
 // secundaria 'Conteudo parceiro' do nº 396 continua como esta.
-function smartlink_group_script_409(): string { if (!ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\']");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
+function smartlink_group_script_409(): string { if (ads_user_panel_excluded_411() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\']");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1811,13 +1821,13 @@ function adsterra_zones_408(): array { return [
  'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo (nº 410: os cartões levam pra página do grupo; o grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
-function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
+function adsterra_slot(string $slot): string { if (ads_user_panel_excluded_411() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
  $minH408 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250, 'fim' => 250];
  $wrap408 = function (string $name, string $code) use ($minH408): string { $mh = $minH408[$name] ?? 50; return '<div class="adsterra-slot adsterra-' . e($name) . ' ad-zone408" data-ad-slot="' . e($name) . '" data-ad-zone="408" style="text-align:center;margin:14px auto;max-width:100%;min-height:' . $mh . 'px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;border:1px solid #c10f1e;border-radius:12px;background:#fff5f5;padding:6px;box-sizing:border-box"><span style="display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#c10f1e;margin:0 0 4px">Publicidade</span>' . $code . '</div>'; };
  if ($slot === 'meio' || $slot === 'feed') { $h = ''; foreach (['meio_native','meio_banner'] as $sub408) { if (!adsterra_on_408($sub408)) continue; $c408 = adsterra_code($sub408); if ($c408 !== '') $h .= $wrap408($sub408, $c408); } return $h; }
  if (!adsterra_on_408($slot)) return '';
  $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
-function adsterra_popunder(): string { if (!adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
+function adsterra_popunder(): string { if (ads_user_panel_excluded_411() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
 
 function group_url(array $g): string { return site_base().'/grupo/'.(int)$g['id'].'-'.slugify($g['name']).'/'; }
 function category_seo(string $c): array {
