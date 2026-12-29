@@ -470,9 +470,19 @@ if ($p === 'home') {
         // container/script da zona). Zona desligada/sem codigo e pulada
         // sem fechar a grade.
         $feedQ408 = ['meio_native', 'meio_banner']; $n408 = 0; $total408 = count($rows);
+        // Pedido nº 418: anuncio ENTRE OS CARDS nesta lista — a zona
+        // 'entre_cards' entra DENTRO da grade, como um item do tamanho
+        // de um card, depois do 4º cartao (1x por lista); a zona
+        // 'entre_fileiras' entra como banner fininho quebrando a grade
+        // depois do 10º cartao (1x por lista). Zona desligada/sem
+        // codigo devolve '' e nada muda; se o anuncio nao renderizar,
+        // o ad_wrap_418 remove o espaco sozinho (sem buraco).
+        $cardAd418Done = false; $thin418Done = false;
         foreach ($rows as $g) {
             $h .= group_card($g, $origin); $n408++;
+            if (!$cardAd418Done && $n408 === 4 && $total408 > 4) { $ca418 = adsterra_slot('entre_cards'); if ($ca418 !== '') { $h .= $ca418; $cardAd418Done = true; } }
             if ($n408 % 6 === 0 && $n408 < $total408 && $feedQ408) { $ad408 = ''; while ($feedQ408 && $ad408 === '') { $ad408 = adsterra_slot(array_shift($feedQ408)); } if ($ad408 !== '') $h .= '</div>' . $ad408 . '<div class="grid">'; }
+            if (!$thin418Done && $n408 === 10 && $n408 < $total408) { $th418 = adsterra_slot('entre_fileiras'); if ($th418 !== '') { $h .= '</div>' . $th418 . '<div class="grid">'; $thin418Done = true; } }
         }
         return $h . '</div></section>';
     };
@@ -720,7 +730,11 @@ if ($p === 'home') {
             $first = $initial > 0 ? array_slice($rows, 0, $initial) : $rows;
             $rest = $initial > 0 ? array_slice($rows, $initial) : [];
             $h = '<section><h2>' . icon_svg($icon, 'ic ic-h2') . ' ' . e($title) . '</h2><div class="grid home-grid144">';
-            foreach ($first as $g) $h .= group_card($g, 'inicial');
+            // Pedido nº 418: zona 'entre_cards' dentro da grade do Em
+            // Alta, depois do 3º cartao (1x; some sozinha se nao
+            // renderizar ou se a zona estiver desligada/sem codigo).
+            $nV418 = 0;
+            foreach ($first as $g) { $h .= group_card($g, 'inicial'); $nV418++; if ($nV418 === 3 && count($first) > 3) { $caV418 = adsterra_slot('entre_cards'); if ($caV418 !== '') $h .= $caV418; } }
             $h .= '</div>';
             if ($rest) {
                 $h .= '<details class="home-more"><summary>Ver mais</summary><div class="grid home-grid144">';
@@ -740,7 +754,10 @@ if ($p === 'home') {
             // plataforma ativo (o link nao pode limpar o filtro).
             $platQs399 = $platFiltro !== '' ? '&amp;plataforma=' . e($platFiltro) : '';
             $h = '<section id="recentes"><h2>' . icon_svg('clock', 'ic ic-h2') . ' ' . e('Recentes') . '</h2><div class="grid home-grid144">';
-            foreach ($rows as $g) $h .= group_card($g, 'inicial');
+            // Pedido nº 418: zona 'entre_cards' dentro da grade dos
+            // Recentes, depois do 4º cartao (1x por pagina).
+            $nR418 = 0;
+            foreach ($rows as $g) { $h .= group_card($g, 'inicial'); $nR418++; if ($nR418 === 4 && count($rows) > 4) { $caR418 = adsterra_slot('entre_cards'); if ($caR418 !== '') $h .= $caR418; } }
             $h .= '</div><nav class="recentes-pager" aria-label="Páginas dos Recentes">';
             if ($recPage145 > 1) $h .= '<a class="pager-btn" href="?p=home' . $platQs399 . '&amp;rp=' . ($recPage145 - 1) . '#recentes">&lsaquo; Anterior</a>';
             $h .= '<span class="pager-info">Página ' . $recPage145 . ' de ' . $recPages145 . '</span>';
@@ -752,6 +769,10 @@ if ($p === 'home') {
             . adsterra_slot('topo')
             . $premium133($destaques115)
             . $vertical132('Em alta', $emAlta115, 'flame', 4)
+            // Pedido nº 418: banner fininho 'entre_fileiras' entre as
+            // secoes de cards da inicial (Em Alta -> Recentes), zona
+            // propria no gerenciador; some sozinho se nao renderizar.
+            . adsterra_slot('entre_fileiras')
             . adsterra_slot('meio')
             . $recentes145($recentes115)
             // Pedido nº 396: TESTE do Smartlink SO neste botao parceiro
@@ -3047,7 +3068,7 @@ if ($p === 'admin') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_adsterra'])) {
         if (!admin_csrf_ok()) { $adsterraMsg = '<p class="err">Sessão vencida (CSRF). Recarregue a página e tente de novo. Nada foi salvo.</p>'; }
         else {
-            foreach (['topo','meio_native','meio_banner','fim','popunder','smartlink'] as $slotAds) { setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? ''))); setting_set('adsterra_' . $slotAds . '_on', isset($_POST['adsterra_' . $slotAds . '_on']) ? '1' : '0'); }
+            foreach (['topo','meio_native','meio_banner','entre_cards','entre_fileiras','fim','popunder','smartlink'] as $slotAds) { setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? ''))); setting_set('adsterra_' . $slotAds . '_on', isset($_POST['adsterra_' . $slotAds . '_on']) ? '1' : '0'); }
             header('Location: ?p=admin&aba=adsterra&adsterra=ok'); exit;
         }
     }
@@ -3945,6 +3966,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
                 . '<p style="margin:0"><label>Código da zona<br><textarea name="adsterra_' . e($z408) . '" rows="' . $rows408 . '" style="width:100%;max-width:720px" placeholder="Cole aqui o código desta zona da sua conta Adsterra">' . e(adsterra_code($z408)) . '</textarea></label></p></fieldset>';
         }
         $h .= '<h2>Anúncios (Adsterra) — gerenciador por zona, sem AdSense</h2>'
+            . '<p class="meta"><strong>Pedido nº 418:</strong> (1) espaço vazio nunca mais — a moldura vermelha e o rótulo <strong>Publicidade</strong> só aparecem quando o anúncio carrega de verdade dentro do espaço; se a zona estiver sem código, desligada ou o anúncio não renderizar, o espaço <strong>some por completo</strong>, sem moldura, sem rótulo e sem buraco. (2) Duas zonas novas: <strong>Entre os cards</strong> (unidade do tamanho de um card dentro da grade de grupos — cole um Native Banner) e <strong>Entre as fileiras</strong> (banner fininho entre as fileiras/seções de cards — cole um banner fino, ex. 728x90 ou 320x50). Sem código colado nessas zonas, elas ficam ocultas.</p>'
             . '<p class="meta">Estrutura fixa de publicidade do site (pedido nº 408): <strong>Topo</strong> (Banner 320x50), <strong>Feed da lista</strong> (Native e Banner 300x250, a cada 6 grupos), <strong>Página do grupo</strong> (pedido nº 410: Topo, zona do meio Native + Banner 300x250 entre as seções e Fim de página), <strong>Fim de página</strong> (antes do rodapé, em todas as páginas públicas) e <strong>Popunder</strong> (carregador no fim da página). <strong>Smartlink</strong> (pedidos nº 409/410/417): a URL dele vale no botão Entrar da página do grupo E no botão Ver grupo dos cartões (comum, Premium e Ranking, nº 417) — a pessoa clica, a página do grupo (ou o grupo, no botão Entrar) abre normal na aba atual e o Smartlink abre junto numa outra aba, sem trocar nem atrasar o destino; desligar a zona Smartlink abaixo desliga esse disparo (a caixinha Conteúdo parceiro da inicial usa a mesma zona). Cada zona tem código e liga/desliga próprios abaixo: ligada com código, o anúncio aparece pro visitante; desligada ou sem código, a zona some sem quebrar o layout. Os anúncios carregam pra todo visitante assim que a página abre (pedido nº 406). <strong>Área excluída permanente (pedido nº 411): o Painel do Usuário (Meu Painel, ?p=painel) NUNCA exibe publicidade — sem banner, sem nativo, sem popunder e sem disparo de Smartlink, qualquer que seja a zona ligada abaixo; os anúncios valem somente nas páginas públicas (inicial, listas, busca e página do grupo), depois da entrada. Área excluída permanente (pedido nº 414): o PORTÃO +18 (tela de primeira entrada) NUNCA exibe publicidade — sem banner, sem nativo, sem popunder disparado pelo clique de entrar e sem Smartlink no botão Entrar; a pessoa sempre entra direto no site e os anúncios só carregam nas páginas internas, após a confirmação.</strong></p>'
             . $adsterraMsg
             . '<form method="post" action="?p=admin&aba=adsterra">' . $csrfField

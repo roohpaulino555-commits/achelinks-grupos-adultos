@@ -1861,18 +1861,44 @@ function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !
 // codigo devolve '' — some sem deixar espaco nem quebrar o layout.
 // Zona ligada COM codigo renderiza a caixa com moldura VERMELHA da
 // marca (identidade do site) e rotulo "Publicidade".
+// Pedido nº 418 (dono, 2026-12-29): (1) ESPACO 'Publicidade' VAZIO
+// NUNCA MAIS — todo espaco de anuncio nasce NEUTRO (sem moldura, sem
+// rotulo, sem altura minima) e so ganha a moldura vermelha + o rotulo
+// 'Publicidade' quando o anuncio RENDERIZA DE VERDADE dentro dele
+// (iframe/img/ins/link/conteudo com altura real, detectado por
+// MutationObserver + sondagem). Se em ~6s nada renderizar (zona sem
+// fill, script bloqueado, rede sem anuncio), o elemento e REMOVIDO do
+// DOM: some por completo, sem buraco no layout. Zona desligada ou sem
+// codigo ja devolvia '' no servidor (nº 408) e continua devolvendo.
+// (2) ANUNCIO ENTRE OS CARDS: duas zonas PROPRIAS no gerenciador —
+// 'entre_cards' (unidade do TAMANHO DE UM CARD dentro da grade de
+// grupos; formato indicado: Native Banner da Adsterra) e
+// 'entre_fileiras' (banner FININHO entre as fileiras/secoes de cards;
+// formato indicado: banner fino 728x90 ou 320x50). Codigo NENHUM e
+// inventado pras zonas novas: campo vazio = zona some (regra do nº 418).
+function ad_wrap_418(string $name, string $code, int $minH, string $variant = 'block'): string { static $seq418 = 0; $seq418++; $id418 = 'ad418-' . preg_replace('/[^a-z0-9]+/i', '-', $name) . '-' . $seq418;
+ $base418 = $variant === 'card'
+  ? 'text-align:center;margin:0;max-width:100%;overflow:hidden;padding:0;box-sizing:border-box;height:100%'
+  : ($variant === 'thin'
+    ? 'text-align:center;margin:10px auto;max-width:100%;overflow:hidden;padding:0;box-sizing:border-box'
+    : 'text-align:center;margin:14px auto;max-width:100%;overflow:hidden;padding:0;box-sizing:border-box');
+ $js418 = '(function(){var el=document.getElementById(' . json_encode($id418) . ');if(!el)return;var lab=el.querySelector(".ad-label418");function filled(){var ns=el.querySelectorAll("iframe,img,ins,a,video,embed,object");for(var i=0;i<ns.length;i++){var n=ns[i];if(n.offsetHeight>=10||n.offsetWidth>=10)return true;}var all=el.querySelectorAll("div");for(var j=0;j<all.length;j++){var d=all[j];if(d.childNodes.length&&d.offsetHeight>=30)return true;}return false;}function show(){if(el.getAttribute("data-done418"))return;el.setAttribute("data-done418","1");el.style.border="1px solid #c10f1e";el.style.borderRadius="12px";el.style.background="#fff5f5";el.style.padding="6px";' . ($minH > 0 ? 'el.style.minHeight="' . $minH . 'px";' : '') . ($variant === 'card' ? 'el.style.minHeight="160px";' : '') . 'if(lab)lab.style.display="block";}function check(){if(filled()){show();return true;}return false;}var t=0;var iv=setInterval(function(){t+=350;if(check()){clearInterval(iv);return;}if(t>=6300){clearInterval(iv);if(!check()&&el.parentNode)el.parentNode.removeChild(el);}},350);if(window.MutationObserver){var mo=new MutationObserver(function(){check();});try{mo.observe(el,{childList:true,subtree:true});}catch(e){}setTimeout(function(){try{mo.disconnect();}catch(e){}},6600);}})();';
+ return '<div class="adsterra-slot adsterra-' . e($name) . ' ad-zone408 ad-slot418 ad-' . e($variant) . '418" id="' . e($id418) . '" data-ad-slot="' . e($name) . '" data-ad-zone="408" style="' . $base418 . '"><span class="ad-label418" style="display:none;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#c10f1e;margin:0 0 4px">Publicidade</span>' . $code . '<script>' . $js418 . '</script></div>'; }
 function adsterra_zones_408(): array { return [
  'topo' => 'Topo — Banner 320x50',
  'meio_native' => 'Feed da lista e página do grupo — Native Banner (a cada 6 grupos, 1ª inserção; na página do grupo, entre as seções, nº 410)',
  'meio_banner' => 'Feed da lista e página do grupo — Banner 300x250 (a cada 6 grupos, 2ª inserção; na página do grupo, entre as seções, nº 410)',
+ 'entre_cards' => 'Entre os cards — anúncio do TAMANHO DE UM CARD dentro da grade de grupos (cole um Native Banner da Adsterra; aparece no meio dos cartões das listas e da inicial, nº 418)',
+ 'entre_fileiras' => 'Entre as fileiras — banner FININHO entre as fileiras/seções de cards (cole um banner fino da Adsterra, ex. 728x90 ou 320x50, nº 418)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'popunder' => 'Popunder — carregador no fim da página',
  'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo e no botão Ver grupo dos cartões (comum, Premium e Ranking, nº 417: a página do grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
- $minH408 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250, 'fim' => 250];
- $wrap408 = function (string $name, string $code) use ($minH408): string { $mh = $minH408[$name] ?? 50; return '<div class="adsterra-slot adsterra-' . e($name) . ' ad-zone408" data-ad-slot="' . e($name) . '" data-ad-zone="408" style="text-align:center;margin:14px auto;max-width:100%;min-height:' . $mh . 'px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;border:1px solid #c10f1e;border-radius:12px;background:#fff5f5;padding:6px;box-sizing:border-box"><span style="display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#c10f1e;margin:0 0 4px">Publicidade</span>' . $code . '</div>'; };
+ $minH408 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250, 'fim' => 250, 'entre_fileiras' => 50];
+ $wrap408 = function (string $name, string $code) use ($minH408): string { $mh = $minH408[$name] ?? 50; return ad_wrap_418($name, $code, $mh, $name === 'entre_fileiras' ? 'thin' : 'block'); };
+ if ($slot === 'entre_cards') { if (!adsterra_on_408('entre_cards')) return ''; $codeC418 = adsterra_code('entre_cards'); if ($codeC418 === '') return ''; return ad_wrap_418('entre_cards', $codeC418, 0, 'card'); }
  if ($slot === 'meio' || $slot === 'feed') { $h = ''; foreach (['meio_native','meio_banner'] as $sub408) { if (!adsterra_on_408($sub408)) continue; $c408 = adsterra_code($sub408); if ($c408 !== '') $h .= $wrap408($sub408, $c408); } return $h; }
  if (!adsterra_on_408($slot)) return '';
  $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
