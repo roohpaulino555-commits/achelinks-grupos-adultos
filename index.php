@@ -65,14 +65,25 @@ function layout(string $title, string $body, array $seo = []): void {
     if (!$isAdminPage && empty($_SESSION['adult_ok']) && in_array($pageNow393, ['home','categoria','grupo','ranking','guia','busca-plataforma'], true)) {
         $next393 = (string)($_SERVER['REQUEST_URI'] ?? '?p=home');
         if ($next393 === '' || $next393[0] !== '/' || str_starts_with($next393, '//')) $next393 = '?p=home';
-        $ageOverlay393 = '<div class="agegate393" data-ad-excluded="414-agegate" role="dialog" aria-modal="true" aria-labelledby="ageTitle393" style="position:fixed;inset:0;background:rgba(10,14,12,.78);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto">'
-            . '<section class="box" style="text-align:center;max-width:520px;width:100%;margin:0">'
-            . '<p><span class="drawer-badge18" aria-hidden="true" style="font-size:1.1rem;padding:6px 12px">18+</span></p>'
-            . '<h1 id="ageTitle393">Conteúdo para maiores de 18 anos</h1>'
-            . '<p>Este site reúne grupos adultos de WhatsApp e Telegram, só para maiores de 18 anos. Ao entrar, você confirma que tem 18 anos ou mais e aceita os <a href="?p=termos">Termos de Uso</a>.</p>'
-            . '<form method="post" action="?p=maioridade"><input type="hidden" name="next" value="' . e($next393) . '"><button class="btn" type="submit" style="width:100%;padding:14px">Entrar (tenho mais de 18 anos)</button></form>'
-            . '<p style="margin-top:12px"><a class="btn-ghost" href="https://achelinks.com.br/">Sair</a></p>'
-            . '<p class="meta">A gente lembra a sua escolha neste aparelho: depois de entrar, você navega de grupo em grupo sem ver este aviso de novo.</p></section></div>';
+        // Pedido nº 423: PORTAO +18 NOVO conforme o mockup aprovado v2 —
+        // SO o cartao branco centralizado (selo +18 vermelho, titulo
+        // 'Conteudo adulto', textinho, botao vermelho grande, 'Sair'
+        // discreto e a linha dos Termos). Atras do cartao fica O SITE
+        // COMO ELE E HOJE, sem mudar nada: a camada cobre a pagina real
+        // apenas com DESFOQUE (backdrop-filter blur) enquanto o portao
+        // estiver visivel. Clicou em 'Tenho mais de 18 anos': o POST de
+        // ?p=maioridade grava a escolha lembrada de sempre (sessao +
+        // cookie adultos_age_ok de 1 ano), o cartao some, o desfoque sai
+        // e o site aparece normal. Sem anuncios nesta tela (nº 414,
+        // $isGate414 acima segue valendo).
+        $ageOverlay393 = '<div class="agegate423" data-ad-excluded="414-agegate" role="dialog" aria-modal="true" aria-labelledby="ageTitle423" style="position:fixed;inset:0;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(1.05);backdrop-filter:blur(14px) saturate(1.05);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto">'
+            . '<section style="background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.22);text-align:center;max-width:480px;width:100%;margin:0;padding:38px 32px 28px;box-sizing:border-box">'
+            . '<div aria-hidden="true" style="width:96px;height:96px;border-radius:50%;background:#e30613;color:#fff;font-size:2.05rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;letter-spacing:-.02em;line-height:1">+18</div>'
+            . '<h1 id="ageTitle423" style="margin:0 0 14px;font-size:2rem;line-height:1.15;color:#1c2420;letter-spacing:-.01em">Conteúdo adulto</h1>'
+            . '<p style="margin:0 0 26px;color:#6f7a73;font-size:1.05rem;line-height:1.55">Este site reúne grupos de WhatsApp e Telegram com conteúdo adulto. Para entrar, você precisa ter 18 anos ou mais.</p>'
+            . '<form method="post" action="?p=maioridade"><input type="hidden" name="next" value="' . e($next393) . '"><button type="submit" style="width:100%;padding:17px 14px;background:#e30613;color:#fff;border:none;border-radius:14px;font-size:1.06rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(227,6,19,.32);letter-spacing:.01em">Tenho mais de 18 anos — Entrar</button></form>'
+            . '<p style="margin:18px 0 0"><a href="https://achelinks.com.br/" style="color:#6f7a73;font-weight:600;text-decoration:underline;text-underline-offset:3px">Sair</a></p>'
+            . '<p style="margin:20px 0 0;color:#98a29b;font-size:.86rem;line-height:1.45">Ao entrar, você concorda com os <a href="?p=termos" style="color:#98a29b;text-decoration:underline;text-underline-offset:2px">Termos de Uso</a>.</p></section></div>';
     }
     $u = current_user();
     $bell = '';
