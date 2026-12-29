@@ -33,8 +33,13 @@ foreach ($rows as $g) {
     if ($c !== '' && (!isset($catLast[$c]) || $d > $catLast[$c])) $catLast[$c] = $d;
 }
 $add(site_base() . '/', 'daily', 1.0, $homeLast);
+// Pedido nº 393: paginas de busca por plataforma entram no sitemap.
+$add(site_base() . '/grupos-de-whatsapp-mais-18/', 'daily', 0.9, $homeLast);
+$add(site_base() . '/grupos-adultos-no-telegram/', 'daily', 0.9, $homeLast);
+$add(site_base() . '/?p=ranking', 'daily', 0.7, $homeLast);
 foreach (categories() as $c) {
-    if ($c === 'Adulto 18+') continue; // area 18+ fica fora do sitemap publico
+    // Pedido nº 393: a categoria Adulto 18+ TAMBEM entra no sitemap —
+    // o portao +18 e so camada visual e nao esconde a pagina do Google.
     $add(category_url($c), 'daily', 0.8, $catLast[$c] ?? '2026-12-23');
 }
 // Data real de publicacao de cada guia (rodadas do Agente de SEO na Central de Sites).
@@ -55,6 +60,8 @@ $guideLast = [
     'grupos-de-whatsapp-de-musica' => '2026-12-28',
     'grupos-de-whatsapp-de-educacao-e-cursos' => '2026-12-28',
     'grupos-de-whatsapp-de-academia-e-fitness' => '2026-12-28',
+    'grupos-de-whatsapp-mais-18' => '2026-12-29',
+    'grupos-adultos-no-telegram' => '2026-12-29',
 ];
 foreach (guides() as $slug => $g) $add(site_base() . '/guia/' . $slug . '/', 'monthly', 0.6, $guideLast[$slug] ?? '2026-12-22');
 $staticLast = date('Y-m-d', (int)(@filemtime(__DIR__ . '/index.php') ?: strtotime('2026-12-22')));

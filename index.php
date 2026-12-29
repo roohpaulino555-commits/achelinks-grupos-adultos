@@ -30,12 +30,36 @@ autonomia_maybe_trigger(); // pedido nº 154: Central Autonoma — no maximo 1 c
 // ja logado (celular e computador), sem digitar a senha de novo. O Sair
 // (?p=sair) NAO passa por aqui: ele revoga o token na hora.
 if ($p !== 'sair' && empty($_SESSION['uid'])) user_remember_try();
+// Pedido nº 393: portao +18 — a escolha lembrada (cookie de 1 ano) vale
+// desde o comeco, pra camada visual nao aparecer pra quem ja confirmou.
+if (!empty($_COOKIE['adultos_age_ok'])) $_SESSION['adult_ok'] = true;
 
 function layout(string $title, string $body, array $seo = []): void {
     // Pedido nº 80: no ADMIN vale UM cabecalho so (o do painel, com logo,
     // sininho e perfil). O cabecalho publico do site, o rodape e o menu
     // inferior NAO sao empilhados nas paginas do admin (title 'Admin').
     $isAdminPage = ($title === 'Admin');
+    // Pedido nº 393 (SEO): PORTAO +18 COMO CAMADA VISUAL — o conteudo da
+    // pagina e renderizado INTEIRO por baixo (indexavel pelo Google) e o
+    // portao entra so como uma camada por cima, que a pessoa confirma.
+    // Sem bloqueio de servidor e sem noindex por causa do portao: robo de
+    // busca le titulo, textos e grupos da pagina normalmente. A escolha
+    // confirmada fica lembrada (sessao + cookie adultos_age_ok de 1 ano)
+    // e a camada nao volta na navegacao interna.
+    $ageOverlay393 = '';
+    $pageNow393 = (string)($GLOBALS['p'] ?? 'home');
+    if (!$isAdminPage && empty($_SESSION['adult_ok']) && in_array($pageNow393, ['home','categoria','grupo','ranking','guia','busca-plataforma'], true)) {
+        $next393 = (string)($_SERVER['REQUEST_URI'] ?? '?p=home');
+        if ($next393 === '' || $next393[0] !== '/' || str_starts_with($next393, '//')) $next393 = '?p=home';
+        $ageOverlay393 = '<div class="agegate393" role="dialog" aria-modal="true" aria-labelledby="ageTitle393" style="position:fixed;inset:0;background:rgba(10,14,12,.78);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto">'
+            . '<section class="box" style="text-align:center;max-width:520px;width:100%;margin:0">'
+            . '<p><span class="drawer-badge18" aria-hidden="true" style="font-size:1.1rem;padding:6px 12px">18+</span></p>'
+            . '<h1 id="ageTitle393">Conteúdo para maiores de 18 anos</h1>'
+            . '<p>Este site reúne grupos adultos de WhatsApp e Telegram, só para maiores de 18 anos. Ao entrar, você confirma que tem 18 anos ou mais e aceita os <a href="?p=termos">Termos de Uso</a>.</p>'
+            . '<form method="post" action="?p=maioridade"><input type="hidden" name="next" value="' . e($next393) . '"><button class="btn" type="submit" style="width:100%;padding:14px">Entrar (tenho mais de 18 anos)</button></form>'
+            . '<p style="margin-top:12px"><a class="btn-ghost" href="https://achelinks.com.br/">Sair</a></p>'
+            . '<p class="meta">A gente lembra a sua escolha neste aparelho: depois de entrar, você navega de grupo em grupo sem ver este aviso de novo.</p></section></div>';
+    }
     $u = current_user();
     $bell = '';
     if ($u) {
@@ -123,7 +147,7 @@ function layout(string $title, string $body, array $seo = []): void {
         . '<!-- Pedido 392: gaveta SEM a opcao area +18 (o site inteiro ja e +18) e SEM Categorias; fica so o RANKING --><div class="drawer-top247" style="grid-template-columns:1fr"><a class="drawer-btn247 drawer-rank247" href="?p=ranking"><span class="drawer-trophy247" aria-hidden="true">&#127942;</span>RANKING</a></div></aside>'
         . '<script>(function(){var b=document.getElementById("agMenuBtn185"),d=document.getElementById("agDrawer185"),o=document.getElementById("agDrawerOverlay185"),c=document.getElementById("agDrawerClose185"),x=document.getElementById("agDrawerExpand185"),m=document.getElementById("agDrawerMore185");if(!b||!d)return;function open(){d.classList.add("open");d.setAttribute("aria-hidden","false");b.setAttribute("aria-expanded","true");if(o)o.hidden=false;document.body.style.overflow="hidden"}function close(){d.classList.remove("open");d.setAttribute("aria-hidden","true");b.setAttribute("aria-expanded","false");if(o)o.hidden=true;document.body.style.overflow=""}b.addEventListener("click",function(){d.classList.contains("open")?close():open()});if(c)c.addEventListener("click",close);if(o)o.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});if(x&&m)x.addEventListener("click",function(){var show=m.hidden;m.hidden=!show;x.setAttribute("aria-expanded",show?"true":"false");x.textContent=show?"Ver menos ▴":"Ver todas as categorias ▾"});})();</script>';
     $fullTitle = str_contains($title, 'AcheLinks Grupos VIP') ? $title : $title . ' · AcheLinks Grupos VIP';
-    $desc = $seo['description'] ?? 'Encontre grupos de WhatsApp por categoria, entre pelo link oficial de convite com link verificado ou divulgue o seu grupo grátis no AcheLinks Grupos VIP.';
+    $desc = $seo['description'] ?? 'Encontre grupos de WhatsApp +18 e grupos adultos no Telegram por categoria, entre pelo link oficial de convite com link verificado ou divulgue o seu grupo grátis.';
     // Pedido nº 175 (SEO 100%): nenhuma pagina sai com meta description
     // longa demais (o Google corta em ~160 caracteres e a auditoria
     // reprova): corte central no limite da palavra, valendo pra home,
@@ -173,12 +197,12 @@ function layout(string $title, string $body, array $seo = []): void {
         . '<p class="footer231-intro"><strong>AcheLinks Grupos VIP</strong> — encontre grupos adultos de WhatsApp e Telegram por categoria e entre em 1 clique pelo link oficial de convite, ou divulgue o seu grupo grátis e apareça pra todo o Brasil. Site exclusivo para maiores de 18 anos.</p>'
         . '<div class="footer231-cols">'
         . '<nav class="footer231-col" aria-label="Produto"><h3>Produto</h3><a href="?p=cadastrar-grupo">Divulgar grupo</a><a href="?p=painel">Meu Painel</a><a href="' . e(site_base()) . '/#premium">Grupos Premium</a><a href="?p=planos">Planos de destaque</a><a href="?p=compartilhar">Compartilhe e ganhe</a></nav>'
-        . '<nav class="footer231-col" aria-label="Conteúdo"><h3>Conteúdo</h3><a href="https://achelinks.com.br/">Blog AcheLinks</a><a href="?p=ranking">Ranking</a></nav>'
+        . '<nav class="footer231-col" aria-label="Conteúdo"><h3>Conteúdo</h3><a href="https://achelinks.com.br/">Blog AcheLinks</a><a href="?p=ranking">Ranking</a><a href="' . e(site_base()) . '/grupos-de-whatsapp-mais-18/">Grupos de WhatsApp +18</a><a href="' . e(site_base()) . '/grupos-adultos-no-telegram/">Grupos adultos no Telegram</a></nav>'
         . '<nav class="footer231-col" aria-label="Institucional"><h3>Institucional</h3><a href="' . e(site_base()) . '/termos/">Termos de Uso</a><a href="' . e(site_base()) . '/privacidade/">Política de Privacidade</a><a href="' . e(site_base()) . '/sobre/">Sobre</a><a href="' . e(site_base()) . '/contato/">Contato</a><a href="' . e(site_base()) . '/#faq">FAQ</a></nav>'
         . '</div>'
         . '<p class="footer231-legal">© AcheLinks Grupos VIP · Todos os direitos reservados · Feito no Brasil</p>'
         . '</div></footer>')
-        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . ($isAdminPage ? '' : shopee_flow_script()) . ($isAdminPage ? '' : cookie_consent_176()) . ($isAdminPage ? '' : adsterra_popunder()) . '</body></html>';
+        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . ($isAdminPage ? '' : shopee_flow_script()) . ($isAdminPage ? '' : cookie_consent_176()) . ($isAdminPage ? '' : adsterra_popunder()) . '</body></html>';
 }
 
 
@@ -276,21 +300,50 @@ if ($p === 'categoria') {
     $_GET['cat'] = $catName; $p = 'home';
 }
 
-// ---------- AcheLinks Grupos VIP: PORTAO +18 SUAVE do site inteiro ----------
-// Na primeira entrada, aviso visivel + botao Entrar; a escolha fica lembrada
-// (sessao + cookie adultos_age_ok de 1 ano) e a navegacao interna NAO pede
-// de novo. Paginas de conta/admin/institucionais nao passam pelo portao.
-if (!empty($_COOKIE['adultos_age_ok'])) $_SESSION['adult_ok'] = true;
-if (in_array($p, ['home','grupo','ranking','guia','entrar'], true) && empty($_SESSION['adult_ok'])) {
-    layout('Conteúdo para maiores de 18 anos', '<section class="box" style="text-align:center;max-width:520px;margin:24px auto">'
-        . '<p><span class="drawer-badge18" aria-hidden="true" style="font-size:1.1rem;padding:6px 12px">18+</span></p>'
-        . '<h1>Conteúdo para maiores de 18 anos</h1>'
-        . '<p>Este site reúne grupos adultos de WhatsApp e Telegram, só para maiores de 18 anos. Ao entrar, você confirma que tem 18 anos ou mais e aceita os <a href="?p=termos">Termos de Uso</a>.</p>'
-        . '<form method="post" action="?p=maioridade"><button class="btn" type="submit" style="width:100%;padding:14px">Entrar (tenho mais de 18 anos)</button></form>'
-        . '<p style="margin-top:12px"><a class="btn-ghost" href="https://achelinks.com.br/">Sair</a></p>'
-        . '<p class="meta">A gente lembra a sua escolha neste aparelho: depois de entrar, você navega de grupo em grupo sem ver este aviso de novo.</p></section>', ['robots' => 'noindex,follow']);
+// ---------- Pedido nº 393: PAGINAS DE BUSCA POR PLATAFORMA ----------
+// Uma pagina propria pra cada busca grande, listando os grupos dela, na
+// mesma estrutura de lista/ranking do site: /grupos-de-whatsapp-mais-18/
+// e /grupos-adultos-no-telegram/ (regras no .htaccess). A MARCA segue
+// neutra (nome e dominio); quem carrega os termos reais de busca (+18,
+// adultos, WhatsApp, Telegram) sao estas paginas internas.
+if ($p === 'busca-plataforma') {
+    $plat393 = (string)($_GET['plataforma'] ?? '');
+    if (!in_array($plat393, ['whatsapp','telegram'], true)) { http_response_code(404); layout('Página não encontrada', '<section class="box"><h1>Página não encontrada</h1><p><a href="?p=home">Voltar ao início</a></p></section>', ['robots'=>'noindex,follow']); exit; }
+    $isWa393 = $plat393 === 'whatsapp';
+    $title393 = $isWa393 ? 'Grupos de WhatsApp +18: grupos adultos para entrar agora' : 'Grupos adultos no Telegram: grupos e canais +18 para entrar agora';
+    $desc393 = $isWa393 ? 'Encontre grupos de WhatsApp +18 com link verificado: grupos adultos ativos para entrar em 1 clique pelo convite oficial ou divulgar o seu grátis.' : 'Encontre grupos adultos no Telegram e canais +18 com link verificado: entre em 1 clique pelo convite oficial ou divulgue o seu grupo grátis.';
+    $url393 = site_base() . ($isWa393 ? '/grupos-de-whatsapp-mais-18/' : '/grupos-adultos-no-telegram/');
+    $rows393 = fetch_groups('is_adult = 1' . platform_sql_cond($plat393), [], paid_first_order('clicks DESC, created_at DESC'), 100, false);
+    $rows393 = array_values(array_filter($rows393, fn($g) => !is_test_group169($g)));
+    $body393 = '<section class="hero"><h1>' . e($title393) . '</h1>'
+        . '<p>' . ($isWa393
+            ? 'Estes são os <strong>grupos de WhatsApp +18</strong> publicados no AcheLinks Grupos VIP: grupos adultos com link verificado, ordenados pelos mais clicados no botão Entrar. Toque em Entrar para abrir o convite oficial no WhatsApp. Procura no Telegram? Veja também os <a href="' . e(site_base()) . '/grupos-adultos-no-telegram/">grupos adultos no Telegram</a>.'
+            : 'Estes são os <strong>grupos adultos no Telegram</strong> publicados no AcheLinks Grupos VIP: grupos e canais +18 com link verificado, ordenados pelos mais clicados no botão Entrar. Toque em Entrar para abrir o convite oficial no Telegram. Procura no WhatsApp? Veja também os <a href="' . e(site_base()) . '/grupos-de-whatsapp-mais-18/">grupos de WhatsApp +18</a>.')
+        . '</p></section>';
+    if ($rows393) {
+        $body393 .= '<section><h2>' . e($isWa393 ? 'Grupos de WhatsApp +18 em alta' : 'Grupos de Telegram +18 em alta') . '</h2><div class="grid">';
+        foreach ($rows393 as $g393) $body393 .= group_card($g393, 'busca-plataforma');
+        $body393 .= '</div></section>';
+        record_impressions($rows393);
+    } else {
+        $body393 .= '<section class="box empty-state"><p>Nenhum grupo publicado nesta plataforma ainda. Seja o primeiro!</p><p><a class="btn" href="?p=cadastrar-grupo">Cadastre seu grupo grátis</a></p></section>';
+    }
+    $body393 .= '<section class="box seo-text"><h2>' . e($isWa393 ? 'Como entrar em um grupo de WhatsApp +18' : 'Como entrar em um grupo adulto no Telegram') . '</h2>'
+        . '<p>Escolha um grupo na lista, toque em <strong>Entrar</strong> e confirme no aplicativo pelo link oficial de convite. Este diretório é exclusivo para maiores de 18 anos: conteúdo envolvendo menor de idade é proibido e qualquer suspeita causa remoção imediata do grupo. Veja também a <a href="' . e(category_url('Adulto 18+')) . '">categoria Adulto 18+</a> com os grupos das duas plataformas e o <a href="?p=ranking">ranking dos grupos +18 mais clicados</a>.</p></section>';
+    $schema393 = ['@context'=>'https://schema.org','@type'=>'CollectionPage','name'=>$title393,'description'=>$desc393,'url'=>$url393,'inLanguage'=>'pt-BR',
+        'breadcrumb'=>['@type'=>'BreadcrumbList','itemListElement'=>[['@type'=>'ListItem','position'=>1,'name'=>'AcheLinks Grupos VIP','item'=>site_base().'/'],['@type'=>'ListItem','position'=>2,'name'=>$title393,'item'=>$url393]]]];
+    layout($title393, $body393, ['description'=>$desc393,'canonical'=>$url393,'schema'=>$schema393]);
     exit;
 }
+
+// ---------- AcheLinks Grupos VIP: PORTAO +18 SUAVE do site inteiro ----------
+// Pedido nº 393: o portao NAO bloqueia mais no servidor. Ele e so a CAMADA
+// VISUAL montada no layout() por cima do conteudo, que segue renderizado
+// e INDEXAVEL por baixo (o robo do Google le a pagina inteira). A escolha
+// fica lembrada (sessao + cookie adultos_age_ok de 1 ano, lido no topo) e
+// a navegacao interna NAO pede de novo. A rota ?p=entrar (entrega do
+// convite, pagina noindex) segue exigindo a confirmacao, como protecao
+// do clique — ela nao e conteudo de busca.
 
 if ($p === 'guia') {
     $slug = (string)($_GET['slug'] ?? '');
@@ -319,41 +372,21 @@ if ($p === 'home') {
     $q = trim($_GET['q'] ?? '');
     $cat = $_GET['cat'] ?? '';
     $adultOk = !empty($_SESSION['adult_ok']);
-    if ($cat === 'Adulto 18+' && !$adultOk) {
-        // Pedido nº 49 (item 2): PORTAO DE IDADE — sem confirmar, nao ve
-        // lista nem grupo adulto.
-        layout('Adulto 18+', '<section class="box"><h1>Área Adulto 18+</h1>'
-            . '<p><strong>Você tem 18 anos ou mais?</strong></p>'
-            . '<p>Esta área reúne grupos destinados somente a adultos. Você verá a foto, o nome, a descrição e o link de cada grupo.</p>'
-            . '<form method="post" action="?p=maioridade"><button class="btn">Sim, tenho 18 anos ou mais</button></form>'
-            . '<p><a class="btn-ghost" href="?p=home">Não tenho 18 anos — voltar</a></p>'
-            . '<p class="meta">Ao confirmar, você aceita os <a href="?p=termos">Termos de uso</a>, incluindo as regras da área adulta.</p></section>', ['robots'=>'noindex,follow']);
-        exit;
-    }
+    // Pedido nº 393: a categoria Adulto 18+ NAO e mais substituida pelo
+    // portao no servidor — a lista renderiza inteira (indexavel) e o
+    // portao aparece so como camada visual por cima (ver layout()).
     // Pedido nº 210: depois da maioridade, POP-UP DE ORIENTACAO — sem
     // escolha salva na sessao, a area +18 abre o pop-up (Gay, Hetero,
     // Lesbica, Bi, Trans + visao Geral) e nao lista grupo nenhum. Com a
     // escolha na sessao, nao pergunta de novo durante a visita.
     $adultOri210 = (string)($_SESSION['adult_orientation'] ?? '');
-    if ($cat === 'Adulto 18+' && $adultOk) {
-        backfill_adult_orientation_210();
-        if (!in_array($adultOri210, ['gay','hetero','lesbica','bi','trans','geral'], true)) {
-            $oriBtns210 = '';
-            foreach (adult_orientations_210() as $slug210 => $label210) {
-                if ($slug210 === 'geral') continue;
-                $oriBtns210 .= '<form method="post" action="?p=orientacao210" style="margin:0">' . csrf_field() . '<input type="hidden" name="ori" value="' . e($slug210) . '"><button class="btn" type="submit" style="width:100%;padding:14px 10px;font-size:1.05rem">' . e($label210) . '</button></form>';
-            }
-            $oriBtns210 .= '<form method="post" action="?p=orientacao210" style="margin:0;grid-column:1/-1">' . csrf_field() . '<input type="hidden" name="ori" value="geral"><button class="btn-ghost" type="submit" style="width:100%;padding:12px 10px">Ver tudo — área geral +18</button></form>';
-            layout('Adulto 18+', '<div class="ori-overlay210" style="position:fixed;inset:0;background:rgba(10,20,14,.72);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto">'
-                . '<section class="box ori-popup210" role="dialog" aria-modal="true" aria-labelledby="oriTitle210" style="max-width:430px;width:100%;margin:0;text-align:center">'
-                . '<h1 id="oriTitle210" style="margin-top:4px">Conteúdo +18 pra você</h1>'
-                . '<p><strong>Qual é a sua orientação?</strong></p>'
-                . '<p class="meta">Escolha pra ver só os grupos que têm a ver com você. A gente lembra a sua escolha durante esta visita — sem perguntar de novo a cada clique.</p>'
-                . '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">' . $oriBtns210 . '</div>'
-                . '<p style="margin-bottom:4px"><a class="btn-ghost" href="?p=home">Voltar pra página inicial</a></p>'
-                . '</section></div>', ['robots'=>'noindex,follow']);
-            exit;
-        }
+    if ($cat === 'Adulto 18+') {
+        if ($adultOk) backfill_adult_orientation_210();
+        // Pedido nº 393: sem escolha de orientacao, a pagina NAO e mais
+        // substituida pelo pop-up (que escondia a lista do Google):
+        // vale a visao Geral por padrao e a pessoa troca pelo seletor
+        // fixo acima dos grupos, que segue na pagina.
+        if (!in_array($adultOri210, ['gay','hetero','lesbica','bi','trans','geral'], true)) $adultOri210 = 'geral';
     }
     // AcheLinks Grupos VIP: o diretorio inteiro e +18 — a lista padrao
     // e a busca mostram os grupos adultos; categoria comum filtra pela
@@ -391,8 +424,8 @@ if ($p === 'home') {
     // so pra leitura de tela e busca. Na pagina de categoria o titulo
     // segue fixo e visivel.
     $heroH1Html = ($cat !== '')
-        ? '<h1>' . e('Grupos adultos de ' . $cat) . '</h1>'
-        : '<h1 class="sr-only">Grupos adultos de WhatsApp e Telegram</h1>';
+        ? '<h1>' . e($cat === 'Adulto 18+' ? 'Grupos de WhatsApp +18 e grupos adultos no Telegram' : 'Grupos adultos de ' . $cat . ' no WhatsApp e no Telegram (+18)') . '</h1>'
+        : '<h1 class="sr-only">Grupos de WhatsApp +18 e grupos adultos no Telegram</h1>';
     $search = '<section class="hero">' . $heroH1Html
         . '<form class="search" method="get"><input type="hidden" name="p" value="home">'
         
@@ -670,11 +703,11 @@ if ($p === 'home') {
             . '<p>Veja também: <a href="' . e(site_base()) . '/guia/como-entrar-em-grupo-de-whatsapp/">como entrar em um grupo de WhatsApp</a> e <a href="' . e(site_base()) . '/guia/como-divulgar-grupo-de-whatsapp/">como divulgar o seu grupo</a>.</p></section>';
         $schema = ['@context'=>'https://schema.org','@type'=>'CollectionPage','name'=>$cs['title'],'description'=>$cs['description'],'url'=>category_url($cat),'inLanguage'=>'pt-BR',
             'breadcrumb'=>['@type'=>'BreadcrumbList','itemListElement'=>[['@type'=>'ListItem','position'=>1,'name'=>'AcheLinks Grupos VIP','item'=>site_base().'/'],['@type'=>'ListItem','position'=>2,'name'=>'Grupos de WhatsApp de '.$cat,'item'=>category_url($cat)]]]];
-        layout($cs['title'], $body, ['description'=>$cs['description'],'canonical'=>category_url($cat),'schema'=>$schema,'robots'=> $cat==='Adulto 18+' ? 'noindex,follow' : 'index,follow']);
+        layout($cs['title'], $body, ['description'=>$cs['description'],'canonical'=>category_url($cat),'schema'=>$schema,'robots'=>'index,follow']); // nº 393: categoria Adulto 18+ tambem indexa (o portao e so camada visual)
     } else {
         $faqHtml = '<section class="box seo-text" id="faq"><h2>Como o AcheLinks Grupos VIP funciona</h2>'
-            . '<p>O AcheLinks Grupos VIP é um diretório de <strong>grupos de WhatsApp</strong>: quem procura encontra grupos por categoria — figurinhas, amizade, vagas de emprego, promoções, futebol, jogos e muito mais — e entra em 1 clique pelo link oficial de convite. Quem tem um grupo divulga grátis e fica no ar, aparece nas listas, na busca e nas categorias e, se quiser aparecer primeiro, destaca com Pix aqui no site, com ativação automática.</p>'
-            . '<h2>Perguntas frequentes sobre grupos de WhatsApp</h2>';
+            . '<p>O AcheLinks Grupos VIP é um diretório de <strong>grupos de WhatsApp +18</strong> e <strong>grupos adultos no Telegram</strong>: quem procura encontra grupos adultos por categoria e entra em 1 clique pelo link oficial de convite. Comece pelas buscas maiores: <a href="' . e(site_base()) . '/grupos-de-whatsapp-mais-18/">grupos de WhatsApp +18</a>, <a href="' . e(site_base()) . '/grupos-adultos-no-telegram/">grupos adultos no Telegram</a> e a <a href="' . e(category_url('Adulto 18+')) . '">categoria Adulto 18+</a>. Quem tem um grupo divulga grátis e fica no ar, aparece nas listas, na busca e nas categorias e, se quiser aparecer primeiro, destaca com Pix aqui no site, com ativação automática. Site exclusivo para maiores de 18 anos.</p>'
+            . '<h2>Perguntas frequentes sobre grupos de WhatsApp +18 e grupos adultos no Telegram</h2>';
         $faqSchema = [];
         // Pedido nº 63: FAQ em CAIXINHAS que expandem ao clicar (details/summary
         // nativo, sem JavaScript): fechada mostra so a pergunta; clicou, abre a
@@ -691,7 +724,7 @@ if ($p === 'home') {
             ['@type'=>'WebSite','name'=>'AcheLinks Grupos VIP','url'=>site_base().'/','inLanguage'=>'pt-BR','potentialAction'=>['@type'=>'SearchAction','target'=>['@type'=>'EntryPoint','urlTemplate'=>site_base().'/?p=home&q={busca}'],'query-input'=>'required name=busca']],
             ['@type'=>'FAQPage','mainEntity'=>$faqSchema],
         ]];
-        layout('Grupos de WhatsApp: encontre, entre e divulgue o seu grupo', $body, ['description'=>'Encontre grupos de WhatsApp por categoria — figurinhas, amizade, emprego, promoções e futebol — com link verificado: entre em 1 clique ou divulgue o seu grátis.','canonical'=>site_base().'/','schema'=>$schema]);
+        layout('Grupos de WhatsApp +18 e grupos adultos no Telegram', $body, ['description'=>'Encontre grupos de WhatsApp +18 e grupos adultos no Telegram com link verificado: entre em 1 clique pelo convite oficial ou divulgue o seu grupo grátis.','canonical'=>site_base().'/','schema'=>$schema]);
     }
     exit;
 }
@@ -806,14 +839,18 @@ if ($p === 'ranking') {
         $body186 .= '<p class="meta" style="text-align:center;margin-top:16px">Quer ver seu grupo aqui em cima? <a href="?p=cadastrar-grupo">Divulgue grátis</a> ou <a href="?p=planos">destaque seu grupo</a> pra receber mais cliques.</p>';
     }
     $body186 .= '</section>';
-    layout('Ranking dos grupos de WhatsApp mais clicados', $body186, ['description' => 'Ranking dos grupos de WhatsApp com mais cliques no botão Entrar no AcheLinks Grupos VIP: veja os grupos mais procurados e entre em 1 clique.', 'canonical' => site_base() . '/?p=ranking']);
+    layout('Ranking dos grupos +18 de WhatsApp e Telegram mais clicados', $body186, ['description' => 'Ranking dos grupos +18 de WhatsApp e Telegram com mais cliques no botão Entrar: veja os grupos adultos mais procurados e entre em 1 clique.', 'canonical' => site_base() . '/?p=ranking']);
     exit;
 }
 
 if ($p === 'maioridade' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['adult_ok'] = true;
     if (!headers_sent()) setcookie('adultos_age_ok', '1', ['expires' => time() + 365 * 86400, 'path' => '/', 'samesite' => 'Lax', 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'), 'httponly' => true]); // AcheLinks Grupos VIP: portao +18 SUAVE lembra a escolha por 1 ano
-    header('Location: ?p=home'); exit; // AcheLinks Grupos VIP: portao suave volta pra inicial (sem cair no pop-up de orientacao)
+    // Pedido nº 393: confirmar o portao (camada visual) volta pra MESMA
+    // pagina onde a pessoa estava — nunca joga pra inicial.
+    $next393 = (string)($_POST['next'] ?? '');
+    if ($next393 === '' || $next393[0] !== '/' || str_starts_with($next393, '//')) $next393 = '?p=home';
+    header('Location: ' . $next393); exit;
 }
 
 // Pedido nº 210: salva a orientacao escolhida no pop-up da area +18 na
@@ -843,7 +880,9 @@ if ($p === 'grupo') {
     $st->execute([(int)($_GET['id'] ?? 0)]);
     $g = $st->fetch(PDO::FETCH_ASSOC);
     if (!$g) { http_response_code(404); layout('Não encontrado', '<section class="box"><h1>Grupo não encontrado</h1><p>Este grupo não existe ou foi removido.</p><p><a href="?p=home">Ver outros grupos</a></p></section>', ['robots'=>'noindex,follow']); exit; }
-    if ($g['is_adult'] && empty($_SESSION['adult_ok'])) { header('Location: ?p=home&cat=' . urlencode('Adulto 18+')); exit; }
+    // Pedido nº 393: pagina de grupo +18 NAO redireciona mais pro portao —
+    // ela renderiza inteira (indexavel) e o portao entra como camada
+    // visual por cima no layout().
     // Pedido nº 5: gratis vencido (e sem plano pago ativo) = grupo fora do ar.
     if (!is_visible_on_site($g)) { layout('Grupo fora do ar', '<section class="box"><h1>Este grupo não está disponível</h1><p>Este grupo não está disponível no momento.</p><p><a href="?p=home">Ver outros grupos</a></p></section>', ['robots'=>'noindex,follow']); exit; }
     // Pedido nº 20: cada visita a pagina do grupo soma 1 visualizacao.
@@ -1005,13 +1044,18 @@ if ($p === 'grupo') {
     }
     $placeTxt = $place ? ' em ' . $place : '';
     $gDesc = trim(mb_substr(preg_replace('/\s+/', ' ', (string)$g['description']), 0, 110));
-    $seoDesc = $g['name'] . ' é um grupo de WhatsApp de ' . $g['category'] . $placeTxt . '. ' . $gDesc . ' Entre pelo link oficial de convite, com link verificado no AcheLinks Grupos VIP.';
+    // Pedido nº 393: titulo/descricao da pagina do grupo na linguagem da
+    // busca e na PLATAFORMA certa (WhatsApp ou Telegram), com +18 quando
+    // o grupo e adulto — e a pagina indexa tambem sendo +18.
+    $platLbl393 = platform_label($g);
+    $adultLbl393 = !empty($g['is_adult']) ? ' +18' : '';
+    $seoDesc = $g['name'] . ' é um grupo' . $adultLbl393 . ' de ' . $platLbl393 . ' de ' . $g['category'] . $placeTxt . '. ' . $gDesc . ' Entre pelo link oficial de convite, com link verificado no AcheLinks Grupos VIP.';
     if (mb_strlen($seoDesc) > 300) $seoDesc = mb_substr($seoDesc, 0, 297) . '...';
     $gSchema = ['@context'=>'https://schema.org','@type'=>'WebPage','name'=>$g['name'],'description'=>$seoDesc,'url'=>group_url($g),'inLanguage'=>'pt-BR',
-        'breadcrumb'=>['@type'=>'BreadcrumbList','itemListElement'=>[['@type'=>'ListItem','position'=>1,'name'=>'AcheLinks Grupos VIP','item'=>site_base().'/'],['@type'=>'ListItem','position'=>2,'name'=>'Grupos de WhatsApp de '.$g['category'],'item'=>category_url($g['category'])],['@type'=>'ListItem','position'=>3,'name'=>$g['name'],'item'=>group_url($g)]]],
+        'breadcrumb'=>['@type'=>'BreadcrumbList','itemListElement'=>[['@type'=>'ListItem','position'=>1,'name'=>'AcheLinks Grupos VIP','item'=>site_base().'/'],['@type'=>'ListItem','position'=>2,'name'=>'Grupos de '.$platLbl393.' de '.$g['category'],'item'=>category_url($g['category'])],['@type'=>'ListItem','position'=>3,'name'=>$g['name'],'item'=>group_url($g)]]],
         'mainEntity'=>['@type'=>'Thing','name'=>$g['name'],'description'=>$g['description'],'category'=>$g['category']]];
     $ogImg = !empty($g['is_adult']) ? '' : (!empty($g['banner_url']) ? (str_starts_with($g['banner_url'],'http') ? $g['banner_url'] : site_base().'/'.ltrim($g['banner_url'],'/')) : (!empty($g['photo_url']) && str_starts_with($g['photo_url'],'http') ? $g['photo_url'] : ''));
-    layout($g['name'] . ' | Grupo de WhatsApp de ' . $g['category'] . $placeTxt, $body, ['description'=>$seoDesc,'canonical'=>group_url($g),'schema'=>$gSchema,'image'=>$ogImg,'robots'=> !empty($g['is_adult']) ? 'noindex,follow' : 'index,follow']); exit;
+    layout($g['name'] . ' | Grupo' . $adultLbl393 . ' de ' . $platLbl393 . ' de ' . $g['category'] . $placeTxt, $body, ['description'=>$seoDesc,'canonical'=>group_url($g),'schema'=>$gSchema,'image'=>$ogImg,'robots'=>'index,follow']); exit;
 }
 
 // ---------- Pedido nº 209: CURTIR / SALVAR na pagina do grupo ----------
