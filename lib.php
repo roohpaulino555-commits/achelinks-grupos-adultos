@@ -5330,16 +5330,15 @@ function maybe_seed_garimpados3(): void {
 // Leva unica garimpada em 2026-12-29 nos diretorios publicos
 // GruposBrasil, HotClube, Telegram Grupos e Grupos do Telegram:
 // 87 grupos de WhatsApp e 103 canais/grupos de Telegram, TODOS
-// adultos (+18) e ESTRITAMENTE HETEROS (publico masculino):
-// criadoras com previas autorais, amadoras, casais/cornos,
-// coroas/milfs, funk e putaria geral hetero. Curadoria dura do
-// dono aplicada item a item: FORA gay/lesbico/trans/LGBT, apelo
-// a menor de idade (novinha/teen/menor), vazados e packs piratas
-// de criadoras, flagras/camera aleatoria, incesto, golpe,
+// adultos (+18) e ESTRITAMENTE HETEROS (publico masculino).
+// Curadoria dura do dono aplicada item a item: FORA
+// gay/lesbico/trans/LGBT, apelo a menor de idade, vazados e
+// packs piratas, flagras/camera aleatoria, incesto, golpe,
 // aposta e contas pessoais. Entram como GARIMPADOS fixos,
-// is_adult=1, categoria Adulto 18+. Na insercao, cada convite e
-// REVALIDADO com probe_invite (a pagina oficial devolve nome,
-// foto e descricao reais, que substituem os do diretorio);
+// is_adult=1, categoria Adulto 18+. Processamento em LOTES
+// retomaveis (cursor em setting): cada visita a inicial avanca
+// um lote; na insercao, cada convite e REVALIDADO com
+// probe_invite (nome/foto/descricao reais da pagina oficial);
 // convite quebrado ou sem foto real NAO entra; duplicado de
 // link ja cadastrado nunca entra de novo.
 function garimpados400_wa_data(): array {
@@ -5540,7 +5539,13 @@ function garimpados400_tg_data(): array {
         ['Femdom', 'Adulto 18+', 'https://t.me/femdomru', '', 'Canal 18+ de dominação feminina. Só para adultos.'],
     ];
 }
-function seed_garimpados400(): array {
+function garimpados400_all_data(): array {
+    $all = [];
+    foreach (garimpados400_wa_data() as $r) $all[] = ['whatsapp', $r];
+    foreach (garimpados400_tg_data() as $r) $all[] = ['telegram', $r];
+    return $all;
+}
+function garimpados400_uid(): int {
     $pdo = db();
     $st = $pdo->prepare("SELECT id FROM users WHERE email = ?");
     $st->execute(['garimpados@gruposvip.achelinks.com.br']);
@@ -5548,69 +5553,81 @@ function seed_garimpados400(): array {
     if (!$uid) {
         $pdo->prepare("INSERT INTO users (name, email, pass_hash, is_admin) VALUES (?,?,?,0)")
             ->execute(['AcheLinks Grupos VIP — grupos garimpados', 'garimpados@gruposvip.achelinks.com.br', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
-        $uid = (int)$pdo->lastInsertId();
-    } else { $uid = (int)$uid; }
-    $inserted = 0; $skipped = 0;
-    $now = date('Y-m-d H:i:s');
-    $freeUntil = garimpado_fixed_until(); // garimpado FIXO, pedido nº 37
-    // --- WhatsApp (igual a leva 3, com platform='whatsapp') ---
-    foreach (garimpados400_wa_data() as [$name, $cat, $url, $photo, $desc]) {
-        $dup = $pdo->prepare("SELECT id FROM groups_whats WHERE invite_url = ? LIMIT 1");
-        $dup->execute([$url]);
-        if ($dup->fetch()) { $skipped++; continue; }
-        $probe = probe_invite($url);
-        if ($probe['verdict'] === 'broken') { $skipped++; continue; }
-        if ($photo === '' && is_real_invite_photo((string)($probe['photo_url'] ?? ''))) $photo = $probe['photo_url'];
-        if ($photo === '') { $skipped++; continue; } // foto obrigatoria
-        $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
-        try {
-            $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'whatsapp', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
-                ->execute([$uid, $name, $cat, $desc, $url, $photo, adult_orientation_210((string)$name, (string)$desc), $linkStatus, $now, $freeUntil, $now]);
-        } catch (Throwable $e400w) {
-            try {
-                $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, 'whatsapp', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
-                    ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-            } catch (Throwable $e400w2) { $skipped++; continue; }
-        }
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
-        $inserted++;
+        return (int)$pdo->lastInsertId();
     }
-    // --- Telegram (igual a leva 392) ---
-    foreach (garimpados400_tg_data() as [$name, $cat, $url, $photo, $desc]) {
-        $dup = $pdo->prepare("SELECT id FROM groups_whats WHERE invite_url = ? LIMIT 1");
-        $dup->execute([$url]);
-        if ($dup->fetch()) { $skipped++; continue; }
-        $probe = probe_invite($url);
-        if ($probe['verdict'] === 'broken') { $skipped++; continue; }
+    return (int)$uid;
+}
+// Insere UM item da leva 400. Retorna 'ins' ou 'skip'.
+function garimpados400_insert_one(string $platform, array $row, int $uid): string {
+    [$name, $cat, $url, $photo, $desc] = $row;
+    $pdo = db();
+    $dup = $pdo->prepare("SELECT id FROM groups_whats WHERE invite_url = ? LIMIT 1");
+    $dup->execute([$url]);
+    if ($dup->fetch()) return 'skip';
+    $probe = probe_invite($url);
+    if ($probe['verdict'] === 'broken') return 'skip';
+    if ($platform === 'telegram') {
         $probeName = trim((string)($probe['name'] ?? ''));
         $genericNames = ['join group chat on telegram', 'telegram: join group chat', 'telegram: contact', 'telegram'];
         if ($probeName !== '' && !in_array(mb_strtolower($probeName), $genericNames, true) && !str_starts_with(mb_strtolower($probeName), 'telegram: contact')) $name = $probeName;
         $probePhoto = (string)($probe['photo_url'] ?? '');
-        if (str_contains($probePhoto, 'telegram.org/img')) $probePhoto = ''; // logo generico nao e foto do grupo
+        if (str_contains($probePhoto, 'telegram.org/img')) $probePhoto = ''; // logo generico nao e foto
         if ($probePhoto !== '' && is_real_invite_photo($probePhoto)) $photo = $probePhoto;
-        if ($photo === '') { $skipped++; continue; } // foto obrigatoria
         $probeDesc = trim((string)($probe['description'] ?? ''));
         if ($probeDesc !== '' && mb_strlen($probeDesc) >= 30 && !str_contains(mb_strtolower($probeDesc), 'join group chat')) $desc = $probeDesc;
-        $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
-        try {
-            $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'telegram', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
-                ->execute([$uid, $name, $cat, $desc, $url, $photo, adult_orientation_210((string)$name, (string)$desc), $linkStatus, $now, $freeUntil, $now]);
-        } catch (Throwable $e400t) {
-            try {
-                $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, 'telegram', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
-                    ->execute([$uid, $name, $cat, $desc, $url, $photo, $linkStatus, $now, $freeUntil, $now]);
-            } catch (Throwable $e400t2) { $skipped++; continue; }
-        }
-        register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
-        $inserted++;
+    } else {
+        if ($photo === '' && is_real_invite_photo((string)($probe['photo_url'] ?? ''))) $photo = $probe['photo_url'];
     }
-    return [$inserted, $skipped];
+    if ($photo === '') return 'skip'; // foto obrigatoria
+    $now = date('Y-m-d H:i:s');
+    $freeUntil = garimpado_fixed_until();
+    $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
+    try {
+        $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, ?, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
+            ->execute([$uid, $name, $cat, $desc, $url, $photo, adult_orientation_210((string)$name, (string)$desc), $platform, $linkStatus, $now, $freeUntil, $now]);
+    } catch (Throwable $e400a) {
+        try {
+            $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
+                ->execute([$uid, $name, $cat, $desc, $url, $photo, $platform, $linkStatus, $now, $freeUntil, $now]);
+        } catch (Throwable $e400b) { return 'skip'; }
+    }
+    register_free_use(['invite_url' => $url, 'name' => $name, 'photo_url' => $photo], $uid, 'garimpados@gruposvip.achelinks.com.br', (int)$pdo->lastInsertId());
+    return 'ins';
+}
+// Um lote da leva 400: avanca o cursor e processa ate $limit itens.
+// Retorna [processados_no_lote, inseridos_no_lote, concluiu].
+function seed_garimpados400_step(int $limit = 8): array {
+    $all = garimpados400_all_data();
+    $total = count($all);
+    $cursor = (int)(setting_get('seed400_cursor') ?? 0);
+    if ($cursor >= $total) { setting_set('seed400_v2_done', date('Y-m-d H:i:s')); return [0, 0, true]; }
+    $uid = garimpados400_uid();
+    $done = 0; $ins = 0;
+    while ($done < $limit && $cursor < $total) {
+        [$platform, $row] = $all[$cursor];
+        $cursor++;
+        try { if (garimpados400_insert_one($platform, $row, $uid) === 'ins') $ins++; } catch (Throwable $e) { /* item problematico nao trava o lote */ }
+        $done++;
+        setting_set('seed400_cursor', (string)$cursor);
+    }
+    $finished = $cursor >= $total;
+    if ($finished) setting_set('seed400_v2_done', date('Y-m-d H:i:s'));
+    return [$done, $ins, $finished];
+}
+// Roda a leva inteira (uso do script seed-garimpados400.php em CLI).
+function seed_garimpados400(): array {
+    $ins = 0; $proc = 0; $guard = 0;
+    while ($guard++ < 60) {
+        [$d, $i, $fin] = seed_garimpados400_step(10);
+        $proc += $d; $ins += $i;
+        if ($fin || $d === 0) break;
+    }
+    return [$ins, $proc - $ins];
 }
 function maybe_seed_garimpados400(): void {
     try {
-        if ((string)(setting_get('seed_garimpados400_done') ?? '') !== '') return;
-        seed_garimpados400();
-        setting_set('seed_garimpados400_done', date('Y-m-d H:i:s'));
+        if ((string)(setting_get('seed400_v2_done') ?? '') !== '') return;
+        seed_garimpados400_step(8);
     } catch (Throwable $e) { /* nunca derruba a inicial */ }
 }
 
