@@ -1696,8 +1696,55 @@ function backfill_platforms_adultos(): void { try { $rows = db()->query("SELECT 
 // oculto. Os scripts so carregam DEPOIS do aceite de anuncios no aviso de
 // cookies (consentimento conferido no servidor, cookie adultos_consent).
 function ads_consent_ok(): bool { $raw = (string)($_COOKIE['adultos_consent'] ?? ''); if ($raw === '') return false; $j = json_decode(urldecode($raw), true); return is_array($j) && !empty($j['anuncios']); }
-function adsterra_code(string $slot): string { try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
-function adsterra_slot(string $slot): string { $code = adsterra_code($slot); if ($code === '' || !ads_consent_ok()) return ''; return '<div class="adsterra-slot adsterra-' . e($slot) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $code . '</div>'; }
+// Pedido nº 395 (dono, 2026-12-29): codigos OFICIAIS da conta Adsterra
+// DESTE site (AcheLinks Grupos VIP, website ID 6325858, 4 zonas ativas),
+// copiados EXATAMENTE como a Adsterra fornece, sem alterar nenhum
+// caractere. SOMENTE neste site — nunca usar em nenhum outro.
+// Zonas: topo = Banner 320x50; meio_native = Native Banner;
+// meio_banner = Banner 300x250; popunder = Popunder.
+function adsterra_codes_395(): array { return [
+'topo' => <<<'ADS395TOPO'
+<script>
+  atOptions = {
+    'key' : '1a1abf3e7a7d3bc9cd25a8e4f9d3be8e',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/1a1abf3e7a7d3bc9cd25a8e4f9d3be8e"></script>
+ADS395TOPO,
+'meio_native' => <<<'ADS395NATIVE'
+<script async fetchpriority="high" data-cfasync="false" src="https://carwheelcn.com/21/538e270074c6804243405ba291fe3bd9"></script>
+<div id="container-538e270074c6804243405ba291fe3bd9"></div>
+ADS395NATIVE,
+'meio_banner' => <<<'ADS395B300'
+<script>
+  atOptions = {
+    'key' : '7cb3ac2f813a09a7e7510ae8ccbff7b0',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/7cb3ac2f813a09a7e7510ae8ccbff7b0"></script>
+ADS395B300,
+'popunder' => <<<'ADS395POP'
+<script data-cfasync="false" src="https://sufae.com/1/29b52f122dd151d684315524f2a08b56"></script>
+ADS395POP,
+]; }
+// Aplicacao UNICA (mesmo padrao dos nº 64/78): na primeira leitura dos
+// anuncios apos esta publicacao, grava os 4 codigos em site_settings
+// (adsterra_topo, adsterra_meio_native, adsterra_meio_banner,
+// adsterra_popunder) — sao os campos da aba Adsterra do admin — SO nas
+// chaves que ainda estiverem vazias, e marca adsterra_seed395_done.
+// Depois disso os campos seguem 100% editaveis pelo dono no admin:
+// edicao posterior dele NUNCA e sobrescrita por esta gravacao.
+function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return; $ran395 = true; try { if ((string)(setting_get('adsterra_seed395_done') ?? '') !== '') return; foreach (adsterra_codes_395() as $slot395 => $code395) { if (trim((string)(setting_get('adsterra_' . $slot395) ?? '')) === '') setting_set('adsterra_' . $slot395, $code395); } setting_set('adsterra_seed395_done', (string)time()); } catch (Throwable $e) { /* sem marcar a chave, a proxima leitura tenta de novo */ } }
+function adsterra_code(string $slot): string { adsterra_seed_395(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'meio') { $h = ''; foreach (['meio_native','meio_banner'] as $sub395) { $c395 = adsterra_code($sub395); if ($c395 !== '') $h .= '<div class="adsterra-slot adsterra-' . e($sub395) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $c395 . '</div>'; } return $h; } $code = adsterra_code($slot); if ($code === '') return ''; return '<div class="adsterra-slot adsterra-' . e($slot) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $code . '</div>'; }
 function adsterra_popunder(): string { $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return $code; }
 
 function group_url(array $g): string { return site_base().'/grupo/'.(int)$g['id'].'-'.slugify($g['name']).'/'; }

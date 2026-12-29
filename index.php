@@ -2964,7 +2964,7 @@ if ($p === 'admin') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_adsterra'])) {
         if (!admin_csrf_ok()) { $adsterraMsg = '<p class="err">Sessão vencida (CSRF). Recarregue a página e tente de novo. Nada foi salvo.</p>'; }
         else {
-            foreach (['topo','meio','popunder'] as $slotAds) setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? '')));
+            foreach (['topo','meio_native','meio_banner','popunder'] as $slotAds) setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? '')));
             header('Location: ?p=admin&aba=adsterra&adsterra=ok'); exit;
         }
     }
@@ -3850,11 +3850,12 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
         $h .= '<p class="meta">Pagamentos completos ficam em Comercial &gt; Pagamentos.</p>';
     } elseif ($abaAdmin === 'adsterra') {
         $h .= '<h2>Adsterra — anúncios deste site (sem AdSense)</h2>'
-            . '<p class="meta">Este site é adulto e monetiza com a <strong>Adsterra</strong>: cole aqui os códigos da sua conta Adsterra. Sem código colado, o espaço fica <strong>oculto</strong> no site. Os anúncios só carregam depois que o visitante aceita anúncios no aviso de cookies. Espaços: <strong>Topo</strong> (abaixo da busca na inicial), <strong>Meio</strong> (no meio da lista de grupos) e <strong>Popunder</strong> (script do popunder, no fim da página).</p>'
+            . '<p class="meta">Este site é adulto e monetiza com a <strong>Adsterra</strong>: cole aqui os códigos da sua conta Adsterra. Sem código colado, o espaço fica <strong>oculto</strong> no site. Os anúncios só carregam depois que o visitante aceita anúncios no aviso de cookies. Espaços: <strong>Topo</strong> (Banner 320x50, abaixo da busca na inicial), <strong>Meio</strong> (Native Banner e Banner 300x250, no meio da lista de grupos) e <strong>Popunder</strong> (script do popunder, no fim da página). Um campo por zona (pedido nº 395).</p>'
             . $adsterraMsg
             . '<form method="post" action="?p=admin&aba=adsterra">' . $csrfField
-            . '<p><label>Código do TOPO<br><textarea name="adsterra_topo" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do banner do topo da sua conta Adsterra">' . e(adsterra_code('topo')) . '</textarea></label></p>'
-            . '<p><label>Código do MEIO da lista<br><textarea name="adsterra_meio" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do banner do meio da sua conta Adsterra">' . e(adsterra_code('meio')) . '</textarea></label></p>'
+            . '<p><label>Código do TOPO — Banner 320x50<br><textarea name="adsterra_topo" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Banner 320x50 da sua conta Adsterra">' . e(adsterra_code('topo')) . '</textarea></label></p>'
+            . '<p><label>Código do MEIO da lista — Native Banner<br><textarea name="adsterra_meio_native" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Native Banner da sua conta Adsterra">' . e(adsterra_code('meio_native')) . '</textarea></label></p>'
+            . '<p><label>Código do MEIO da lista — Banner 300x250<br><textarea name="adsterra_meio_banner" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Banner 300x250 da sua conta Adsterra">' . e(adsterra_code('meio_banner')) . '</textarea></label></p>'
             . '<p><label>Código do POPUNDER<br><textarea name="adsterra_popunder" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o script do popunder da sua conta Adsterra">' . e(adsterra_code('popunder')) . '</textarea></label></p>'
             . '<p><button class="btn" type="submit" name="save_adsterra" value="1">Salvar códigos Adsterra</button></p></form>';
     } elseif ($abaAdmin === 'shopee') {
