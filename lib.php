@@ -1741,7 +1741,8 @@ function ads_consent_ok(): bool { return true; }
 // e sem aba de anuncio aberta por esse clique. Tecnicamente, os dois
 // formatos disparados POR CLIQUE deste site sao o popunder (o script
 // da Adsterra usa o primeiro clique da pagina como gesto) e o
-// Smartlink (nº 426, so no Entrar da pagina do grupo). Enquanto a
+// Smartlink (na epoca, nº 426; o nº 428 substituiu a parte do
+// Smartlink desta regra — ver smartlink_group_script_409). Enquanto a
 // escolha de cookies NAO esta salva, a barra esta visivel na pagina —
 // entao, nessa carga de pagina, NENHUM dos dois scripts entra no HTML
 // (funcoes adsterra_popunder e smartlink_group_script_409 devolvem ''
@@ -1757,6 +1758,9 @@ function ads_consent_ok(): bool { return true; }
 // bloqueado/apagado), o servidor trata como pendente e a pagina segue
 // sem anuncio por clique — protecao a mais, nunca a menos.
 function ads_cookie_pending_427(): bool { return empty($_COOKIE['adultos_consent']); }
+// Nº 428: ads_cookie_pending_427() NAO bloqueia mais o Smartlink
+// (bloqueia so o popunder); o Smartlink protege os botoes de cookies
+// por clique, dentro do proprio ouvinte (exclusao #ck176).
 // Pedido nº 411 (dono, 2026-12-29): PAINEL DO USUARIO SEM ANUNCIOS —
 // area EXCLUIDA PERMANENTE da publicidade no gerenciador (nº 408).
 // No Meu Painel (?p=painel, onde o dono de grupo publica e gerencia os
@@ -1891,7 +1895,30 @@ function smartlink_partner_button_396(): string { return ''; }
 // — nenhum outro link ?p=entrar, presente ou futuro, dispara.
 // Comportamento no clique certo segue o do nº 409: o grupo abre normal
 // na aba atual e o Smartlink abre junto numa outra aba.
-function smartlink_group_script_409(): string { if ((string)($_GET['p'] ?? '') !== 'grupo') return ''; if (ads_excluded_area_414() || ads_cookie_pending_427() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire426(ev){if(ev.defaultPrevented)return;if(ev.target&&ev.target.closest&&ev.target.closest("#ck176,[data-cookie-clean427]"))return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as426=document.querySelectorAll("a[data-smartlink-entrar426]");for(var i426=0;i426<as426.length;i426++){as426[i426].addEventListener("click",fire426);}})();</script>'; }
+// Pedido nº 428 (dono, 2026-12-29): CORRECAO que SUBSTITUI os nº 425,
+// 426 e a parte de cookies do nº 427. REGRA CERTA: (1) Smartlink FORA
+// do botao ENTRAR da pagina do grupo; (2) FORA de qualquer botao
+// ENTRAR NO GRUPO em qualquer parte do site — o clique que entrega o
+// grupo (?p=entrar, link de convite WhatsApp/Telegram, classes
+// btn-join-xl/btn-join-big ou texto 'Entrar no grupo') fica 100%
+// limpo, sem aba de anuncio; (3) FORA dos botoes de cookies
+// (#ck176 / data-cookie-clean427: Aceitar, Recusar, Configurar,
+// Salvar) — a exclusao agora e POR CLIQUE, nao mais por pagina:
+// o script volta a entrar nas paginas mesmo com a barra de cookies
+// visivel (a parte de cookies do nº 427 esta substituida pra o
+// Smartlink; o popunder segue com a regra dele); (4) Smartlink
+// LIBERADO nos OUTROS botoes: 'Ver grupo' dos cards, menus e
+// navegacao, seletores de plataforma, busca, relacionados, gaveta
+// lateral e demais botoes/links que nao sao de entrar no grupo.
+// Tecnica: UM ouvinte delegado no document cobre botoes presentes
+// e futuros; sem preventDefault — o destino abre normal na aba
+// atual e o Smartlink abre junto em outra aba. Exclusoes antigas
+// seguem: painel do usuario (nº 411) e portao +18 (nº 414) sem
+// Smartlink (a funcao devolve '' e o layout nem chama nessas areas),
+// Botoes de formulario POST de acao (votar, denunciar, curtir,
+// salvar, login, pagamento) nao disparam; o botao da BUSCA (form
+// GET) dispara, como o dono listou.
+function smartlink_group_script_409(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw428 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s\"\'<>]+#', $raw428, $m428)) return ''; $cfg428 = json_encode($m428[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg428 . ';function isJoin428(el){if(!el)return false;if(el.hasAttribute("data-no-smartlink428")||el.hasAttribute("data-smartlink-entrar426"))return true;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(/[?&]p=entrar(&|$)/.test(href))return true;if(/(chat\.whatsapp\.com|wa\.me|t\.me\/|telegram\.me|telegram\.org)/i.test(href))return true;if(el.classList&&(el.classList.contains("btn-join-xl")||el.classList.contains("btn-join-big")))return true;var txt=(el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(txt==="entrar no grupo"||txt.indexOf("entrar no grupo")===0)return true;return false;}document.addEventListener("click",function(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423,[data-no-smartlink428]"))return;var el=t.closest("a,button");if(!el){var card=t.closest(".card-clickable,.pcard");if(card){el=card.querySelector("a.card-link,a.btn-join-card,a.pcard-join");}if(!el)return;}if(el.closest("#ck176,[data-cookie-clean427],.agegate423"))return;if(isJoin428(el))return;var href=(el.getAttribute&&el.getAttribute("href"))||"";if(el.tagName==="A"&&(href===""||href.charAt(0)==="#"||/^javascript:/i.test(href)))return;if(el.tagName==="BUTTON"&&el.type==="submit"){var fm=el.closest("form");var fa=fm?((fm.getAttribute("action")||"")+" "+(fm.getAttribute("method")||"")):"";if(fm&&/post/i.test(fa))return;if(fm&&/(link-voto|denunciar|grupo-curtir|grupo-salvar|notif-ler|maioridade)/.test(fa))return;}try{window.open(U,"_blank","noopener");}catch(e){}});})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1934,7 +1961,7 @@ function adsterra_zones_408(): array { return [
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'painel_banner' => 'Painel do usuário — UM banner de impressão entre o cartão do grupo e o bloco verde "Por que destacar" (EXCEÇÃO do nº 424 ao nº 411; formato de banner, ex. 320x50 ou 300x250; SÓ este banner entra no painel — popunder, Smartlink e os demais formatos seguem proibidos lá)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — SOMENTE no botão Entrar da página do grupo (nº 409/410; nº 425 cancelou o nº 417 e o nº 426 é a regra final: em nenhum outro botão ou link do site — cards, Ranking, relacionados, menu lateral, Premium ou inicial — o Smartlink dispara)',
+ 'smartlink' => 'Smartlink (Direct Link) — regra do nº 428: dispara nos botões comuns do site (Ver grupo dos cards, menus/navegação, seletores de plataforma, busca, relacionados, gaveta lateral e demais botões) e NUNCA no botão Entrar/Entrar no grupo (página do grupo ou qualquer outro lugar) nem nos botões de cookies (Aceitar/Recusar/Configurar/Salvar)',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
@@ -7223,15 +7250,17 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
     // normal e o Smartlink dispara junto em outra aba). Vale pra inicial
     // e pras listas Em Alta, Recentes, busca, categoria e relacionados,
     // que usam este mesmo cartao.
-    // Pedido nº 425 (dono, 2026-12-29): o clique neste botao/cartao NAO
-    // dispara Smartlink nem anuncio nenhum (cancela o nº 417) — abre so
-    // a pagina do grupo, limpo.
+    // Pedido nº 428 (dono, 2026-12-29, substitui o nº 425): o clique
+    // neste botao 'Ver grupo'/cartao DISPARA o Smartlink (em outra aba,
+    // pelo ouvinte delegado de smartlink_group_script_409) e abre a
+    // pagina do grupo normal na aba atual. Quem segue limpo e o botao
+    // ENTRAR NO GRUPO (ver exclusao 428 naquela funcao).
     return '<article class="card card-v3 card-clickable' . ($paid ? ' card-premium' : '') . '">'
         . '<a class="card-link" href="' . e(group_url($g)) . '" aria-label="Ver grupo ' . e($g['name']) . '"></a>' . $img
         . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e($g['name']) . '</h3>'
         . ($paid ? '<p class="card-premium-row">' . premium_badge() . '</p>' : '')
         . '<p class="card-summary">' . e(card_summary($g)) . '</p>' . $stats . '</div></div>'
-        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
+        . '<a class="btn-join-card join-plat-' . group_platform($g) . ($paid ? ' btn-join-premium' : '') . '" data-smartlink428="1" href="' . e(group_url($g)) . '">Ver grupo</a></div></article>';
 }
 
 
@@ -7295,7 +7324,7 @@ function premium_card(array $g): string {
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
         . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
-        . '<a class="pcard-join join-plat-' . group_platform($g) . '" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
+        . '<a class="pcard-join join-plat-' . group_platform($g) . '" data-smartlink428="1" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
 }
 
 // Pedido nº 4: estatisticas do painel por plano.
