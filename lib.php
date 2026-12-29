@@ -1976,7 +1976,7 @@ function ad_wrap_418(string $name, string $code, int $minH, string $variant = 'b
   : ($variant === 'thin'
     ? 'text-align:center;margin:10px auto;max-width:100%;overflow:hidden;padding:0;box-sizing:border-box'
     : 'text-align:center;margin:14px auto;max-width:100%;overflow:hidden;padding:0;box-sizing:border-box');
- $js418 = '(function(){var el=document.getElementById(' . json_encode($id418) . ');if(!el)return;var lab=el.querySelector(".ad-label418");function filled(){var ns=el.querySelectorAll("iframe,img,ins,a,video,embed,object");for(var i=0;i<ns.length;i++){var n=ns[i];if(n.offsetHeight>=10||n.offsetWidth>=10)return true;}var all=el.querySelectorAll("div");for(var j=0;j<all.length;j++){var d=all[j];if(d.childNodes.length&&d.offsetHeight>=30)return true;}return false;}function show(){if(el.getAttribute("data-done418"))return;el.setAttribute("data-done418","1");el.style.border="1px solid #c10f1e";el.style.borderRadius="12px";el.style.background="#fff5f5";el.style.padding="6px";' . ($minH > 0 ? 'el.style.minHeight="' . $minH . 'px";' : '') . ($variant === 'card' ? 'el.style.minHeight="160px";' : '') . 'if(lab)lab.style.display="block";}function check(){if(filled()){show();return true;}return false;}var t=0;var iv=setInterval(function(){t+=350;if(check()){clearInterval(iv);return;}if(t>=6300){clearInterval(iv);if(!check()&&el.parentNode)el.parentNode.removeChild(el);}},350);if(window.MutationObserver){var mo=new MutationObserver(function(){check();});try{mo.observe(el,{childList:true,subtree:true});}catch(e){}setTimeout(function(){try{mo.disconnect();}catch(e){}},6600);}})();';
+ $js418 = '(function(){var el=document.getElementById(' . json_encode($id418) . ');if(!el)return;var lab=el.querySelector(".ad-label418");function filled(){var ns=el.querySelectorAll("iframe,img,ins,a,video,embed,object");for(var i=0;i<ns.length;i++){var n=ns[i];if(n.offsetHeight>=10||n.offsetWidth>=10)return true;}var all=el.querySelectorAll("div");for(var j=0;j<all.length;j++){var d=all[j];if(d.childNodes.length&&d.offsetHeight>=30)return true;}return false;}function show(){if(el.getAttribute("data-done418"))return;el.setAttribute("data-done418","1");el.style.border="1px solid #c10f1e";el.style.borderRadius="12px";el.style.background="#fff5f5";el.style.padding="6px";' . ($minH > 0 ? 'el.style.minHeight="' . $minH . 'px";' : '') . ($variant === 'card' ? 'el.style.minHeight="160px";' : '') . 'if(lab)lab.style.display="block";}function check(){if(filled()){show();return true;}return false;}var t=0;var iv=setInterval(function(){t+=350;if(check()){clearInterval(iv);return;}if(t>=(el.getAttribute("data-ad-slot")==="topo"?15000:6300)){clearInterval(iv);if(!check()&&el.parentNode)el.parentNode.removeChild(el);}},350);if(window.MutationObserver){var mo=new MutationObserver(function(){check();});try{mo.observe(el,{childList:true,subtree:true});}catch(e){}setTimeout(function(){try{mo.disconnect();}catch(e){}},(el.getAttribute("data-ad-slot")==="topo"?15300:6600));}})();';
  return '<div class="adsterra-slot adsterra-' . e($name) . ' ad-zone408 ad-slot418 ad-' . e($variant) . '418" id="' . e($id418) . '" data-ad-slot="' . e($name) . '" data-ad-zone="408" style="' . $base418 . '"><span class="ad-label418" style="display:none;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#c10f1e;margin:0 0 4px">Publicidade</span>' . $code . '<script>' . $js418 . '</script></div>'; }
 function adsterra_zones_408(): array { return [
  'topo' => 'Topo — Banner 320x50',
@@ -1997,7 +1997,31 @@ function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !a
  if ($slot === 'meio' || $slot === 'feed') { $h = ''; foreach (['meio_native','meio_banner'] as $sub408) { if (!adsterra_on_408($sub408)) continue; $c408 = adsterra_code($sub408); if ($c408 !== '') $h .= $wrap408($sub408, $c408); } return $h; }
  if (!adsterra_on_408($slot)) return '';
  $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
-function adsterra_popunder(): string { if (ads_excluded_area_414() || ads_cookie_pending_427() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
+function adsterra_popunder(): string { if (ads_excluded_area_414() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return '';
+ // Pedido nº 430 (dono, 2026-12-29): POPUNDER CORRIGIDO. Antes ele era
+ // bloqueado POR PAGINA enquanto a escolha de cookies nao estava salva
+ // (nº 427): visitante que nunca mexia na barra ficava SEM popunder em
+ // pagina nenhuma, pra sempre (provado no teste ao vivo do nº 430: o
+ // script nem entrava no HTML). Correcao no espirito do nº 428 (que ja
+ // tinha trocado o bloqueio do Smartlink de pagina pra clique): se o
+ // consentimento ja esta salvo, o script entra direto como antes. Se
+ // NAO esta, entra um CARREGADOR LEVE: no primeiro clique LIMPO da
+ // pagina (fora da barra de cookies #ck176, fora do portao +18 e fora
+ // do painel), ele injeta o script oficial do popunder SEM interceptar
+ // o clique (sem preventDefault/stopPropagation: o destino abre normal
+ // na aba atual) e desarma; o popunder dispara no clique seguinte,
+ // como a Adsterra trabalha. Clique nos botoes de cookies segue 100%
+ // limpo: o script nao existe na pagina durante esse clique.
+ if (!ads_cookie_pending_427()) return '<!-- ad-zone408:popunder -->' . $code;
+ $url430 = ''; if (preg_match('#https://[^\s\"\'<>]+#', $code, $m430)) $url430 = $m430[0]; if ($url430 === '') return '<!-- ad-zone408:popunder -->' . $code;
+ $js430 = '(function(){var U=' . json_encode($url430, JSON_UNESCAPED_SLASHES) . ',done=false;document.addEventListener("click",function(ev){if(done)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423"))return;done=true;var sc=document.createElement("script");sc.src=U;sc.setAttribute("data-cfasync","false");sc.setAttribute("data-popunder430","lazy");document.body.appendChild(sc);},false);})();';
+ return '<!-- ad-zone408:popunder-lazy430 --><script>' . $js430 . '</script>'; }
+// Pedido nº 430: GUARDA DE CLIQUE dos cartoes — nenhum elemento injetado
+// por script de anuncio pode cobrir os cartoes nem recusar o clique em
+// 'Ver grupo': uma varredura curta remove qualquer camada fixa de tela
+// inteira injetada direto no body que nao seja da interface do site
+// (portao +18, gaveta, barra de cookies, menu inferior, cabecalho).
+function ads_click_guard_430(): string { if (ads_excluded_area_414()) return ''; $js = '(function(){function clean(){var kids=document.body?document.body.children:[];for(var i=kids.length-1;i>=0;i--){var el=kids[i];if(!el||el.nodeType!==1)continue;var tag=el.tagName;if(tag==="SCRIPT"||tag==="STYLE"||tag==="HEADER"||tag==="MAIN"||tag==="FOOTER"||tag==="NAV")continue;if(el.closest&&el.closest(".agegate423,#ck176"))continue;if(el.classList&&(el.classList.contains("agegate423")||el.classList.contains("drawer-overlay")||el.classList.contains("side-drawer")||el.classList.contains("bottom-nav")))continue;var cs;try{cs=getComputedStyle(el);}catch(e){continue;}if(cs.position!=="fixed")continue;var r=el.getBoundingClientRect();var covers=r.width>=innerWidth*0.9&&r.height>=innerHeight*0.9;if(!covers)continue;var zi=parseInt(cs.zIndex||"0",10);if(isNaN(zi)||zi<50)continue;el.parentNode&&el.parentNode.removeChild(el);}}var n=0;var iv=setInterval(function(){n++;clean();if(n>=80)clearInterval(iv);},750);document.addEventListener("DOMContentLoaded",clean);if(window.MutationObserver){var mo=new MutationObserver(function(){clean();});try{mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}setTimeout(function(){try{mo.disconnect();}catch(e){}},60000);}})();'; return '<script data-guard430="1">' . $js . '</script>'; }
 // Pedido nº 424 (dono, 2026-12-29): EXCECAO pontual ao nº 411 — UM banner
 // de impressao (CPM) no PAINEL DO USUARIO, numa posicao so: entre o
 // cartao do grupo do cliente e o bloco verde 'Por que destacar no

@@ -259,7 +259,7 @@ function layout(string $title, string $body, array $seo = []): void {
         . '</div>'
         . '<p class="footer231-legal">© AcheLinks Grupos VIP · Todos os direitos reservados · Feito no Brasil</p>'
         . '</div></footer>')
-        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . (($isAdminPage || $isGate414) ? '' : shopee_flow_script()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : smartlink_group_script_409()) . (($isAdminPage || $isGate414) ? '' : cookie_consent_176()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : adsterra_popunder()) . '</body></html>';
+        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . (($isAdminPage || $isGate414) ? '' : shopee_flow_script()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : smartlink_group_script_409()) . (($isAdminPage || $isGate414) ? '' : cookie_consent_176()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : adsterra_popunder() . ads_click_guard_430()) . '</body></html>';
 }
 
 

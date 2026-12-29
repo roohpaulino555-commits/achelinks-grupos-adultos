@@ -853,3 +853,9 @@ section h2{border-left-color:#c10f1e!important}
 .plat-btn392:active{transform:scale(.98)}
 .plat-btn392.on{outline:3px solid rgba(17,27,22,.6);outline-offset:2px}
 @media(max-width:380px){.plat-btn392{font-size:1.05rem;padding:17px 8px}}
+
+/* Pedido nº 430: 'Ver grupo' sempre clicavel direto — botao acima do link
+   esticado do cartao em qualquer variante de cartao, e slot de anuncio
+   nunca vira camada sobre os cartoes. */
+.card .btn-join-card,.card .btn-join,.pcard .pcard-join{position:relative;z-index:3;pointer-events:auto}
+.ad-slot418{position:relative;z-index:0}
