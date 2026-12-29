@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Sitemap dinamico do AcheLinks Grupos Adultos (Agente de SEO): home, categorias, guias e
+// Sitemap dinamico do AcheLinks Grupos VIP (Agente de SEO): home, categorias, guias e
 // grupos visiveis no ar. Servido em /sitemap.xml via regra no .htaccess.
 // Correcao SEO (roteiro #115, 2026-12-28): lastmod REAL de cada pagina, sem repetir a data
 // do dia em tudo. Grupos: data de cadastro do grupo. Home e categorias: data do grupo
