@@ -176,7 +176,12 @@ function layout(string $title, string $body, array $seo = []): void {
     // o compartilhamento usa a logo oficial EMPILHADA (cartao 1200x630) —
     // antes nao havia og:image e o WhatsApp/redes pegavam a primeira foto
     // de grupo da pagina (imagem de 'achadinhos', que nao e a logo).
-    $ogImage = ($seo['image'] ?? '') ?: site_base() . '/assets/logo-achelinks-grupos-vip.webp?v=391';
+    // Pedido nº 419: previa do link (og:image/twitter:image) com a imagem
+    // do logo do WhatsApp enviada pelo dono (quadradinho 554x554) — e o
+    // cartaozinho que aparece ao compartilhar o site e o link curto
+    // whatsappdadebora (que redireciona pra inicial). Paginas de grupo
+    // seguem com a foto propria do grupo ($seo['image']).
+    $ogImage = ($seo['image'] ?? '') ?: site_base() . '/assets/grupos-vip-previa-whatsapp.jpg?v=419';
     $head = '<meta name="google-site-verification" content="mF55c19G7Uu6BV37yQJ7sMCJuzfwQJgyKqwusUqMv9A" />' . '<meta name="description" content="' . e($desc) . '">'
         . '<meta name="robots" content="' . e($robots) . '">'
         . ($isNoindex ? '' : '<link rel="canonical" href="' . e($canonical) . '">')
@@ -190,6 +195,7 @@ function layout(string $title, string $body, array $seo = []): void {
         . '<meta property="og:image" content="' . e($ogImage) . '">'
         . '<meta property="og:image:alt" content="' . e($fullTitle) . '">'
         . (str_contains($ogImage, 'logo-achelinks-grupos-vip') ? '<meta property="og:image:width" content="2960"><meta property="og:image:height" content="832"><meta property="og:image:type" content="image/webp">' : '')
+        . (str_contains($ogImage, 'grupos-vip-previa-whatsapp') ? '<meta property="og:image:width" content="554"><meta property="og:image:height" content="554"><meta property="og:image:type" content="image/jpeg">' : '')
         . '<meta name="twitter:card" content="summary_large_image">'
         . '<meta name="twitter:title" content="' . e($fullTitle) . '">'
         . '<meta name="twitter:image" content="' . e($ogImage) . '">'
