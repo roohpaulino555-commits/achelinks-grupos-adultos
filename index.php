@@ -697,6 +697,9 @@ if ($p === 'home') {
             . $vertical132('Em alta', $emAlta115, 'flame', 4)
             . adsterra_slot('meio')
             . $recentes145($recentes115)
+            // Pedido nº 396: TESTE do Smartlink SO neste botao parceiro
+            // SECUNDARIO da inicial — nunca no botao Entrar dos grupos.
+            . smartlink_partner_button_396()
             // Pedido nº 213: pop-ups de atividade real SO na pagina
             // inicial (este ramo e a home sem busca/categoria): grupo
             // novo publicado e grupo que virou Premium, sempre dos
@@ -2964,7 +2967,7 @@ if ($p === 'admin') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_adsterra'])) {
         if (!admin_csrf_ok()) { $adsterraMsg = '<p class="err">Sessão vencida (CSRF). Recarregue a página e tente de novo. Nada foi salvo.</p>'; }
         else {
-            foreach (['topo','meio_native','meio_banner','popunder'] as $slotAds) setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? '')));
+            foreach (['topo','meio_native','meio_banner','popunder','smartlink'] as $slotAds) setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? '')));
             header('Location: ?p=admin&aba=adsterra&adsterra=ok'); exit;
         }
     }
@@ -3857,6 +3860,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
             . '<p><label>Código do MEIO da lista — Native Banner<br><textarea name="adsterra_meio_native" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Native Banner da sua conta Adsterra">' . e(adsterra_code('meio_native')) . '</textarea></label></p>'
             . '<p><label>Código do MEIO da lista — Banner 300x250<br><textarea name="adsterra_meio_banner" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o código do Banner 300x250 da sua conta Adsterra">' . e(adsterra_code('meio_banner')) . '</textarea></label></p>'
             . '<p><label>Código do POPUNDER<br><textarea name="adsterra_popunder" rows="4" style="width:100%;max-width:720px" placeholder="Cole aqui o script do popunder da sua conta Adsterra">' . e(adsterra_code('popunder')) . '</textarea></label></p>'
+            . '<p><label>Smartlink (Direct Link) — zona 33180030, TESTE só no botão parceiro secundário da inicial (nunca no botão de entrar/ver grupo)<br><textarea name="adsterra_smartlink" rows="2" style="width:100%;max-width:720px" placeholder="Cole aqui a URL do Smartlink da sua conta Adsterra">' . e(adsterra_code('smartlink')) . '</textarea></label></p>'
             . '<p><button class="btn" type="submit" name="save_adsterra" value="1">Salvar códigos Adsterra</button></p></form>';
     } elseif ($abaAdmin === 'shopee') {
         // Pedido nº 77: fluxo em 2 cliques (sem tela de passagem) +

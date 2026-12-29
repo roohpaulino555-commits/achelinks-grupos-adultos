@@ -1743,7 +1743,15 @@ ADS395POP,
 // Depois disso os campos seguem 100% editaveis pelo dono no admin:
 // edicao posterior dele NUNCA e sobrescrita por esta gravacao.
 function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return; $ran395 = true; try { if ((string)(setting_get('adsterra_seed395_done') ?? '') !== '') return; foreach (adsterra_codes_395() as $slot395 => $code395) { if (trim((string)(setting_get('adsterra_' . $slot395) ?? '')) === '') setting_set('adsterra_' . $slot395, $code395); } setting_set('adsterra_seed395_done', (string)time()); } catch (Throwable $e) { /* sem marcar a chave, a proxima leitura tenta de novo */ } }
-function adsterra_code(string $slot): string { adsterra_seed_395(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+// Pedido nº 396 (dono, 2026-12-29): SMARTLINK (Direct Link) da Adsterra,
+// zona 33180030, ATIVO. URL oficial do arquivo de codigos deste site.
+// TESTE: entra SO num botao/elemento SECUNDARIO (botao parceiro na
+// inicial, smartlink_partner_button_396) — NUNCA no botao de entrar/ver
+// grupo. Salva tambem no campo Smartlink do admin (adsterra_smartlink).
+function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
+function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
+function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+function smartlink_partner_button_396(): string { if (!ads_consent_ok()) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
 function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'meio') { $h = ''; foreach (['meio_native','meio_banner'] as $sub395) { $c395 = adsterra_code($sub395); if ($c395 !== '') $h .= '<div class="adsterra-slot adsterra-' . e($sub395) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $c395 . '</div>'; } return $h; } $code = adsterra_code($slot); if ($code === '') return ''; return '<div class="adsterra-slot adsterra-' . e($slot) . '" style="text-align:center;margin:14px auto;max-width:100%;overflow:hidden">' . $code . '</div>'; }
 function adsterra_popunder(): string { $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return $code; }
 
