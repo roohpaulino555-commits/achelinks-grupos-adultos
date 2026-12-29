@@ -377,8 +377,8 @@ body .card-vip-lg{grid-column:auto!important}
 .banner-top{aspect-ratio:2/1}
 .bc-slide img{aspect-ratio:3/1}
 .banner-admin-thumb{aspect-ratio:3/1}
-.auth-logo{aspect-ratio:900/587}
-.brand-logo{aspect-ratio:2646/763}
+.auth-logo{aspect-ratio:2960/832}
+.brand-logo{aspect-ratio:2960/832}
 img[width][height]{height:auto}
 .card-round-img,.detail-photo-lg{height:auto}
 .card-round .card-round-img{height:100%}
@@ -559,7 +559,7 @@ img[width][height]{height:auto}
 @media(max-width:380px){.home-premium .pcard{padding:11px 12px}.home-premium .pcard-photo img{width:64px;height:64px}.home-premium .pcard-name{font-size:1.08rem}.home-premium .pcard-join{font-size:.9rem;padding:9px 13px}.home-premium .pcard-clicks{font-size:.8rem}}
 
 /* Pedido nº 161: logo do ADMIN igual a da pagina inicial (mesmo arquivo
-   logo-achelinks-grupos-whatsapp.webp), compacta e alinhada ao sininho
+   logo-achelinks-grupos-vip.webp), compacta e alinhada ao sininho
    e ao perfil. A regra global img[width][height]{height:auto} vencia o
    height:46px do admin (sem max-height, como a .brand-logo da home tem),
    entao a logo estourava num quadrado enorme e parecia quebrada. Aqui o
@@ -743,7 +743,7 @@ img[width][height]{height:auto}
 .drawer-cats-title247{color:#0a7a42!important;font-size:.95rem;letter-spacing:.04em;margin:0 0 6px;text-transform:uppercase}
 .side-drawer .drawer-close{border-radius:50%}
 
-/* AcheLinks Grupos Adultos: selo da plataforma no cartao */
+/* AcheLinks Grupos VIP: selo da plataforma no cartao */
 .plat-badge{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .plat-wa{background:#e7f9ee;color:#0a7a42}
 .plat-tg{background:#e3f2fd;color:#1565c0}

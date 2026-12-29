@@ -1,4 +1,4 @@
-# AcheLinks Grupos Adultos
+# AcheLinks Grupos VIP
 
 Diretório de grupos ADULTOS (+18) de WhatsApp e Telegram em https://gruposadultos.achelinks.com.br/
 Site da família AcheLinks (Central de Sites, id 9), clone técnico e visual do site-mãe

@@ -14,7 +14,7 @@ return [
     // publica MX/SPF/DKIM do dominio — ative o DKIM e preencha o SMTP abaixo
     // com a senha DESSA caixa (a senha fica so aqui, nunca no GitHub).
     'mail_from' => 'no-reply@gruposadultos.achelinks.com.br',
-    'mail_from_name' => 'AcheLinks Grupos Adultos',
+    'mail_from_name' => 'AcheLinks Grupos VIP',
     'mail_smtp_host' => 'smtp.hostinger.com',
     'mail_smtp_port' => 465,
     'mail_smtp_secure' => 'ssl', // ssl (465) ou tls (587)
