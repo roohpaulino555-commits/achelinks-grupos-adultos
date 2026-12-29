@@ -273,6 +273,13 @@ function layout(string $title, string $body, array $seo = []): void {
 // ANUNCIOS da Adsterra carregam pra TODO visitante desde a abertura
 // da pagina, sem depender deste aceite — a barra e so um aviso e
 // NAO bloqueia os anuncios (window.AGConsent.anuncios nasce true).
+// Pedido nº 427 (dono, 2026-12-29): os botoes DESTA barra (Aceitar,
+// Recusar, Configurar e Salvar) sao cliques de privacidade LIMPOS —
+// marcados com data-cookie-clean427 e, enquanto a escolha nao esta
+// salva (barra visivel), nenhum script de anuncio por clique entra na
+// pagina: popunder e Smartlink devolvem '' via ads_cookie_pending_427()
+// em lib.php. A barra continua existindo como aviso; so sai o anuncio
+// amarrado ao clique nela.
 function cookie_consent_176(): string {
     $css = '<style>'
         . '.ck176{position:fixed;left:10px;right:10px;bottom:92px;z-index:95;max-width:680px;margin:0 auto;background:#fff;border:1px solid #d7e5dc;border-radius:16px;box-shadow:0 10px 30px rgba(6,61,36,.18);padding:13px 15px;font-size:.88rem;color:#24352b;line-height:1.45}'
@@ -290,14 +297,14 @@ function cookie_consent_176(): string {
         . '</style>';
     $html = '<div class="ck176" id="ck176" role="region" aria-label="Aviso de cookies" hidden>'
         . '<p>Usamos cookies pra manter você conectado, melhorar o site e exibir anúncios. Os essenciais e os anúncios ficam sempre ligados; análise, só com o seu aceite. <a href="' . e(site_base()) . '/privacidade/">Política de Privacidade e Cookies</a></p>'
-        . '<div class="ck176-row"><button type="button" class="ck176-ok" id="ck176Ok">Aceitar</button>'
-        . '<button type="button" class="ck176-no" id="ck176No">Recusar</button>'
-        . '<button type="button" class="ck176-cfg" id="ck176Cfg">Configurar</button></div>'
+        . '<div class="ck176-row"><button type="button" class="ck176-ok" id="ck176Ok" data-cookie-clean427="1">Aceitar</button>'
+        . '<button type="button" class="ck176-no" id="ck176No" data-cookie-clean427="1">Recusar</button>'
+        . '<button type="button" class="ck176-cfg" id="ck176Cfg" data-cookie-clean427="1">Configurar</button></div>'
         . '<div class="ck176-panel" id="ck176Panel">'
         . '<label><input type="checkbox" checked disabled> Essenciais <span class="meta">(login, segurança, intervalo da Shopee — sempre ligados)</span></label>'
         . '<label><input type="checkbox" id="ck176An"> Análise <span class="meta">(medir visitas e melhorar o site)</span></label>'
         . '<label><input type="checkbox" checked disabled> Anúncios <span class="meta">(publicidade exibida pra todos os visitantes, pra manter o site gratuito)</span></label>'
-        . '<div class="ck176-row" style="margin-top:8px"><button type="button" class="ck176-ok" id="ck176Save">Salvar escolhas</button></div>'
+        . '<div class="ck176-row" style="margin-top:8px"><button type="button" class="ck176-ok" id="ck176Save" data-cookie-clean427="1">Salvar escolhas</button></div>'
         . '</div></div>';
     $js = '<script>(function(){'
         . 'var KEY="adultos_cookie_consent_v1";var saved=null;'

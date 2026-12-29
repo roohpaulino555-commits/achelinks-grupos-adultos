@@ -1734,6 +1734,29 @@ function backfill_platforms_adultos(): void { try { $rows = db()->query("SELECT 
 // existindo como aviso, mas NAO bloqueia os anuncios. Por isso
 // ads_consent_ok() retorna sempre true neste site.
 function ads_consent_ok(): bool { return true; }
+// Pedido nº 427 (dono, 2026-12-29): BOTOES DE COOKIES SEM DISPARO DE
+// ANUNCIO — Aceitar, Recusar, Configurar e Salvar da barra de cookies
+// (nº 176) sao cliques de PRIVACIDADE e tem que ser limpos, igual ao
+// portao +18 (nº 414) e ao card (nº 425): sem Smartlink, sem popunder
+// e sem aba de anuncio aberta por esse clique. Tecnicamente, os dois
+// formatos disparados POR CLIQUE deste site sao o popunder (o script
+// da Adsterra usa o primeiro clique da pagina como gesto) e o
+// Smartlink (nº 426, so no Entrar da pagina do grupo). Enquanto a
+// escolha de cookies NAO esta salva, a barra esta visivel na pagina —
+// entao, nessa carga de pagina, NENHUM dos dois scripts entra no HTML
+// (funcoes adsterra_popunder e smartlink_group_script_409 devolvem ''
+// quando ads_cookie_pending_427() e verdade): o clique nos botoes da
+// barra nao tem nenhum codigo de anuncio por clique pra disparar.
+// A escolha salva grava o cookie adultos_consent (ver
+// cookie_consent_176), a barra some e, da pagina seguinte em diante,
+// popunder e Smartlink voltam ao comportamento normal das paginas
+// publicas. Os BANNERS de impressao (adsterra_slot) NAO mudam: seguem
+// carregando pra todo visitante desde a abertura (nº 406) — o nº 427
+// tira so o anuncio amarrado ao CLIQUE na barra, nao a publicidade de
+// impressao da pagina. Se a escolha estiver so no localStorage (cookie
+// bloqueado/apagado), o servidor trata como pendente e a pagina segue
+// sem anuncio por clique — protecao a mais, nunca a menos.
+function ads_cookie_pending_427(): bool { return empty($_COOKIE['adultos_consent']); }
 // Pedido nº 411 (dono, 2026-12-29): PAINEL DO USUARIO SEM ANUNCIOS —
 // area EXCLUIDA PERMANENTE da publicidade no gerenciador (nº 408).
 // No Meu Painel (?p=painel, onde o dono de grupo publica e gerencia os
@@ -1868,7 +1891,7 @@ function smartlink_partner_button_396(): string { return ''; }
 // — nenhum outro link ?p=entrar, presente ou futuro, dispara.
 // Comportamento no clique certo segue o do nº 409: o grupo abre normal
 // na aba atual e o Smartlink abre junto numa outra aba.
-function smartlink_group_script_409(): string { if ((string)($_GET['p'] ?? '') !== 'grupo') return ''; if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire426(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as426=document.querySelectorAll("a[data-smartlink-entrar426]");for(var i426=0;i426<as426.length;i426++){as426[i426].addEventListener("click",fire426);}})();</script>'; }
+function smartlink_group_script_409(): string { if ((string)($_GET['p'] ?? '') !== 'grupo') return ''; if (ads_excluded_area_414() || ads_cookie_pending_427() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire426(ev){if(ev.defaultPrevented)return;if(ev.target&&ev.target.closest&&ev.target.closest("#ck176,[data-cookie-clean427]"))return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as426=document.querySelectorAll("a[data-smartlink-entrar426]");for(var i426=0;i426<as426.length;i426++){as426[i426].addEventListener("click",fire426);}})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1921,7 +1944,7 @@ function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !a
  if ($slot === 'meio' || $slot === 'feed') { $h = ''; foreach (['meio_native','meio_banner'] as $sub408) { if (!adsterra_on_408($sub408)) continue; $c408 = adsterra_code($sub408); if ($c408 !== '') $h .= $wrap408($sub408, $c408); } return $h; }
  if (!adsterra_on_408($slot)) return '';
  $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
-function adsterra_popunder(): string { if (ads_excluded_area_414() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
+function adsterra_popunder(): string { if (ads_excluded_area_414() || ads_cookie_pending_427() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
 // Pedido nº 424 (dono, 2026-12-29): EXCECAO pontual ao nº 411 — UM banner
 // de impressao (CPM) no PAINEL DO USUARIO, numa posicao so: entre o
 // cartao do grupo do cliente e o bloco verde 'Por que destacar no
