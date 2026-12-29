@@ -7,6 +7,10 @@ return [
     'db_user' => '',
     'db_pass' => '',
     'mp_access_token' => '',
+    // Pedido nº 397: 'admin_email' NAO e usado pelo admin deste site. O admin
+    // do AcheLinks Grupos VIP e proprio e independente: no primeiro acesso a
+    // ?p=admin o dono cria o e-mail e a senha dele ali, guardados so no banco
+    // deste site. Nenhuma credencial e herdada/copiada de outro site.
     'admin_email' => '',
     'cron_key' => '', // pedido nº 35: chave p/ rodar cron.php/seeds pela web (via CLI nao precisa). Pedido nº 249: a MESMA chave protege signup-watch.php, a fila do vigia de novos inscritos que a Central consome (pending/ack).
     // Pedido nº 66: envio de e-mail (redefinicao de senha da conta e do admin).

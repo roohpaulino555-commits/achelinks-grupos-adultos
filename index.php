@@ -1412,7 +1412,7 @@ if ($p === 'entrar-conta') {
             }
         }
     }
-    $adminNotice = $nextAdmin ? '<p class="ok"><strong>Você está entrando no admin do site.</strong> São duas senhas diferentes: <strong>esta tela pede a senha da sua CONTA</strong> (e-mail e senha do seu cadastro). Depois de entrar, o site pede a <strong>senha do ADMIN</strong> — não digite a senha do admin aqui.</p><p class="meta">Esqueceu a senha do admin? <a href="?p=admin&acao=esqueci">Redefina pelo seu e-mail</a> — o link chega no e-mail do dono e funciona mesmo sem estar logado.</p>' : '';
+    $adminNotice = $nextAdmin ? '<p class="ok"><strong>O admin do AcheLinks Grupos VIP é independente (pedido nº 397):</strong> ele NÃO usa a senha desta conta. Entre direto em <a href="?p=admin">?p=admin</a> com o e-mail e a senha que o dono criou no primeiro acesso àquele admin — esta tela é só da conta de anunciante.</p>' : '';
     layout('Entrar — AcheLinks Grupos VIP', '<section class="box auth-box"><img class="auth-logo" src="' . e(site_base()) . '/assets/logo-achelinks-grupos-vip.webp?v=391" alt="AcheLinks Grupos VIP" width="2960" height="832"><h1>Entrar</h1><p class="meta">Entre para divulgar e gerenciar seus grupos. Depois de entrar, você fica conectado neste aparelho por até 30 dias — só sai ao tocar em Sair.</p>' . $adminNotice . ($err ? '<p class="err">' . e($err) . '</p>' : '') . '<form method="post" action="?p=entrar-conta' . ($nextAdmin ? '&next=admin' : '') . '">' . ($nextAdmin ? '<input type="hidden" name="next" value="admin">' : '') . '<label>E-mail<input name="email" type="email" required placeholder="E-mail" autocomplete="email"></label><label>Senha da conta<input name="password" type="password" required placeholder="Senha da conta" autocomplete="current-password"></label><button class="btn big">Entrar</button></form><p class="meta auth-alt"><a href="?p=esqueci-senha">Esqueci minha senha</a> — redefina pelo seu e-mail</p>' . '<div id="owner-code-box" style="display:none" class="auth-create"><p><strong>É o dono do site?</strong></p><p class="meta">Defina a senha da sua conta direto aqui com o código único (sem depender do e-mail).</p><a class="btn btn-create" href="?p=definir-senha-codigo">Definir senha com código único</a></div><script>(function(){var b=document.getElementById("owner-code-box");var i=document.querySelector("form input[name=email]");if(!b||!i)return;var owner=' . json_encode(mb_strtolower(admin_email())) . ';function f(){b.style.display=(i.value.trim().toLowerCase()===owner)?"block":"none";}i.addEventListener("input",f);f();})();</script>' . '<div class="auth-create"><p><strong>Ainda não tem conta?</strong></p><p class="meta">Crie sua conta grátis para divulgar seu grupo.</p><a class="btn btn-create" href="?p=criar-conta">Criar conta</a></div></section>');
     exit;
 }
@@ -2764,7 +2764,9 @@ if ($p === 'admin') {
     // Pedido nº 64: no primeiro acesso ao admin apos esta publicacao,
     // limpa (uma unica vez) o hash que o dono nao consegue usar, pra ele
     // criar a senha nova direto na tela de 'Criar a senha do admin'.
-    admin_apply_one_time_reset_64();
+    // Pedido nº 397: admin PROPRIO do Grupos VIP — o reset herdado do
+    // modelo (nº 64) nao se aplica mais aqui; a credencial deste admin e
+    // a criada pelo dono no primeiro acesso DESTE site (lib.php, nº 397).
     $hash = admin_pass_hash();
     $csrfField = '<input type="hidden" name="admin_csrf" value="' . e(admin_csrf_token()) . '">';
 
@@ -2787,7 +2789,7 @@ if ($p === 'admin') {
             else $err = admin_password_error((string)($_POST['password'] ?? ''), (string)($_POST['password2'] ?? ''));
             if (!$err) {
                 $newPw = (string)$_POST['password'];
-                setting_set('admin_pass_hash', password_hash($newPw, PASSWORD_DEFAULT));
+                admin_store_pass_hash($newPw);
                 if (!admin_verify_stored($newPw)) {
                     $err = 'Não foi possível gravar a nova senha. Tente de novo — nada foi alterado.';
                 } else {
@@ -2838,52 +2840,53 @@ if ($p === 'admin') {
     // ele revoga o token na hora (admin_session_end).
     if ($acao !== 'sair' && !admin_session_ok()) admin_remember_try();
 
-    // Pedido nº 44 (URGENTE): porta do admin SO pro dono.
-    if ($acao === 'sair') { admin_session_end(); header('Location: ?p=home'); exit; }
-    if (!is_owner_user()) {
-        admin_session_end(false);
-        // Pedido nº 51: deslogado vai pro login da CONTA com o aviso das
-        // duas senhas e volta pro admin depois (antes ia seco pra tela de
-        // entrar, sem explicar nada).
-        if (!current_user()) { header('Location: ?p=entrar-conta&next=admin'); exit; }
-        http_response_code(403);
-        layout('Acesso negado', '<section class="box auth-box"><h1>Acesso negado</h1><p class="meta">Esta área é só do dono do site. Você está logado com outro e-mail (' . e((string)(current_user()['email'] ?? '')) . '); o admin só abre pra conta do dono (' . e(admin_email()) . ').</p><p class="meta"><a href="?p=home">Voltar pra página inicial</a></p></section>'); exit;
-    }
+    // Pedido nº 397: NAO existe mais a porta da conta comum (nº 44) neste
+    // admin. O admin do Grupos VIP e INDEPENDENTE do site-modelo: nao
+    // exige login em conta do site, nao usa o e-mail/senha do modelo e
+    // nao herda config de acesso. Quem abre este admin e so a credencial
+    // propria criada abaixo (primeiro acesso) ou digitada no login.
 
     // Sair do admin (encerra so a sessao do admin).
     if ($acao === 'sair') { admin_session_end(); header('Location: ?p=home'); exit; }
 
-    // PRIMEIRO ACESSO: ainda nao existe senha — o dono cria a dele aqui.
-    if ($hash === '') {
+    // PRIMEIRO ACESSO (nº 397): ainda nao existe conta de dono DESTE site
+    // — o dono cria a dele aqui: ELE coloca o e-mail dele e CRIA a senha
+    // dele nesta tela, e essa passa a ser a conta dona do Grupos VIP.
+    if (!vip_admin_configured()) {
         $err = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_admin_pass'])) {
+            $emailIn397 = mb_strtolower(trim((string)($_POST['admin_email'] ?? '')));
             if (!admin_csrf_ok()) $err = 'Sessão vencida. Recarregue a página e tente de novo.';
+            elseif (!filter_var($emailIn397, FILTER_VALIDATE_EMAIL)) $err = 'Digite um e-mail válido: ele vai ser o e-mail do dono deste admin.';
             else $err = admin_password_error((string)($_POST['password'] ?? ''), (string)($_POST['password2'] ?? ''));
             if (!$err) {
                 $newPw = (string)$_POST['password'];
-                setting_set('admin_pass_hash', password_hash($newPw, PASSWORD_DEFAULT));
-                // Pedido nº 51: so entra se a senha gravada no banco conferir
-                // com a digitada (ida e volta) — nada de "criou mas nao entra".
-                if (!admin_verify_stored($newPw)) {
-                    $err = 'Não foi possível gravar a senha. Tente de novo — nada foi alterado.';
+                // So entra se e-mail + senha gravados no banco DESTE site
+                // conferirem com o digitado (ida e volta, nº 51).
+                if (!admin_store_credentials_397($emailIn397, $newPw)) {
+                    $err = 'Não foi possível gravar a conta do dono. Tente de novo — nada foi alterado.';
                 } else {
                     admin_clear_fails();
+                    admin_remember_revoke_all(); // nenhum token antigo abre este admin
                     admin_session_start();
                     header('Location: ?p=admin'); exit;
                 }
             }
         }
-        layout('Admin', '<section class="box auth-box"><h1>Criar a senha do admin</h1>'
-            . '<p class="meta">Este é o primeiro acesso à área administrativa. Crie aqui a <strong>sua</strong> senha de dono do site: ela é digitada por você direto nesta página, fica guardada com proteção forte (hash) e <strong>ninguém abre o admin sem ela</strong>. Não existe senha padrão.</p>'
+        layout('Admin', '<section class="box auth-box"><h1>Criar a conta do dono — Admin do AcheLinks Grupos VIP</h1>'
+            . '<p class="meta">Este é o <strong>primeiro acesso</strong> à área administrativa <strong>só do AcheLinks Grupos VIP</strong> (ela é independente da área administrativa de qualquer outro site). Crie aqui a conta do dono <strong>deste</strong> site: coloque o <strong>seu e-mail</strong> e crie a <strong>sua senha</strong> agora, direto nesta página. O e-mail e a senha ficam guardados só neste site (a senha, com proteção forte — hash) e <strong>ninguém abre este admin sem eles</strong>. Não existe senha padrão nem conta herdada de outro site.</p>'
             . ($err ? '<p class="err">' . e($err) . '</p>' : '')
             . '<form method="post" action="?p=admin">' . $csrfField
+            . '<label>Seu e-mail (vai ser o e-mail do dono deste admin)<input name="admin_email" type="email" required placeholder="Seu e-mail" autocomplete="email"></label>'
             . '<label>Crie sua senha<input name="password" type="password" required minlength="10" placeholder="Mínimo 10 caracteres, com letras e números" autocomplete="new-password"></label>'
             . '<label>Repita a senha<input name="password2" type="password" required minlength="10" autocomplete="new-password"></label>'
-            . '<button class="btn big" name="create_admin_pass" value="1">Criar senha e entrar no admin</button></form>'
-            . '<p class="meta">Guarde bem essa senha. Se esquecer, a redefinição só é enviada pro seu e-mail (' . e(admin_email()) . ').</p></section>'); exit;
+            . '<button class="btn big" name="create_admin_pass" value="1">Criar conta do dono e entrar no admin</button></form>'
+            . '<p class="meta">Guarde bem o e-mail e a senha que você criou aqui. Se esquecer a senha, a redefinição só é enviada pro e-mail criado nesta tela.</p></section>'); exit;
     }
 
-    // ACESSO: senha ja existe — sem a sessao do admin, pede a senha.
+    // ACESSO (nº 397): conta do dono DESTE site ja existe — sem a sessao
+    // do admin, pede o E-MAIL + a SENHA criados no primeiro acesso aqui.
+    // E-mail ou senha de outro site (inclusive do site-modelo) nao abrem.
     if (!admin_session_ok()) {
         $err = '';
         if (admin_is_locked()) {
@@ -2891,20 +2894,22 @@ if ($p === 'admin') {
             layout('Admin', '<section class="box auth-box"><h1>Admin temporariamente bloqueado</h1><p class="meta">Foram muitas tentativas erradas seguidas. Por segurança, o acesso ao admin está bloqueado por mais ' . $mins . ' min. Tente de novo depois, ou redefina a senha pelo seu e-mail.</p><p class="meta"><a href="?p=admin&acao=esqueci">Esqueci minha senha</a></p></section>'); exit;
         }
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_login'])) {
+            $emailLogin397 = mb_strtolower(trim((string)($_POST['admin_email'] ?? '')));
             if (!admin_csrf_ok()) $err = 'Sessão vencida. Recarregue a página e tente de novo.';
-            elseif (password_verify((string)($_POST['password'] ?? ''), $hash)) {
+            elseif ($emailLogin397 === vip_admin_email() && password_verify((string)($_POST['password'] ?? ''), $hash)) {
                 admin_clear_fails();
                 admin_session_start();
                 header('Location: ?p=admin'); exit;
             } else {
                 admin_register_fail();
                 if (admin_is_locked()) { header('Location: ?p=admin'); exit; }
-                $err = 'Senha incorreta. Confira e tente de novo.';
+                $err = 'E-mail ou senha incorretos. Confira e tente de novo.';
             }
         }
-        layout('Admin', '<section class="box auth-box"><h1>Admin — AcheLinks Grupos VIP</h1><p class="meta">Área restrita ao dono do site. Digite a <strong>senha do ADMIN</strong> pra entrar — é a senha que você criou pro painel (nº 34), diferente da senha da sua conta. <strong>Depois de entrar, você fica conectado neste aparelho por até 30 dias</strong> (pedido nº 106), sem precisar digitar a senha a cada visita; o botão Sair encerra na hora.</p>'
+        layout('Admin', '<section class="box auth-box"><h1>Admin — AcheLinks Grupos VIP</h1><p class="meta">Área restrita ao dono <strong>deste</strong> site. Digite o <strong>e-mail e a senha do admin do Grupos VIP</strong> — a conta que você criou no primeiro acesso aqui (ela é só deste site e não é a senha de nenhum outro site). <strong>Depois de entrar, você fica conectado neste aparelho por até 30 dias</strong>, sem precisar digitar a senha a cada visita; o botão Sair encerra na hora.</p>'
             . ($err ? '<p class="err">' . e($err) . '</p>' : '')
             . '<form method="post" action="?p=admin">' . $csrfField
+            . '<label>E-mail do dono<input name="admin_email" type="email" required placeholder="E-mail" autocomplete="email"></label>'
             . '<label>Senha do admin<input name="password" type="password" required placeholder="Senha" autocomplete="current-password"></label>'
             . '<button class="btn big" name="admin_login" value="1">Entrar no admin</button></form>'
             . '<p class="meta auth-alt"><a href="?p=admin&acao=esqueci">Esqueci minha senha</a></p></section>'); exit;
@@ -2942,7 +2947,7 @@ if ($p === 'admin') {
             if ($perr) $passMsg = '<p class="err">' . e($perr) . ' Nada foi alterado.</p>';
             else {
                 $newPw = (string)$_POST['password'];
-                setting_set('admin_pass_hash', password_hash($newPw, PASSWORD_DEFAULT));
+                admin_store_pass_hash($newPw);
                 if (admin_verify_stored($newPw)) { admin_remember_revoke_all(); admin_remember_issue(); } // nº 106: revoga os demais aparelhos e renova o deste
                 $passMsg = admin_verify_stored($newPw)
                     ? '<p class="ok">Senha do admin alterada e conferida! Use a nova senha no próximo acesso.</p>'
@@ -4072,7 +4077,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
             . '<tr><th>Site (site_url)</th><td>' . e(site_base()) . '</td></tr>'
             . '<tr><th>Banco em uso</th><td>' . e($drv76==='mysql'?'MySQL (configurado)':'SQLite local (db_name vazio no config)') . '</td></tr>'
             . '<tr><th>cron_key configurada</th><td>' . (!empty($cfg76['cron_key'])?'Sim':'Não') . '</td></tr>'
-            . '<tr><th>E-mail do dono (admin_email)</th><td>' . e(admin_email()) . '</td></tr></table></div>';
+            . '<tr><th>E-mail do dono (conta criada neste admin, nº 397)</th><td>' . e(admin_email()) . '</td></tr></table></div>';
     } elseif ($abaAdmin === 'integracoes') {
         $cfg76=cfg(); $lastPay='—'; try{$lp=db()->query("SELECT COALESCE(paid_at,created_at) FROM payments WHERE status='approved' ORDER BY id DESC LIMIT 1")->fetchColumn(); if($lp) $lastPay=date('d/m/Y H:i',strtotime((string)$lp));}catch(Throwable $e){}
         $bkCount=0; $bkDir=__DIR__.'/data/backups'; if(is_dir($bkDir)){ $f76=glob($bkDir.'/*'); $bkCount=$f76?count($f76):0; }
@@ -4086,11 +4091,11 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
             . '<tr><th>E-mail (SMTP)</th><td>' . (($smtp76['host']!==''&&$smtp76['user']!==''&&$smtp76['pass']!=='')?'SMTP autenticado configurado':'SMTP não configurado — usa mail() do servidor; detalhes em Configurações &gt; E-mail') . '</td></tr>'
             . '<tr><th>Shopee</th><td>Fica em Comercial &gt; Shopee (decisão do mapa)</td></tr></table></div>';
     } elseif ($abaAdmin === 'administradores') {
-        $h .= '<h2>Administradores e permissões (somente leitura)</h2><p class="meta">Realidade atual: dono único. O admin só abre pra conta logada com o e-mail do dono (admin_email) + a senha própria do admin. Multi-admin e papéis não existem — criar é decisão separada do dono.</p>'
-            . '<p class="meta">Dono: <strong>' . e(admin_email()) . '</strong> · Você está logado como: ' . e((string)($u['email']??'')) . '</p><h3>Contas com is_admin</h3>';
+        $h .= '<h2>Administradores e permissões (somente leitura)</h2><p class="meta">Realidade atual (pedido nº 397): dono único, com admin PRÓPRIO do AcheLinks Grupos VIP — o acesso é pelo e-mail + senha que o dono criou no primeiro acesso DESTE admin, guardados só no banco deste site. Não depende de conta comum do site nem da credencial de outro site. Multi-admin e papéis não existem — criar é decisão separada do dono.</p>'
+            . '<p class="meta">Dono (conta criada neste admin): <strong>' . e(admin_email()) . '</strong></p><h3>Contas com is_admin</h3>';
         $admUsers=db()->query("SELECT name,email,created_at FROM users WHERE is_admin=1 ORDER BY created_at")->fetchAll(PDO::FETCH_ASSOC);
         foreach($admUsers as $au) $h .= '<p>' . e($au['name']) . ' — ' . e($au['email']) . ' · desde ' . e(date('d/m/Y',strtotime((string)$au['created_at']))) . '</p>';
-        if(!$admUsers) $h .= '<p class="meta">Nenhuma conta com is_admin (o acesso do dono é pelo casamento de e-mail com admin_email).</p>';
+        if(!$admUsers) $h .= '<p class="meta">Nenhuma conta comum com is_admin — e nem precisa: o acesso do dono é pela conta criada no primeiro acesso deste admin (nº 397).</p>';
         $h .= '<p class="meta">Reset one-time nº 64: ' . (setting_get('admin_pass_reset_64_done')?'executado':'não registrado') . ' · Código único nº 67: ' . ((setting_get('owner_code_67_used')||setting_get('owner_code_67_hash'))?'registrado no banco (estado interno)':'sem registro visível') . '</p>';
     } elseif ($abaAdmin === 'seguranca') {
         $h .= '<h2>Segurança</h2>' . $mailTestMsg

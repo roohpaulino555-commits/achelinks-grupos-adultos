@@ -2009,14 +2009,42 @@ function shopee_apply_link_78(): void {
 // Redefinicao SO pelo e-mail do dono (admin_email do config): o site gera
 // um token de uso unico (guardado como hash, validade de 1h) e manda o link
 // pra esse e-mail; sem o token recebido no e-mail, nao redefine.
+// ---------- Pedido nº 397: ADMIN PROPRIO do AcheLinks Grupos VIP ----------
+// Este site tem admin INDEPENDENTE do site-modelo (AcheLinks Grupos
+// WhatsApp) e de qualquer outro site: nada de admin compartilhado, nada
+// de e-mail/senha herdados ou copiados do modelo, e a senha/conta do
+// site-modelo NAO abre este admin. No PRIMEIRO acesso a ?p=admin, a tela
+// e de CRIACAO da conta do dono DESTE site: ele digita o e-mail dele e
+// cria a senha dele ali, na hora. E-mail e hash ficam guardados SO no
+// banco DESTE site (site_settings, chaves vip_admin_email_397 e
+// vip_admin_pass_hash_397) — nunca no config, nunca no codigo e nunca
+// em texto puro (so o hash forte da senha). Sem essa criacao, nao existe
+// credencial de admin valida neste site: o hash antigo herdado do modelo
+// (chave admin_pass_hash) e IGNORADO por este admin.
+function vip_admin_email(): string {
+    return mb_strtolower(trim((string)(setting_get('vip_admin_email_397') ?? '')));
+}
+function vip_admin_configured(): bool {
+    return vip_admin_email() !== '' && admin_pass_hash() !== '';
+}
+function admin_store_credentials_397(string $email, string $pw): bool {
+    setting_set('vip_admin_email_397', mb_strtolower(trim($email)));
+    setting_set('vip_admin_pass_hash_397', password_hash($pw, PASSWORD_DEFAULT));
+    setting_set('vip_admin_setup_397_done', (string)time());
+    return vip_admin_email() === mb_strtolower(trim($email)) && admin_verify_stored($pw);
+}
 function admin_email(): string {
-    $e = trim((string)(cfg()['admin_email'] ?? ''));
-    return $e !== '' ? $e : 'roohpaulino555@gmail.com';
+    // Pedido nº 397: o e-mail do dono DESTE site e o e-mail criado por ele
+    // no primeiro acesso ao admin do Grupos VIP — nunca o admin_email do
+    // config (herdado do modelo) nem um e-mail fixo no codigo.
+    return vip_admin_email();
 }
 
-// Pedido nº 44 (URGENTE seguranca): SO o dono abre o admin. Dono = conta
-// comum logada cujo e-mail e EXATAMENTE o admin_email configurado.
-// Qualquer outra conta ou visitante NAO e dono, mesmo com a sessao antiga.
+// Pedido nº 44 (URGENTE seguranca) + nº 397: conta comum so e "do dono"
+// se o e-mail dela for EXATAMENTE o e-mail que o dono criou no primeiro
+// acesso ao admin DESTE site. Isso e so um reconhecimento auxiliar (ex.:
+// avisos); o ACESSO ao admin em si nao depende de conta comum nenhuma
+// (ver admin_session_ok, pedido nº 397).
 function is_owner_user(): bool {
     $u = current_user();
     if (!$u) return false;
@@ -2026,7 +2054,13 @@ function is_owner_user(): bool {
 }
 
 function admin_pass_hash(): string {
-    return (string)(setting_get('admin_pass_hash') ?? '');
+    // Pedido nº 397: SO o hash criado no primeiro acesso DESTE site vale.
+    return (string)(setting_get('vip_admin_pass_hash_397') ?? '');
+}
+function admin_store_pass_hash(string $pw): void {
+    // Pedido nº 397: toda troca/redefinicao da senha do admin grava na
+    // chave PROPRIA do Grupos VIP, nunca na chave herdada do modelo.
+    setting_set('vip_admin_pass_hash_397', password_hash($pw, PASSWORD_DEFAULT));
 }
 function admin_password_error(string $pw, string $confirm): string {
     if (strlen($pw) < 10) return 'A senha precisa ter pelo menos 10 caracteres.';
@@ -2074,7 +2108,10 @@ function admin_login_owner_user(): void {
     } catch (Throwable $e) { /* sem conta ligada, o reset da senha do admin continua valendo */ }
 }
 function admin_session_ok(): bool {
-    if (!is_owner_user()) return false;
+    // Pedido nº 397: a sessao do admin do Grupos VIP depende SO da
+    // credencial propria deste site (e-mail + senha criados no primeiro
+    // acesso) — nao exige conta comum logada nem a conta do site-modelo.
+    if (!vip_admin_configured()) return false;
     if (empty($_SESSION['admin_ok']) || empty($_SESSION['admin_at'])) return false;
     if (time() - (int)$_SESSION['admin_at'] > 2 * 3600) {
         unset($_SESSION['admin_ok'], $_SESSION['admin_at']);
@@ -2083,7 +2120,10 @@ function admin_session_ok(): bool {
     return true;
 }
 function admin_session_start(): void {
-    if (!is_owner_user()) return;
+    // Pedido nº 397: quem ja provou a credencial propria do VIP (criacao
+    // no primeiro acesso, login ou link de redefinicao pro e-mail criado
+    // neste site) abre a sessao do admin — sem depender de conta comum.
+    if (!vip_admin_configured()) return;
     session_regenerate_id(true);
     $_SESSION['admin_ok'] = true;
     $_SESSION['admin_at'] = time();
@@ -2109,7 +2149,10 @@ function admin_session_end(bool $forgetDevice = true): void {
 // a senha revoga TODOS os tokens; o botao Sair revoga o deste aparelho.
 // A trava por tentativas erradas da tela de login NAO muda.
 function admin_remember_ttl(): int { return 30 * 24 * 3600; }
-function admin_remember_cookie_name(): string { return 'adultos_admin_remember'; }
+// Pedido nº 397: cookie PROPRIO do admin do Grupos VIP (nome novo: o
+// cookie antigo, do desenho herdado, nao e mais aceito) e token guardado
+// com user_id = 0 (centinela do admin independente, sem conta comum).
+function admin_remember_cookie_name(): string { return 'vip_admin_remember_397'; }
 function admin_remember_is_https(): bool { return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'; }
 function admin_remember_set_cookie(string $raw, int $expires): void {
     if (headers_sent()) return;
@@ -2129,8 +2172,8 @@ function admin_owner_user_id(): int {
 }
 function admin_remember_issue(): void {
     try {
-        $uid = !empty($_SESSION['uid']) ? (int)$_SESSION['uid'] : admin_owner_user_id();
-        if ($uid <= 0) return;
+        // Pedido nº 397: token do admin independente usa user_id = 0.
+        $uid = 0;
         db()->prepare("DELETE FROM admin_remember_tokens WHERE expires <= ?")->execute([time()]);
         $raw = bin2hex(random_bytes(32));
         $exp = time() + admin_remember_ttl();
@@ -2148,6 +2191,9 @@ function admin_remember_revoke_current(): void {
 }
 function admin_remember_revoke_all(): void {
     try {
+        // Pedido nº 397: revoga os tokens do admin independente (user_id 0)
+        // e tambem qualquer token antigo ligado a conta comum (legado).
+        db()->prepare("DELETE FROM admin_remember_tokens WHERE user_id = 0")->execute([]);
         $uid = admin_owner_user_id();
         if ($uid > 0) db()->prepare("DELETE FROM admin_remember_tokens WHERE user_id = ?")->execute([$uid]);
     } catch (Throwable $e) {}
@@ -2156,8 +2202,9 @@ function admin_remember_try(): bool {
     try {
         $raw = (string)($_COOKIE[admin_remember_cookie_name()] ?? '');
         if ($raw === '' || !preg_match('/^[a-f0-9]{64}$/', $raw)) return false;
-        // Sessao aberta com OUTRA conta: nao troca de conta sozinho.
-        if (!empty($_SESSION['uid']) && !is_owner_user()) return false;
+        // Pedido nº 397: so vale token do admin INDEPENDENTE (user_id 0)
+        // e so com a credencial propria do VIP ja criada neste site.
+        if (!vip_admin_configured()) { admin_remember_clear_cookie(); return false; }
         $st = db()->prepare("SELECT user_id, expires FROM admin_remember_tokens WHERE token_hash = ?");
         $st->execute([hash('sha256', $raw)]);
         $row = $st->fetch(PDO::FETCH_ASSOC);
@@ -2167,16 +2214,12 @@ function admin_remember_try(): bool {
             admin_remember_clear_cookie();
             return false;
         }
-        $st = db()->prepare("SELECT id, email, banned FROM users WHERE id = ?");
-        $st->execute([(int)$row['user_id']]);
-        $u = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$u || !empty($u['banned']) || mb_strtolower(trim((string)$u['email'])) !== mb_strtolower(admin_email())) {
+        if ((int)$row['user_id'] !== 0) {
             db()->prepare("DELETE FROM admin_remember_tokens WHERE token_hash = ?")->execute([hash('sha256', $raw)]);
             admin_remember_clear_cookie();
             return false;
         }
         session_regenerate_id(true);
-        $_SESSION['uid'] = (int)$u['id'];
         $_SESSION['admin_ok'] = true;
         $_SESSION['admin_at'] = time();
         // Renovacao: faltando menos de 15 dias, gira o token e a
@@ -3322,7 +3365,7 @@ function cleanup_test_data_246(PDO $pdo): void {
             action TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         $audit = $pdo->prepare("INSERT INTO cleanup246_audit (kind, item_id, label, detail, action) VALUES (?,?,?,?,?)");
         $adminEmail = '';
-        try { $adminEmail = mb_strtolower(trim((string)(cfg()['admin_email'] ?? ''))); } catch (Throwable $e) {}
+        try { $adminEmail = admin_email(); } catch (Throwable $e) {} // nº 397: e-mail criado no admin proprio do VIP
         $hasPaidReal = function (string $where, int $id) use ($pdo): bool {
             try {
                 $st = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE $where AND status IN ('paid','approved','completed','pago') AND COALESCE(amount,0) > 0 AND COALESCE(mp_payment_id,'') <> '' AND UPPER(COALESCE(mp_payment_id,'')) NOT LIKE 'TEST%' AND UPPER(COALESCE(mp_payment_id,'')) NOT LIKE '%TESTE%'");
