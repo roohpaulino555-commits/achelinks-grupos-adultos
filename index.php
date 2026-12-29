@@ -598,7 +598,28 @@ if ($p === 'home') {
         // A pagina vem do parametro rp (?p=home&rp=2) e a ancora
         // #recentes devolve a pessoa pra secao ao trocar de pagina.
         $recPool145 = fetch_groups($freeOnly143, [], 'created_at DESC', 500, false);
-        $recPool145 = array_values(array_filter($recPool145, fn($g) => !is_highlight($g) && !in_array((int)$g['id'], $shownFree115, true)));
+        // Pedido nº 399: os botoes WhatsApp/Telegram SO FILTRAM a
+        // plataforma — Em Alta e Recentes continuam aparecendo, so
+        // mudam os grupos dentro delas. Com o filtro ativo, Recentes
+        // NAO exclui quem ja apareceu no Em Alta (sem isso, quando a
+        // plataforma tem poucos grupos, o Em Alta consumia todos e a
+        // secao Recentes sumia da pagina). Sem filtro, vale a regra
+        // antiga do nº 115 (sem repetir entre as secoes).
+        if ($platFiltro !== '') {
+            $recPool145 = array_values(array_filter($recPool145, fn($g) => !is_highlight($g)));
+            // Garantia do nº 399: se mesmo assim uma das secoes ficar
+            // vazia e a outra tiver grupos da plataforma, ela alimenta
+            // a vazia — nenhuma secao some com o filtro ativo.
+            if (!$recPool145 && $emAlta115) {
+                $recPool145 = array_values(array_filter($emAlta115, fn($g) => !is_highlight($g)));
+                usort($recPool145, fn($a, $b) => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
+            }
+            if (!$emAlta115 && $recPool145) {
+                $emAlta115 = array_slice($recPool145, 0, 12);
+            }
+        } else {
+            $recPool145 = array_values(array_filter($recPool145, fn($g) => !is_highlight($g) && !in_array((int)$g['id'], $shownFree115, true)));
+        }
         // Pedido nº 159: Recentes ordenados pela recomendacao no modo
         // 'recent' (recencia pesa forte, mas desempenho, afinidade do
         // visitante, variedade e anti-repeticao entram antes da
@@ -679,15 +700,18 @@ if ($p === 'home') {
         // da bolinha do nº 144 (.home-grid144 + group_card), 10 por
         // pagina, e embaixo a paginacao no estilo pedido: "Pagina X de
         // Y", botao "Proxima >" e "Anterior" quando nao e a primeira.
-        $recentes145 = function (array $rows) use ($recPage145, $recPages145): string {
+        $recentes145 = function (array $rows) use ($recPage145, $recPages145, $platFiltro): string {
             $rows = array_values(array_filter($rows, fn($g) => !is_highlight($g)));
             if (!$rows) return '';
+            // Pedido nº 399: paginar os Recentes mantem o filtro de
+            // plataforma ativo (o link nao pode limpar o filtro).
+            $platQs399 = $platFiltro !== '' ? '&amp;plataforma=' . e($platFiltro) : '';
             $h = '<section id="recentes"><h2>' . icon_svg('clock', 'ic ic-h2') . ' ' . e('Recentes') . '</h2><div class="grid home-grid144">';
             foreach ($rows as $g) $h .= group_card($g, 'inicial');
             $h .= '</div><nav class="recentes-pager" aria-label="Páginas dos Recentes">';
-            if ($recPage145 > 1) $h .= '<a class="pager-btn" href="?p=home&amp;rp=' . ($recPage145 - 1) . '#recentes">&lsaquo; Anterior</a>';
+            if ($recPage145 > 1) $h .= '<a class="pager-btn" href="?p=home' . $platQs399 . '&amp;rp=' . ($recPage145 - 1) . '#recentes">&lsaquo; Anterior</a>';
             $h .= '<span class="pager-info">Página ' . $recPage145 . ' de ' . $recPages145 . '</span>';
-            if ($recPage145 < $recPages145) $h .= '<a class="pager-btn pager-next" href="?p=home&amp;rp=' . ($recPage145 + 1) . '#recentes">Próxima &rsaquo;</a>';
+            if ($recPage145 < $recPages145) $h .= '<a class="pager-btn pager-next" href="?p=home' . $platQs399 . '&amp;rp=' . ($recPage145 + 1) . '#recentes">Próxima &rsaquo;</a>';
             return $h . '</nav></section>';
         };
         $body = home_banners_html()
