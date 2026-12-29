@@ -5775,6 +5775,77 @@ function maybe_seed_garimpados400b(): void {
     } catch (Throwable $e) { /* nunca derruba a inicial */ }
 }
 
+// ---------- Pedido nº 400 (leva C): reta final dos ~200 ----------
+// Terceira onda: 28 grupos de WhatsApp do GruposDePutaria
+// (categoria Putaria esgotada, fichas 41-171), mesma curadoria
+// dura hetero. Reusa garimpados400_insert_one; lotes proprios
+// (seed400c_cursor/seed400c_done).
+function garimpados400c_wa_data(): array {
+    return [
+        ['Brega Atualizado', 'Adulto 18+', 'https://chat.whatsapp.com/DZTL2DvXSa878pchS7CMjn', '', 'Melhor grupo de brega: figurinhas e muita zoeira, vídeos quentes e jogos em horário marcado.'],
+        ['Piratas dos Stickers (2)', 'Adulto 18+', 'https://chat.whatsapp.com/CAuSsSwOcpU1xpAJvjSHCp', '', 'Figurinhas de todos os tipos, bot, melhor chat, vídeos e nudes depois das 21h.'],
+        ['Putaria SP e Encontros Eróticos', 'Adulto 18+', 'https://chat.whatsapp.com/DqkDg2Ae4JQDpDYwU3Mnhk', '', 'Uma das maiores comunidades de não monogamia do Brasil: relacionamentos abertos, poliamor e swing.'],
+        ['Boteco dos Stickers', 'Adulto 18+', 'https://chat.whatsapp.com/EcF5CmCG3tVHd2yJteBHXd', '', 'De volta com link atualizado: boa conversa e figurinhas, com bot próprio.'],
+        ['Sexo Interracial Caseiro', 'Adulto 18+', 'https://chat.whatsapp.com/Ks32q0Dcdrf9NULci9V0ls', '', 'Grupo de sexo interracial amador real: respeito, sem PV sem consentimento.'],
+        ['Suruba e Pegação em SP', 'Adulto 18+', 'https://chat.whatsapp.com/F5LwKeSyAUm1amNQvCKaHF', '', 'Pegação e suruba em SP: troca de casais e cornos.'],
+        ['Tudo Liberado', 'Adulto 18+', 'https://chat.whatsapp.com/GOiREvVx4LH5EIIxZ1nr5H', '', 'Grupo exclusivo de putaria pesada: troca de nudes e vídeos entre maiores de 18 anos.'],
+        ['Putaria Liberada (2)', 'Adulto 18+', 'https://chat.whatsapp.com/ErSUgMusWXYBQZStzT6VG2', '', 'Grupo de putaria liberada: fotos e vídeos em visualização única, menores proibidos.'],
+        ['Os Caça Safadas OFC', 'Adulto 18+', 'https://chat.whatsapp.com/ICwXkiZsY2M9DqeO8YZLyE', '', 'Só maiores de 18 anos: vídeos adultos de sexo e relacionamentos abertos, sem violência nem invasão de PV.'],
+        ['Putaria Liberada (3)', 'Adulto 18+', 'https://chat.whatsapp.com/KqKPhoc2ue99zPLbL9lIXp', '', 'Troca de nudes entre mulheres e homens sem restrições; sem menores e sem gore.'],
+        ['Putaria e Orgia', 'Adulto 18+', 'https://chat.whatsapp.com/EcQrXdE3Jhx8kHkuoGbCiN', '', 'Fotos em visualização única e muita conversa de putaria liberada.'],
+        ['Zona Moral', 'Adulto 18+', 'https://chat.whatsapp.com/DtKLsYeRNmY7Orrkidrn0a', '', 'Muita putaria o dia todo: vale tudo, fotos só em visualização única.'],
+        ['Chat Putaria 24H', 'Adulto 18+', 'https://chat.whatsapp.com/FWaCixDFyyS1sfDghMoAkJ', '', 'Melhor grupo de putaria: vale tudo, exceto pedofilia e menores.'],
+        ['Harém 2.0', 'Adulto 18+', 'https://chat.whatsapp.com/EfE0eYIhqDwLmMN5cFUGIA', '', 'Seja feliz com muita putaria: sem vendas nem divulgação, grupo livre.'],
+        ['Diversão Noturna', 'Adulto 18+', 'https://chat.whatsapp.com/FeO3eBy6scJ7V3vBSvgl8L', '', 'Melhor grupo de putaria do Brasil: envie vídeos e fotos, chat apimentado; sem menores.'],
+        ['Putaria 24h e Vídeos 24h', 'Adulto 18+', 'https://chat.whatsapp.com/BQzkTTsbl0FJrb5kayZ0WH', '', 'Putaria e vídeos 24 horas; membros se apresentam ao entrar.'],
+        ['Aquela Resenha Top 2.0', 'Adulto 18+', 'https://chat.whatsapp.com/GktczItq9bGFsWiN5JQzZ9', '', 'Troca de figurinhas e conversa, conteúdo das administradoras, nada pago.'],
+        ['Putaria Sem Lei', 'Adulto 18+', 'https://chat.whatsapp.com/GH4gB7OhT595sokQJrQjw8', '', 'Grupo de putaria sem lei: regras proíbem conteúdo vazado.'],
+        ['Safadezas', 'Adulto 18+', 'https://chat.whatsapp.com/ExflTdqw2uk5HG0dCphhol', '', 'Putaria amadora livre: mulheres quentes que gostam de sexo, exibição da esposa permitida.'],
+        ['Entre e Se Divirta', 'Adulto 18+', 'https://chat.whatsapp.com/Gadp0mSbtJZ9lVSDpvg57h', '', 'Grupo de troca de fotos da categoria Putaria: só para quem gosta.'],
+        ['Putaria Liberada Top', 'Adulto 18+', 'https://chat.whatsapp.com/GeQFf1CEDWbH1uZG1boUek', '', 'Putaria liberada: só maiores de 18 anos, discrição, respeito, consentimento e fotos íntimas.'],
+        ['Só os Salientes', 'Adulto 18+', 'https://chat.whatsapp.com/DJMMfxTGobUBXVEQhAgm7Q', '', 'Grupo de troca de nudes, feito para se divertir e trocar nudes.'],
+        ['Putarias no Zap', 'Adulto 18+', 'https://chat.whatsapp.com/BPkeh0MeayYJQjrazxGgsO', '', 'Grupo adulto de putaria para maiores de 18 anos: packs de figurinhas +18 e putaria online livre.'],
+        ['Figurinhas Pesadas', 'Adulto 18+', 'https://chat.whatsapp.com/BnqULL15GLUCp7HDoT801V', '', 'Grupo para interessados em conteúdo erótico; pedofilia e menores proibidos.'],
+        ['Putaria 24H (4)', 'Adulto 18+', 'https://chat.whatsapp.com/Hw2KkmWFzwx7oV96UjRAkR', '', 'Grupo de putaria 24H: só maiores de 18 anos, menores proibidos.'],
+        ['Egirls Góticas e Mais', 'Adulto 18+', 'https://chat.whatsapp.com/HizbLuI0P2XLV74XA0zkjQ', '', 'Grupo para quem gosta de egirl/gótica, hentai e conversas safadas.'],
+        ['Amizade +18 Amizades Coloridas', 'Adulto 18+', 'https://chat.whatsapp.com/LBZBu57U9xi7ENyeh1T3qT', '', 'Mistura de boa conversa e troca adulta quente: amizades coloridas, paquera e nudes entre adultos.'],
+        ['Pode Tudo Putaria', 'Adulto 18+', 'https://chat.whatsapp.com/DvTwTGMqu8y3IqqT14Y3md', '', 'Aqui pode tudo: figurinhas, fotos, vídeos e nudes fluem livremente num dos grupos de putaria mais animados do Brasil.'],
+    ];
+}
+function seed_garimpados400c_step(int $limit = 8): array {
+    $all = garimpados400c_wa_data();
+    $total = count($all);
+    $cursor = (int)(setting_get('seed400c_cursor') ?? 0);
+    if ($cursor >= $total) { setting_set('seed400c_done', date('Y-m-d H:i:s')); return [0, 0, true]; }
+    $uid = garimpados400_uid();
+    $done = 0; $ins = 0;
+    while ($done < $limit && $cursor < $total) {
+        $row = $all[$cursor];
+        $cursor++;
+        try { if (garimpados400_insert_one('whatsapp', $row, $uid) === 'ins') $ins++; } catch (Throwable $e) {}
+        $done++;
+        setting_set('seed400c_cursor', (string)$cursor);
+    }
+    $finished = $cursor >= $total;
+    if ($finished) setting_set('seed400c_done', date('Y-m-d H:i:s'));
+    return [$done, $ins, $finished];
+}
+function seed_garimpados400c(): array {
+    $ins = 0; $proc = 0; $guard = 0;
+    while ($guard++ < 20) {
+        [$d, $i, $fin] = seed_garimpados400c_step(10);
+        $proc += $d; $ins += $i;
+        if ($fin || $d === 0) break;
+    }
+    return [$ins, $proc - $ins];
+}
+function maybe_seed_garimpados400c(): void {
+    try {
+        if ((string)(setting_get('seed400c_done') ?? '') !== '') return;
+        seed_garimpados400c_step(8);
+    } catch (Throwable $e) { /* nunca derruba a inicial */ }
+}
+
 // ---------- Pedido nº 160: foto real de TODOS os grupos sem foto ----------
 // Causa do problema: as levas de garimpagem (principalmente a 4ª, nº 156)
 // traziam photo='' no dado garimpado de varios grupos e a insercao
