@@ -1814,7 +1814,7 @@ function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return
 // admin (adsterra_smartlink).
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
-function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); if ($slot === 'painel_banner') painel_banner_seed_424(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
 function smartlink_partner_button_396(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
 // Pedido nº 409 (dono, 2026-12-29): SUBSTITUI a restricao do nº 396 — o
 // Smartlink (zona 33180030, URL do campo adsterra_smartlink do admin) agora
@@ -1889,6 +1889,7 @@ function adsterra_zones_408(): array { return [
  'entre_cards' => 'Entre os cards — anúncio do TAMANHO DE UM CARD dentro da grade de grupos (cole um Native Banner da Adsterra; aparece no meio dos cartões das listas e da inicial, nº 418)',
  'entre_fileiras' => 'Entre as fileiras — banner FININHO entre as fileiras/seções de cards (cole um banner fino da Adsterra, ex. 728x90 ou 320x50, nº 418)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
+ 'painel_banner' => 'Painel do usuário — UM banner de impressão entre o cartão do grupo e o bloco verde "Por que destacar" (EXCEÇÃO do nº 424 ao nº 411; formato de banner, ex. 320x50 ou 300x250; SÓ este banner entra no painel — popunder, Smartlink e os demais formatos seguem proibidos lá)',
  'popunder' => 'Popunder — carregador no fim da página',
  'smartlink' => 'Smartlink (Direct Link) — no botão Entrar da página do grupo e no botão Ver grupo dos cartões (comum, Premium e Ranking, nº 417: a página do grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
@@ -1901,6 +1902,25 @@ function adsterra_slot(string $slot): string { if (ads_excluded_area_414() || !a
  if (!adsterra_on_408($slot)) return '';
  $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
 function adsterra_popunder(): string { if (ads_excluded_area_414() || !adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
+// Pedido nº 424 (dono, 2026-12-29): EXCECAO pontual ao nº 411 — UM banner
+// de impressao (CPM) no PAINEL DO USUARIO, numa posicao so: entre o
+// cartao do grupo do cliente e o bloco verde 'Por que destacar no
+// AcheLinks Grupos VIP?'. Zona PROPRIA no gerenciador (adsterra_
+// painel_banner, campo + liga/desliga, formato de banner 320x50 ou
+// 300x250). Esta funcao e a UNICA que nao passa pelo bloqueio
+// ads_excluded_area_414() — e de proposito: ela so devolve este banner,
+// nesta posicao. Todo o resto segue PROIBIDO no painel: popunder,
+// Smartlink, nativo e demais zonas continuam devolvendo '' la
+// (adsterra_slot, adsterra_popunder e smartlink_* seguem bloqueados).
+// Codigo inicial (aplicacao unica, mesmo padrao do nº 395): se o campo
+// novo estiver vazio na primeira leitura, copia o codigo OFICIAL ja
+// cadastrado neste site do Banner 300x250 (meio_banner) — nenhum codigo
+// inventado; depois disso o campo e 100% editavel pelo dono no admin e
+// nunca e sobrescrito. Sem codigo ou zona desligada = '' e, se o banner
+// nao renderizar, o espaco some por completo (regra do nº 418, via
+// ad_wrap_418).
+function painel_banner_seed_424(): void { static $ran424 = false; if ($ran424) return; $ran424 = true; try { if ((string)(setting_get('adsterra_painel424_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_painel_banner') ?? '')) === '') { $src424 = trim((string)(setting_get('adsterra_meio_banner') ?? '')); if ($src424 !== '') setting_set('adsterra_painel_banner', $src424); } setting_set('adsterra_painel424_done', (string)time()); } catch (Throwable $e) {} }
+function painel_banner_424(): string { adsterra_seed_395(); painel_banner_seed_424(); if (!adsterra_on_408('painel_banner')) return ''; $code424 = adsterra_code('painel_banner'); if ($code424 === '') return ''; return ad_wrap_418('painel_banner', $code424, 50, 'block'); }
 
 function group_url(array $g): string { return site_base().'/grupo/'.(int)$g['id'].'-'.slugify($g['name']).'/'; }
 function category_seo(string $c): array {
