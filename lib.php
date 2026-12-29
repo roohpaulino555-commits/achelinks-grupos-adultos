@@ -2012,9 +2012,17 @@ function adsterra_popunder(): string { if (ads_excluded_area_414() || !adsterra_
  // na aba atual) e desarma; o popunder dispara no clique seguinte,
  // como a Adsterra trabalha. Clique nos botoes de cookies segue 100%
  // limpo: o script nao existe na pagina durante esse clique.
- if (!ads_cookie_pending_427()) return '<!-- ad-zone408:popunder -->' . $code;
+ // Nº 430 (2ª passada, apos reteste ao vivo): o carregador leve vale pra
+ // TODOS os visitantes, nao so pra quem nao salvou o consentimento —
+ // com o script direto na pagina, o popunder disparava aba extra ate no
+ // clique 'Ver grupo' (que o nº 429 manda ser 100% limpo) e a camada
+ // dele recusava o clique. Agora o script so e injetado no primeiro
+ // clique de NAVEGACAO/ESTRUTURA (mesma lista branca do Smartlink do
+ // nº 429: cabecalho, menu inferior, rodape, gaveta, plataformas,
+ // categorias, busca, Ranking, Meu Painel) — 'Ver grupo', 'Entrar',
+ // cookies e portao NUNCA injetam nem sao o primeiro disparo.
  $url430 = ''; if (preg_match('#https://[^\s\"\'<>]+#', $code, $m430)) $url430 = $m430[0]; if ($url430 === '') return '<!-- ad-zone408:popunder -->' . $code;
- $js430 = '(function(){var U=' . json_encode($url430, JSON_UNESCAPED_SLASHES) . ',done=false;document.addEventListener("click",function(ev){if(done)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423"))return;done=true;var sc=document.createElement("script");sc.src=U;sc.setAttribute("data-cfasync","false");sc.setAttribute("data-popunder430","lazy");document.body.appendChild(sc);},false);})();';
+ $js430 = '(function(){var U=' . json_encode($url430, JSON_UNESCAPED_SLASHES) . ',done=false;function isNav430(el){if(el.hasAttribute("data-smartlink-nav429"))return true;if(el.closest("header.site-header"))return true;if(el.closest(".bottom-nav"))return true;if(el.closest(".footer231"))return true;if(el.closest(".plat-big392"))return true;if(el.closest(".cat-row"))return true;if(el.closest(".side-drawer"))return true;if(el.closest("form.search"))return true;var h=(el.getAttribute&&el.getAttribute("href"))||"";if(/[?&]p=ranking(&|$)/.test(h))return true;if(/[?&]p=painel(&|$)/.test(h))return true;if(/\/categoria\//.test(h))return true;if(el.classList&&el.classList.contains("btn-painel"))return true;return false;}document.addEventListener("click",function(ev){if(done)return;var t=ev.target;if(!t||!t.closest)return;if(t.closest("#ck176,[data-cookie-clean427],.agegate423"))return;var el=t.closest("a,button");if(!el)return;if(el.closest(".drawer-boost422"))return;var h=(el.getAttribute&&el.getAttribute("href"))||"";if(/\/grupo\//.test(h)||/[?&]p=entrar(&|$)/.test(h))return;if(!isNav430(el))return;done=true;var sc=document.createElement("script");sc.src=U;sc.setAttribute("data-cfasync","false");sc.setAttribute("data-popunder430","lazy");document.body.appendChild(sc);},false);})();';
  return '<!-- ad-zone408:popunder-lazy430 --><script>' . $js430 . '</script>'; }
 // Pedido nº 430: GUARDA DE CLIQUE dos cartoes — nenhum elemento injetado
 // por script de anuncio pode cobrir os cartoes nem recusar o clique em
