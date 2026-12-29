@@ -5865,6 +5865,60 @@ function maybe_seed_garimpados400c(): void {
     } catch (Throwable $e) { /* nunca derruba a inicial */ }
 }
 
+// ---------- Pedido nº 400 (leva D): Telegram final ----------
+// 11 canais de Telegram garimpados no GruposBrasil (Telegram
+// pags. 6-12) e telegram-grupos (Adulto esgotado), verificados
+// com nome e foto na pagina oficial. Mesma curadoria hetero.
+// Lotes proprios (seed400d_cursor/seed400d_done).
+function garimpados400d_tg_data(): array {
+    return [
+        ['Animes e Waifus', 'Adulto 18+', 'https://t.me/+AaEocnn2Z4Q3MzE5', '', 'Imagens e vídeos quentes de waifus todos os dias. Só para maiores de 18 anos.'],
+        ['Prévias Casalksexxy', 'Adulto 18+', 'https://t.me/+tkla5dX8RXlhY2Qx', '', 'Canal de prévias do casal: muitos vídeos e fotos próprios.'],
+        ['Prévias Maria Alice', 'Adulto 18+', 'https://t.me/previasmarialice', '', 'Prévias explícitas da Maria Alice: vídeos e fotos de sexo sem censura, anal e ménage.'],
+        ['Prévias Mamacita', 'Adulto 18+', 'https://t.me/mamacitapvt', '', 'Prévias da Mamacita: sem romance, só tesão; conteúdo quente e direto.'],
+        ['Só As Cavalas', 'Adulto 18+', 'https://t.me/+yBcDkwOZ3nUzNjhh', '', 'Mulheres de bumbum grande, volume real e sem censura: só as que impressionam pelo tamanho e não têm vergonha de mostrar.'],
+        ['Globo das Pretas', 'Adulto 18+', 'https://t.me/+_A0GRoYvmVozYWIx', '', 'Mulheres negras brasileiras quentes: conversa sem censura, só as da quebrada que não têm vergonha de nada.'],
+        ['Cuckold e Esposas', 'Adulto 18+', 'https://t.me/+aJkHKvDkroFmN2Fh', '', 'Espaço exclusivo com conteúdo de corno e esposas atualizado com frequência.'],
+        ['Skygrinfo Prévias', 'Adulto 18+', 'https://t.me/skygrinfo_spell', '', 'Prévias adultas da Sky Grinfo: vídeos pornô, fotos sensuais e conteúdo erótico quente. Só para maiores de 18 anos.'],
+        ['Duda SDF Prévias', 'Adulto 18+', 'https://t.me/+UYMaUefG7pE5YTgx', '', 'Prévias quentes da Duda: vídeos irresistíveis e conteúdo exclusivo.'],
+        ['Casinha das Safadas', 'Adulto 18+', 'https://t.me/+yf1V1niSpeIxOGEx', '', 'Grupo de putaria 18+: muitos vídeos e fotos pornô de alta qualidade prontos para baixar.'],
+        ['Bruna Prévias +18', 'Adulto 18+', 'https://t.me/bruna_previas_1113', '', 'Prévias da Bruna selecionadas todos os dias; conteúdo completo sem censura no VIP.'],
+    ];
+}
+function seed_garimpados400d_step(int $limit = 8): array {
+    $all = garimpados400d_tg_data();
+    $total = count($all);
+    $cursor = (int)(setting_get('seed400d_cursor') ?? 0);
+    if ($cursor >= $total) { setting_set('seed400d_done', date('Y-m-d H:i:s')); return [0, 0, true]; }
+    $uid = garimpados400_uid();
+    $done = 0; $ins = 0;
+    while ($done < $limit && $cursor < $total) {
+        $row = $all[$cursor];
+        $cursor++;
+        try { if (garimpados400_insert_one('telegram', $row, $uid) === 'ins') $ins++; } catch (Throwable $e) {}
+        $done++;
+        setting_set('seed400d_cursor', (string)$cursor);
+    }
+    $finished = $cursor >= $total;
+    if ($finished) setting_set('seed400d_done', date('Y-m-d H:i:s'));
+    return [$done, $ins, $finished];
+}
+function seed_garimpados400d(): array {
+    $ins = 0; $proc = 0; $guard = 0;
+    while ($guard++ < 20) {
+        [$d, $i, $fin] = seed_garimpados400d_step(10);
+        $proc += $d; $ins += $i;
+        if ($fin || $d === 0) break;
+    }
+    return [$ins, $proc - $ins];
+}
+function maybe_seed_garimpados400d(): void {
+    try {
+        if ((string)(setting_get('seed400d_done') ?? '') !== '') return;
+        seed_garimpados400d_step(8);
+    } catch (Throwable $e) { /* nunca derruba a inicial */ }
+}
+
 // ---------- Pedido nº 160: foto real de TODOS os grupos sem foto ----------
 // Causa do problema: as levas de garimpagem (principalmente a 4ª, nº 156)
 // traziam photo='' no dado garimpado de varios grupos e a insercao
