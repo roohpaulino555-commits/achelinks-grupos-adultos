@@ -817,7 +817,8 @@ section h2{border-left-color:#c10f1e!important}
 .detail-promo{background:linear-gradient(180deg,#fdeeee,#fff7f7)!important;border-color:#f3c2c6!important}
 .type-caret{background:#c10f1e!important}
 /* Cabecalho, sino, painel do usuario */
-.btn-painel{background:#fdeeee!important;color:#8f0a16!important;border-color:#f3c2c6!important}
+/* Pedido nº 401: botao Meu Painel VERMELHO solido da marca (estava verde/rosa claro) */
+.btn-painel{background:#c10f1e!important;color:#fff!important;border-color:#a50d1a!important;box-shadow:0 4px 12px rgba(193,15,30,.3)!important}
 .nav-bell{background:#fdeeee!important;color:#c10f1e!important}
 .bell-btn{background:#fdeeee!important;color:#8f0a16!important}
 .bell-fix{background:#c10f1e!important;color:#fff!important}
