@@ -203,7 +203,7 @@ function layout(string $title, string $body, array $seo = []): void {
         . '</div>'
         . '<p class="footer231-legal">© AcheLinks Grupos VIP · Todos os direitos reservados · Feito no Brasil</p>'
         . '</div></footer>')
-        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . ($isAdminPage ? '' : shopee_flow_script()) . ($isAdminPage ? '' : cookie_consent_176()) . ($isAdminPage ? '' : adsterra_popunder()) . '</body></html>';
+        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . ($isAdminPage ? '' : shopee_flow_script()) . ($isAdminPage ? '' : smartlink_group_script_409()) . ($isAdminPage ? '' : cookie_consent_176()) . ($isAdminPage ? '' : adsterra_popunder()) . '</body></html>';
 }
 
 
@@ -3905,7 +3905,7 @@ $abaAdmin = (string)($_GET['aba'] ?? 'visao');
                 . '<p style="margin:0"><label>Código da zona<br><textarea name="adsterra_' . e($z408) . '" rows="' . $rows408 . '" style="width:100%;max-width:720px" placeholder="Cole aqui o código desta zona da sua conta Adsterra">' . e(adsterra_code($z408)) . '</textarea></label></p></fieldset>';
         }
         $h .= '<h2>Anúncios (Adsterra) — gerenciador por zona, sem AdSense</h2>'
-            . '<p class="meta">Estrutura fixa de publicidade do site (pedido nº 408): <strong>Topo</strong> (Banner 320x50), <strong>Feed da lista</strong> (Native e Banner 300x250, a cada 6 grupos), <strong>Fim de página</strong> (antes do rodapé, em todas as páginas públicas) e <strong>Popunder</strong> (carregador no fim da página). Cada zona tem código e liga/desliga próprios abaixo: ligada com código, o anúncio aparece pro visitante; desligada ou sem código, a zona some sem quebrar o layout. Os anúncios carregam pra todo visitante assim que a página abre (pedido nº 406).</p>'
+            . '<p class="meta">Estrutura fixa de publicidade do site (pedido nº 408): <strong>Topo</strong> (Banner 320x50), <strong>Feed da lista</strong> (Native e Banner 300x250, a cada 6 grupos), <strong>Fim de página</strong> (antes do rodapé, em todas as páginas públicas) e <strong>Popunder</strong> (carregador no fim da página). <strong>Smartlink</strong> (pedido nº 409): a URL dele vale em TODOS os botões de grupo — a pessoa clica, o grupo abre normal na aba atual e o Smartlink abre junto numa outra aba, sem trocar nem atrasar o destino do grupo; desligar a zona Smartlink abaixo desliga esse disparo (a caixinha Conteúdo parceiro da inicial usa a mesma zona). Cada zona tem código e liga/desliga próprios abaixo: ligada com código, o anúncio aparece pro visitante; desligada ou sem código, a zona some sem quebrar o layout. Os anúncios carregam pra todo visitante assim que a página abre (pedido nº 406).</p>'
             . $adsterraMsg
             . '<form method="post" action="?p=admin&aba=adsterra">' . $csrfField
             . $campos408

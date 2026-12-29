@@ -1761,13 +1761,33 @@ ADS395POP,
 function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return; $ran395 = true; try { if ((string)(setting_get('adsterra_seed395_done') ?? '') !== '') return; foreach (adsterra_codes_395() as $slot395 => $code395) { if (trim((string)(setting_get('adsterra_' . $slot395) ?? '')) === '') setting_set('adsterra_' . $slot395, $code395); } setting_set('adsterra_seed395_done', (string)time()); } catch (Throwable $e) { /* sem marcar a chave, a proxima leitura tenta de novo */ } }
 // Pedido nº 396 (dono, 2026-12-29): SMARTLINK (Direct Link) da Adsterra,
 // zona 33180030, ATIVO. URL oficial do arquivo de codigos deste site.
-// TESTE: entra SO num botao/elemento SECUNDARIO (botao parceiro na
-// inicial, smartlink_partner_button_396) — NUNCA no botao de entrar/ver
-// grupo. Salva tambem no campo Smartlink do admin (adsterra_smartlink).
+// Na epoca do nº 396 era TESTE so no botao parceiro secundario; o pedido
+// nº 409 (mesmo dia) SUBSTITUIU essa restricao: agora o Smartlink entra
+// em TODOS os botoes de grupo (ver smartlink_group_script_409 abaixo) e
+// a caixinha parceira continua. Salva tambem no campo Smartlink do
+// admin (adsterra_smartlink).
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
 function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
 function smartlink_partner_button_396(): string { if (!ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
+// Pedido nº 409 (dono, 2026-12-29): SUBSTITUI a restricao do nº 396 — o
+// Smartlink (zona 33180030, URL do campo adsterra_smartlink do admin) agora
+// entra em TODOS os botoes/links de grupo do site (todo <a> com destino
+// ?p=entrar&id=..., que e o botao Entrar no grupo e equivalentes: cartao,
+// cartao Premium, ranking e pagina do grupo). Comportamento EXATO: o
+// script NAO intercepta o clique — sem preventDefault, sem trocar nem
+// atrasar o destino: o grupo abre NORMAL na aba atual pelo ?p=entrar; no
+// MESMO clique, window.open dispara o Smartlink numa OUTRA aba. O ouvinte
+// e ligado em cada botao (fase normal do clique no proprio link): se
+// outro fluxo interceptar o clique antes (ex.: estrategia Shopee em
+// captura, que segura o 1º clique), o evento nem chega ao botao e o
+// Smartlink nao dispara — ele so dispara junto do clique que abre o
+// grupo de verdade. Clique com Ctrl/Meta/Shift/Alt ou botao do meio nao
+// dispara (o navegador ja abre o grupo em outra aba por conta propria).
+// Zona desligada no gerenciador (nº 408) ou campo vazio/sem URL https =
+// script nao entra na pagina e os botoes seguem como antes. A caixinha
+// secundaria 'Conteudo parceiro' do nº 396 continua como esta.
+function smartlink_group_script_409(): string { if (!ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $raw409 = adsterra_code('smartlink'); if (!preg_match('#https://[^\s"\'<>]+#', $raw409, $m409)) return ''; $cfg409 = json_encode($m409[0], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return '<script>(function(){var U=' . $cfg409 . ';function fire409(ev){if(ev.defaultPrevented)return;if(typeof ev.button==="number"&&ev.button!==0)return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;try{window.open(U,"_blank","noopener");}catch(e){}}var as409=document.querySelectorAll("a[href*=\'p=entrar&\']");for(var i409=0;i409<as409.length;i409++){as409[i409].addEventListener("click",fire409);}})();</script>'; }
 // Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
 // Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
 // (nativo + banner 300x250 entre os grupos, em intervalos), fim de
@@ -1784,7 +1804,7 @@ function adsterra_zones_408(): array { return [
  'meio_banner' => 'Feed da lista — Banner 300x250 (a cada 6 grupos, 2ª inserção)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
  'popunder' => 'Popunder — carregador no fim da página',
- 'smartlink' => 'Smartlink (Direct Link) — só no botão parceiro secundário da inicial',
+ 'smartlink' => 'Smartlink (Direct Link) — em TODOS os botões de grupo (grupo abre normal e o anúncio abre junto em outra aba, nº 409) + botão parceiro da inicial',
 ]; }
 function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
 function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
