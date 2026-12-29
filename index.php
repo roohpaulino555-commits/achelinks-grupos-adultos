@@ -649,8 +649,10 @@ if ($p === 'home') {
         };
         $body = home_banners_html()
             . $search
+            . adsterra_slot('topo')
             . $premium133($destaques115)
             . $vertical132('Em alta', $emAlta115, 'flame', 4)
+            . adsterra_slot('meio')
             . $recentes145($recentes115)
             // Pedido nº 213: pop-ups de atividade real SO na pagina
             // inicial (este ramo e a home sem busca/categoria): grupo
@@ -811,7 +813,7 @@ if ($p === 'ranking') {
 if ($p === 'maioridade' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['adult_ok'] = true;
     if (!headers_sent()) setcookie('adultos_age_ok', '1', ['expires' => time() + 365 * 86400, 'path' => '/', 'samesite' => 'Lax', 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'), 'httponly' => true]); // AcheLinks Grupos Adultos: portao +18 SUAVE lembra a escolha por 1 ano
-    header('Location: ?p=home&cat=' . urlencode('Adulto 18+')); exit;
+    header('Location: ?p=home'); exit; // AcheLinks Grupos Adultos: portao suave volta pra inicial (sem cair no pop-up de orientacao)
 }
 
 // Pedido nº 210: salva a orientacao escolhida no pop-up da area +18 na
