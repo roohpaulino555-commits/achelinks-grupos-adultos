@@ -4613,13 +4613,10 @@ function garimpados3_data(): array {
         ['Fim de Ano Sem Companhia? 🎆', 'Adulto 18+', 'https://chat.whatsapp.com/KQIDANnK6j76RsKjGFP6F7', '', 'Papo animado, enquetes ousadas, provocação e figurinhas que só adulto entende. Só para maiores de 18 anos.'],
         ['Madrugada Sem Sono 🌙', 'Adulto 18+', 'https://chat.whatsapp.com/IsvGRobIf1D34esZ9EFnWo', '', 'Companhia de madrugada para maiores de 18 anos: conversa, risada e provocação sem julgamento.'],
         ['Entrou, Já Tem Papo 💬', 'Adulto 18+', 'https://chat.whatsapp.com/KYoYAaf1TdA8WfLHJJNCSr', '', 'Histórias de ex, crush e rolos mal resolvidos em tom de resenha, com humor e malícia. Só para adultos.'],
-        ['Porno selfie dos Peitos', 'Adulto 18+', 'https://chat.whatsapp.com/BkAdmsj0L5EL7gNyMh7Zbc', '', 'Grupo adulto de relacionamento e encontros para maiores de 18 anos, com respeito e consentimento.'],
         ['👑 ELITE +18', 'Adulto 18+', 'https://chat.whatsapp.com/CkNb58KUNKe7gokDyUZsEO', 'https://images.grupos-zap.com/udfc22d6a54857c9472d8d8d491288ec0-4829337211-06276a81cc7f39df.webp', 'Grupo de conteúdos e conversas +18 só para adultos; fotos em visualização única, figurinhas e áudios.'],
         ['Solteiros anônimos', 'Adulto 18+', 'https://chat.whatsapp.com/CWeGLrPbLSRGkkt2XaYjrO', 'https://gruposdowpp.com.br/foto/solteiros-anonimos-mxrzvea5.jpg', 'Adultos solteiros conversam, flertam e compartilham conteúdo adulto de forma anônima e consensual; entrada com aprovação do admin.'],
         ['MULHERES 24 HORAS🔥🤤🔞', 'Adulto 18+', 'https://chat.whatsapp.com/CjXcG1gDJBW1Z7fDLTFGiq', 'https://img.gruposbrasil.com.br/groups/prh207.webp', 'Comunidade ativa de conteúdo adulto, só para maiores de 18 anos.'],
         ['😈🌚CLUBE🍑DOS🍑DESEJO🌝😈', 'Adulto 18+', 'https://chat.whatsapp.com/Lfd8fy6DKEz4CZ0ph4sMfh', 'https://img.gruposbrasil.com.br/groups/3coa15.jpg', 'Grupo adulto de troca de mídias e conteúdo +18; proibidos links e conteúdo agressivo. Só para maiores de 18 anos.'],
-        ['Rainbow putaria', 'Adulto 18+', 'https://chat.whatsapp.com/EblYTOU2xyZ8xO6d65C0hL', '', 'Grupo adulto LGBT+ no WhatsApp: figurinhas e vídeos +18, só para maiores de 18 anos.'],
-        ['Bate Papo e Encontro Gay ²⁰²³', 'Adulto 18+', 'https://chat.whatsapp.com/I00zpzB0H5V3pQdyKFme7S', '', 'Grupo adulto gay de bate-papo e encontros, somente para maiores de 18 anos.'],
         ['MUSAS EXUBERANTES 😈', 'Adulto 18+', 'https://chat.whatsapp.com/CnVUR7foSDK7FLK6zlhrFT', '', 'Grupo +18 de conteúdo adulto diário; ao entrar, apresente-se. Só para maiores de 18 anos.'],
     ];
 }
@@ -4655,6 +4652,7 @@ function seed_garimpados3(): array {
         $probe = probe_invite($url);
         if ($probe['verdict'] === 'broken') { $skipped++; continue; } // revalidacao falhou: fica de fora
         if ($photo === '' && is_real_invite_photo((string)($probe['photo_url'] ?? ''))) $photo = $probe['photo_url']; // nº 160: dado garimpado sem foto usa a foto real da sonda
+        if ($photo === '') { $skipped++; continue; } // AcheLinks Grupos Adultos: foto obrigatoria (confere DENTRO do seed adulto)
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         try {
             $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
@@ -4681,9 +4679,9 @@ function seed_garimpados3(): array {
 function garimpados_telegram_adultos_data(): array {
     return [
         ['Casais Liberais Porto Alegre', 'Adulto 18+', 'https://t.me/CasaisLiberaisPOA', '', 'Grupo de encontros do meio liberal em Porto Alegre e região: casais, solteiros e solteiras, somente maiores de 18 anos, com moderação ativa.'],
-        ['Clube do Prazer', 'Adulto 18+', 'https://t.me/+XbS_j2yfWLhkYjNh', '', 'Espaço reservado e discreto para adultos: conteúdo +18, troca de experiências e conversa só para maiores de 18 anos.'],
-        ['CofrinhoHot', 'Adulto 18+', 'https://t.me/+twGNiBoWaT5iYTdh', '', 'Comunidade +18 exclusiva para maiores de idade: conteúdos adultos, novidades e compartilhamentos em ambiente reservado.'],
-        ['Sweet & Spicy', 'Adulto 18+', 'https://t.me/+QmZpb967qrdmZDFh', '', 'Grupo adulto 18+ Sweet & Spicy: conteúdo adulto de casal, só para maiores de 18 anos.'],
+        ['Clube do Prazer', 'Adulto 18+', 'https://t.me/+XbS_j2yfWLhkYjNh', 'https://img.gruposbrasil.com.br/groups/p3ie4j.webp', 'Espaço reservado e discreto para adultos: conteúdo +18, troca de experiências e conversa só para maiores de 18 anos.'],
+        ['CofrinhoHot', 'Adulto 18+', 'https://t.me/+twGNiBoWaT5iYTdh', 'https://img.gruposbrasil.com.br/groups/3zgz11.webp', 'Comunidade +18 exclusiva para maiores de idade: conteúdos adultos, novidades e compartilhamentos em ambiente reservado.'],
+        ['Sweet & Spicy', 'Adulto 18+', 'https://t.me/+QmZpb967qrdmZDFh', 'https://img.gruposbrasil.com.br/groups/1uunt0.webp', 'Grupo adulto 18+ Sweet & Spicy: conteúdo adulto de casal, só para maiores de 18 anos.'],
     ];
 }
 function seed_adultos_telegram(): array {
@@ -4705,10 +4703,15 @@ function seed_adultos_telegram(): array {
         if ($dup->fetch()) { $skipped++; continue; }
         $probe = probe_invite($url);
         if ($probe['verdict'] === 'broken') { $skipped++; continue; }
-        if (!empty($probe['name'])) $name = $probe['name'];
-        if ($photo === '' && is_real_invite_photo((string)($probe['photo_url'] ?? ''))) $photo = $probe['photo_url'];
+        $probeName = trim((string)($probe['name'] ?? ''));
+        $genericNames = ['join group chat on telegram', 'telegram: join group chat', 'telegram: contact', 'telegram'];
+        if ($probeName !== '' && !in_array(mb_strtolower($probeName), $genericNames, true) && !str_starts_with(mb_strtolower($probeName), 'telegram: contact')) $name = $probeName;
+        $probePhoto = (string)($probe['photo_url'] ?? '');
+        if (str_contains($probePhoto, 'telegram.org/img')) $probePhoto = ''; // logo generico do Telegram nao e foto do grupo
+        if ($probePhoto !== '' && is_real_invite_photo($probePhoto)) $photo = $probePhoto;
         if ($photo === '') { $skipped++; continue; } // foto obrigatoria
-        if (!empty($probe['description'])) $desc = $probe['description'];
+        $probeDesc = trim((string)($probe['description'] ?? ''));
+        if ($probeDesc !== '' && mb_strlen($probeDesc) >= 30 && !str_contains(mb_strtolower($probeDesc), 'join group chat')) $desc = $probeDesc;
         $linkStatus = $probe['verdict'] === 'ok' ? 'ok' : 'unknown';
         try {
             $pdo->prepare("INSERT INTO groups_whats (user_id, name, category, description, invite_url, photo_url, banner_url, rules, city, state, is_adult, adult_orientation, platform, status, block_reason, clicks, highlight_until, link_status, link_checked_at, free_expires_at, source, created_at) VALUES (?,?,?,?,?,?, '', '', '', '', 1, ?, 'telegram', 'approved', '', 0, NULL, ?, ?, ?, 'garimpado', ?)")
