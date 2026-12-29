@@ -1767,12 +1767,33 @@ function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
 function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
-function smartlink_partner_button_396(): string { if (!ads_consent_ok()) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
-function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; // Pedido nº 407: espaco RESERVADO e VISIVEL em cada posicao (altura minima do formato + rotulo discreto "Publicidade"), pra caixa existir na pagina renderizada mesmo antes do script preencher e pra conferência visual ser possivel; o codigo salvo entra INTOCADO dentro da caixa.
- $minH407 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250];
- $wrap407 = function (string $name, string $code) use ($minH407): string { $mh = $minH407[$name] ?? 50; return '<div class="adsterra-slot adsterra-' . e($name) . '" data-ad-slot="' . e($name) . '" style="text-align:center;margin:14px auto;max-width:100%;min-height:' . $mh . 'px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden"><span style="display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#9aa7a0;margin:0 0 4px">Publicidade</span>' . $code . '</div>'; };
- if ($slot === 'meio') { $h = ''; foreach (['meio_native','meio_banner'] as $sub395) { $c395 = adsterra_code($sub395); if ($c395 !== '') $h .= $wrap407($sub395, $c395); } return $h; } $code = adsterra_code($slot); if ($code === '') return ''; return $wrap407($slot, $code); }
-function adsterra_popunder(): string { $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return $code; }
+function smartlink_partner_button_396(): string { if (!ads_consent_ok() || !adsterra_on_408('smartlink')) return ''; $url396 = adsterra_code('smartlink'); if ($url396 === '' || !preg_match('#^https://#i', $url396)) return ''; return '<section class="box smartlink-parceiro396" style="text-align:center;margin:14px auto"><p class="meta" style="margin:0 0 8px">Conteúdo parceiro</p><a class="btn" href="' . e($url396) . '" target="_blank" rel="noopener sponsored">Ver conteúdo parceiro +18</a></section>'; }
+// Pedido nº 408 (dono, 2026-12-29): CAMADA DE PUBLICIDADE estruturada.
+// Zonas FIXAS do layout (componentes, nao codigo solto): topo, feed
+// (nativo + banner 300x250 entre os grupos, em intervalos), fim de
+// pagina e popunder (carregador no fim do body, via layout). Cada zona
+// tem codigo proprio e liga/desliga proprio no admin (aba Adsterra):
+// setting adsterra_<zona>_on ('1'/'0'; sem registro = ligada, pra
+// preservar o comportamento dos nº 395/406/407). Zona desligada ou sem
+// codigo devolve '' — some sem deixar espaco nem quebrar o layout.
+// Zona ligada COM codigo renderiza a caixa com moldura VERMELHA da
+// marca (identidade do site) e rotulo "Publicidade".
+function adsterra_zones_408(): array { return [
+ 'topo' => 'Topo — Banner 320x50',
+ 'meio_native' => 'Feed da lista — Native Banner (a cada 6 grupos, 1ª inserção)',
+ 'meio_banner' => 'Feed da lista — Banner 300x250 (a cada 6 grupos, 2ª inserção)',
+ 'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
+ 'popunder' => 'Popunder — carregador no fim da página',
+ 'smartlink' => 'Smartlink (Direct Link) — só no botão parceiro secundário da inicial',
+]; }
+function adsterra_on_408(string $slot): bool { try { $v408 = setting_get('adsterra_' . $slot . '_on'); } catch (Throwable $e) { return true; } if ($v408 === null || (string)$v408 === '') return true; return (string)$v408 === '1'; }
+function adsterra_slot(string $slot): string { if (!ads_consent_ok()) return ''; if ($slot === 'fim_pagina') $slot = 'fim';
+ $minH408 = ['topo' => 50, 'meio_native' => 120, 'meio_banner' => 250, 'fim' => 250];
+ $wrap408 = function (string $name, string $code) use ($minH408): string { $mh = $minH408[$name] ?? 50; return '<div class="adsterra-slot adsterra-' . e($name) . ' ad-zone408" data-ad-slot="' . e($name) . '" data-ad-zone="408" style="text-align:center;margin:14px auto;max-width:100%;min-height:' . $mh . 'px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;border:1px solid #c10f1e;border-radius:12px;background:#fff5f5;padding:6px;box-sizing:border-box"><span style="display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#c10f1e;margin:0 0 4px">Publicidade</span>' . $code . '</div>'; };
+ if ($slot === 'meio' || $slot === 'feed') { $h = ''; foreach (['meio_native','meio_banner'] as $sub408) { if (!adsterra_on_408($sub408)) continue; $c408 = adsterra_code($sub408); if ($c408 !== '') $h .= $wrap408($sub408, $c408); } return $h; }
+ if (!adsterra_on_408($slot)) return '';
+ $code = adsterra_code($slot); if ($code === '') return ''; return $wrap408($slot, $code); }
+function adsterra_popunder(): string { if (!adsterra_on_408('popunder')) return ''; $code = adsterra_code('popunder'); if ($code === '' || !ads_consent_ok()) return ''; return '<!-- ad-zone408:popunder -->' . $code; }
 
 function group_url(array $g): string { return site_base().'/grupo/'.(int)$g['id'].'-'.slugify($g['name']).'/'; }
 function category_seo(string $c): array {
