@@ -1,4 +1,4 @@
-:root{--green:#25D366;--green-d:#075E54;--green-btn:#128C7E;--bg:#fff;--soft:#f4f6f5;--line:#e2e8e5;--ink:#111b16;--muted:#5b6b62;--gold:#f7c948;--gold-bg:#fff7db;--danger:#b3261e}
+:root{--green:#25D366;--green-d:#075E54;--green-btn:#128C7E;--bg:#fff;--soft:#f4f6f5;--line:#e2e8e5;--ink:#111b16;--muted:#5b6b62;--gold:#c10f1e;--gold-bg:#fdeeee;--danger:#b3261e}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 16px;z-index:10;flex-wrap:wrap}
@@ -40,7 +40,7 @@ section h2{margin:20px 0 10px;font-size:1.2rem}
 .acts-compact[open] .acts-toggle::after{content:"Contrair";font-size:.8rem}
 .acts-compact .acts-list{max-height:220px;overflow-y:auto;padding:0 14px 10px}
 .acts-compact .acts-list .meta{padding:3px 0;border-top:1px solid var(--line)}
-.badge-gold{background:var(--gold-bg);color:#7a5200;border:1px solid var(--gold);font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
+.badge-gold{background:var(--gold-bg);color:#8f0a16;border:1px solid var(--gold);font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
 .btn-join{background:var(--green);color:#063d24;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:10px;flex:none}
 .box{max-width:640px;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
 .box.detail{max-width:640px}
@@ -116,7 +116,7 @@ img{max-width:100%}
 .expired-box{border:2px solid var(--danger);background:#fdeceb;border-radius:12px;padding:12px;margin:10px 0;font-size:.95rem}
 .expired-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .expired-actions form{margin:0!important}
-.btn-upgrade{background:var(--gold);color:#5c4300!important;border:1px solid #d9a400}
+.btn-upgrade{background:var(--gold);color:#ffffff!important;border:1px solid #a50d1a}
 /* Pedido nº 8: caixa da prorrogacao expressa (+24h por R$ 2,90) */
 /* Pedido nº 7: a mesma caixa vira a oferta completa de extensao, com um
    botao direto de checkout pra cada opcao (expressa + planos 7/20/30). */
@@ -213,13 +213,13 @@ footer{margin-top:36px}
 .card-stats{display:flex;align-items:center;gap:5px;margin-top:3px}
 .btn-join-big{display:block;text-align:center;background:var(--green);color:#04331b;font-weight:800;font-size:1.12rem;padding:16px 18px;border-radius:14px;text-decoration:none;box-shadow:0 6px 16px rgba(37,211,102,.35);letter-spacing:.01em}
 .btn-join-big:active{transform:scale(.99)}
-.card-vip{border:3px solid var(--gold);background:linear-gradient(180deg,#fffbe8,#fff);box-shadow:0 10px 26px rgba(217,164,0,.22)}
-.btn-join-vip{background:linear-gradient(180deg,#ffd94d,#f7c948);color:#4a3200;box-shadow:0 6px 16px rgba(217,164,0,.4)}
-.vip-ribbon{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;font-weight:900;font-size:.92rem;letter-spacing:.06em;padding:7px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.28);border:1px solid #d9a400;line-height:1}
-.badge-vip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;border:1px solid #d9a400;font-size:.85rem;font-weight:900;letter-spacing:.05em;border-radius:999px;padding:4px 12px;vertical-align:middle}
+.card-vip{border:3px solid var(--gold);background:linear-gradient(180deg,#fff1f1,#fff);box-shadow:0 10px 26px rgba(193,15,30,.22)}
+.btn-join-vip{background:linear-gradient(180deg,#e83a4a,#c10f1e);color:#ffffff;box-shadow:0 6px 16px rgba(193,15,30,.4)}
+.vip-ribbon{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#e83a4a,#c10f1e);color:#ffffff;font-weight:900;font-size:.92rem;letter-spacing:.06em;padding:7px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.28);border:1px solid #a50d1a;line-height:1}
+.badge-vip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#e83a4a,#c10f1e);color:#ffffff;border:1px solid #a50d1a;font-size:.85rem;font-weight:900;letter-spacing:.05em;border-radius:999px;padding:4px 12px;vertical-align:middle}
 .badge-vip-lg{font-size:1.05rem;padding:8px 18px}
 /* Pedido nº 115: selo PREMIUM do plano pago ativo no cartao do grupo */
-.badge-premium{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;border:1px solid #d9a400;font-size:.78rem;font-weight:900;letter-spacing:.07em;border-radius:999px;padding:4px 12px;vertical-align:middle;box-shadow:0 3px 8px rgba(217,164,0,.28)}
+.badge-premium{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#e83a4a,#c10f1e);color:#ffffff;border:1px solid #a50d1a;font-size:.78rem;font-weight:900;letter-spacing:.07em;border-radius:999px;padding:4px 12px;vertical-align:middle;box-shadow:0 3px 8px rgba(193,15,30,.28)}
 .card-premium-row{margin:6px 0 0;text-align:center}
 .detail-head{display:flex;gap:16px;align-items:center;margin:6px 0 4px}
 .detail-photo{width:118px;height:118px;border-radius:24px;object-fit:cover;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.12);background:var(--soft)}
@@ -432,8 +432,8 @@ img[width][height]{height:auto}
 .premium-slide .card{flex:1 1 auto;width:100%;max-width:520px;margin:0 auto}
 .premium-dots{display:flex;gap:6px;justify-content:center;margin-top:2px}
 .premium-dot{width:9px;height:9px;border-radius:50%;border:none;background:#e8d48a;cursor:pointer;padding:0}
-.premium-dot.on{background:#d9a400}
-.premium-hint{text-align:center;color:#8a6d00;font-size:.85rem;font-weight:700;margin:7px 0 0}
+.premium-dot.on{background:#a50d1a}
+.premium-hint{text-align:center;color:#8f0a16;font-size:.85rem;font-weight:700;margin:7px 0 0}
 .home-list{display:flex!important;flex-direction:column;gap:12px;column-count:auto!important}
 .home-list .card-v3{flex-direction:row!important;align-items:center!important;text-align:left!important;height:auto!important;padding:12px 14px!important;gap:12px}
 .home-list .card-round{width:76px;height:76px;margin:0;flex:none}
@@ -452,8 +452,8 @@ img[width][height]{height:auto}
 .home-more .home-list{margin-top:12px}
 @media(max-width:380px){.home-list .card-round,.home-list .card-round-img{width:64px;height:64px}.home-list .card-v3{padding:10px 11px!important;gap:10px}}
 /* Pedido nº 132: cartao pago usa as classes Premium (mesmo visual dourado) */
-.card-premium{border:3px solid #f7c948;background:linear-gradient(180deg,#fffbe8,#fff);box-shadow:0 10px 26px rgba(217,164,0,.22)}
-.btn-join-premium{background:linear-gradient(180deg,#ffd94d,#f7c948)!important;color:#4a3200!important;box-shadow:0 6px 16px rgba(217,164,0,.4)}
+.card-premium{border:3px solid #c10f1e;background:linear-gradient(180deg,#fff1f1,#fff);box-shadow:0 10px 26px rgba(193,15,30,.22)}
+.btn-join-premium{background:linear-gradient(180deg,#e83a4a,#c10f1e)!important;color:#ffffff!important;box-shadow:0 6px 16px rgba(193,15,30,.4)}
 
 /* Pedido nº 133: secao Premium no design APROVADO v4 — carrossel logo
    abaixo das categorias, cartao mais ESTREITO que a tela (o proximo
@@ -464,21 +464,21 @@ img[width][height]{height:auto}
    verde "Entrar no grupo". Bolinha ativa vira pilula dourada. */
 .home-premium h2{border-left:none;padding-left:0}
 .premium-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
-.premium-crown{color:#d9a400;display:grid;place-items:center;flex:none}
+.premium-crown{color:#a50d1a;display:grid;place-items:center;flex:none}
 .premium-crown .ic{width:30px;height:30px}
 .premium-head h2{margin:0;font-size:1.55rem;letter-spacing:-.01em}
 .premium-sub{color:#7c8a81;font-size:.94rem;font-weight:600}
 .premium-track{gap:12px;padding:8px 2px 12px;scroll-padding-left:2px}
 .premium-slide{flex:0 0 86%;max-width:520px;padding:0;display:flex}
 @media(min-width:700px){.premium-slide{flex-basis:47%}}
-.pcard{position:relative;flex:1 1 auto;width:100%;background:linear-gradient(140deg,#fffdf5 0%,#fff8e6 58%,#fffdf7 100%);border:1.5px solid #e6c566;border-radius:22px;padding:18px 16px 16px;box-shadow:0 10px 24px rgba(190,145,20,.15);overflow:hidden;display:flex;flex-direction:column}
+.pcard{position:relative;flex:1 1 auto;width:100%;background:linear-gradient(140deg,#fffdf5 0%,#fff8e6 58%,#fffdf7 100%);border:1.5px solid #e5737d;border-radius:22px;padding:18px 16px 16px;box-shadow:0 10px 24px rgba(190,145,20,.15);overflow:hidden;display:flex;flex-direction:column}
 .pcard::before{content:"";position:absolute;top:-52px;right:-52px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(247,201,72,.42),rgba(247,201,72,0) 70%);pointer-events:none}
 .pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative}
 .pcard-photo{flex:none;line-height:0}
-.pcard-photo img{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #e9c766;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.pcard-photo img{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #e5737d;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
 .pcard-head{flex:1;min-width:0}
 .pcard-badge-row{margin:0 0 8px;text-align:right}
-.pcard .badge-premium{background:linear-gradient(180deg,#ffd94d,#f0b90b);border-color:#d9a400;box-shadow:0 3px 8px rgba(217,164,0,.30)}
+.pcard .badge-premium{background:linear-gradient(180deg,#e83a4a,#c10f1e);border-color:#a50d1a;box-shadow:0 3px 8px rgba(193,15,30,.30)}
 .pcard-name{font-family:Georgia,'Times New Roman',serif;font-size:1.48rem;line-height:1.16;font-weight:700;color:#14231a;margin:0;overflow-wrap:break-word}
 .pcard-summary{margin:8px 0 0;color:#5c665e;font-size:.97rem;line-height:1.45}
 .pcard-clicks{margin:auto 0 0;padding-top:14px;color:#77837a;font-size:.92rem;display:flex;align-items:center;gap:6px;position:relative}
@@ -488,7 +488,7 @@ img[width][height]{height:auto}
 .pcard-join .ic{width:1.2em;height:1.2em}
 .premium-dots{gap:7px;margin-top:4px}
 .premium-dot{width:8px;height:8px;background:#eadfae;transition:all .2s ease}
-.premium-dot.on{width:22px;border-radius:99px;background:#d9a400}
+.premium-dot.on{width:22px;border-radius:99px;background:#a50d1a}
 .premium-hint{color:#9a958a;font-size:.88rem;font-weight:600}
 @media(max-width:380px){.pcard-photo img{width:88px;height:88px}.pcard-name{font-size:1.3rem}.premium-head h2{font-size:1.4rem}}
 
@@ -553,7 +553,7 @@ img[width][height]{height:auto}
 .home-premium .pcard .badge-premium{font-size:.7rem;padding:3px 10px}
 .home-premium .pcard-name{font-size:1.18rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-premium .pcard-summary{margin:4px 0 0;font-size:.9rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
-.home-premium .pcard-foot{margin-top:auto;padding-top:10px;border-top:1px solid rgba(217,164,0,.18);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.home-premium .pcard-foot{margin-top:auto;padding-top:10px;border-top:1px solid rgba(193,15,30,.18);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
 .home-premium .pcard-clicks{margin:0;padding-top:0;font-size:.85rem;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .home-premium .pcard-join{margin-top:0;flex:none;font-size:.95rem;padding:10px 16px;border-radius:11px;box-shadow:0 4px 12px rgba(31,180,87,.30)}
 @media(max-width:380px){.home-premium .pcard{padding:11px 12px}.home-premium .pcard-photo img{width:64px;height:64px}.home-premium .pcard-name{font-size:1.08rem}.home-premium .pcard-join{font-size:.9rem;padding:9px 13px}.home-premium .pcard-clicks{font-size:.8rem}}
@@ -575,18 +575,18 @@ img[width][height]{height:auto}
 .premium-sub{display:none!important}
 .home-premium .premium-track{align-items:stretch}
 .home-premium .premium-slide{display:flex;height:auto}
-.home-premium .pcard{height:100%;display:flex;flex-direction:column;background:linear-gradient(150deg,#fffef9 0%,#fff8e1 55%,#fffdf4 100%);border:1.5px solid #ecd27c;border-radius:26px;padding:20px 18px 16px;box-shadow:0 10px 24px rgba(190,145,20,.14);gap:0}
+.home-premium .pcard{height:100%;display:flex;flex-direction:column;background:linear-gradient(150deg,#fffef9 0%,#fdeeee 55%,#fffdf4 100%);border:1.5px solid #ecd27c;border-radius:26px;padding:20px 18px 16px;box-shadow:0 10px 24px rgba(190,145,20,.14);gap:0}
 .home-premium .pcard::before{top:-64px;right:-64px;width:140px;height:140px}
 .home-premium .pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative;margin-bottom:14px}
 .home-premium .pcard-photo-wrap{position:relative;flex:none;margin-top:18px;line-height:0}
 .home-premium .pcard-badge-onphoto{position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:3;line-height:1}
-.home-premium .pcard-badge-onphoto .badge-premium{font-size:.68rem;padding:4px 11px;letter-spacing:.08em;box-shadow:0 4px 10px rgba(217,164,0,.35);white-space:nowrap}
+.home-premium .pcard-badge-onphoto .badge-premium{font-size:.68rem;padding:4px 11px;letter-spacing:.08em;box-shadow:0 4px 10px rgba(193,15,30,.35);white-space:nowrap}
 .home-premium .pcard-photo{display:block;line-height:0}
-.home-premium .pcard-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;border:3px solid #e9c766;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.home-premium .pcard-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;border:3px solid #e5737d;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
 .home-premium .pcard-head{flex:1;min-width:0;padding-top:16px}
 .home-premium .pcard-name{font-family:inherit;font-size:1.32rem;line-height:1.18;font-weight:800;color:#12261a;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-premium .pcard-summary{margin:7px 0 0;font-size:.94rem;line-height:1.42;color:#66706a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.home-premium .pcard-foot{margin-top:auto;padding-top:13px;margin-bottom:0;border-top:1px solid rgba(217,164,0,.20);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.home-premium .pcard-foot{margin-top:auto;padding-top:13px;margin-bottom:0;border-top:1px solid rgba(193,15,30,.20);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
 .home-premium .pcard-clicks{margin:0;padding-top:0;font-size:.9rem;color:#77837a;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .home-premium .pcard-join{margin-top:0;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1fb457;color:#fff;font-weight:800;font-size:.98rem;padding:12px 17px;border-radius:13px;text-decoration:none;box-shadow:0 5px 14px rgba(31,180,87,.32)}
 @media(max-width:380px){.home-premium .pcard{padding:17px 14px 14px}.home-premium .pcard-photo img{width:84px;height:84px}.home-premium .pcard-name{font-size:1.18rem}.home-premium .pcard-join{font-size:.9rem;padding:11px 13px}.home-premium .pcard-clicks{font-size:.82rem}.premium-head h2{font-size:1.45rem!important}}
@@ -603,7 +603,7 @@ img[width][height]{height:auto}
    esquerda e botao Entrar a direita. */
 .home-premium .pcard{overflow:hidden;margin-top:0}
 .home-premium .pcard-badge-top{position:static;transform:none;align-self:flex-start;display:inline-flex;margin:0 0 12px 2px;z-index:2;line-height:1;pointer-events:none}
-.home-premium .pcard-badge-top .badge-premium{font-size:.72rem;padding:5px 14px;letter-spacing:.1em;box-shadow:0 4px 12px rgba(217,164,0,.38);white-space:nowrap}
+.home-premium .pcard-badge-top .badge-premium{font-size:.72rem;padding:5px 14px;letter-spacing:.1em;box-shadow:0 4px 12px rgba(193,15,30,.38);white-space:nowrap}
 .home-premium .pcard-badge-onphoto{display:none!important}
 .home-premium .pcard-photo-wrap{margin-top:0}
 .home-premium .pcard-top{align-items:flex-start;margin-bottom:14px}
@@ -624,9 +624,9 @@ img[width][height]{height:auto}
 
 
 /* Pedido 166: TEXTURA PREMIUM no fundo do cartao — mockup v11 */
-.home-premium .pcard{isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fff8e1 74%,#fffdf4 100%);border:1.5px solid #ecd27c;box-shadow:0 10px 24px rgba(190,145,20,.16)}
-.home-premium .pcard::before{content:"";position:absolute;top:-26px;right:-30px;width:236px;height:168px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23d9a400' stroke-opacity='.14' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23d9a400' fill-opacity='.10'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;z-index:0}
-.home-premium .pcard::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.55'/%3E%3C/svg%3E") no-repeat 76% 9%/13px 13px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat 94% 56%/9px 9px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.40'/%3E%3C/svg%3E") no-repeat 58% 93%/10px 10px,radial-gradient(circle,rgba(217,164,0,.20) 1.2px,rgba(217,164,0,0) 2.2px) 88% 30%/26px 26px no-repeat,radial-gradient(circle,rgba(217,164,0,.16) 1px,rgba(217,164,0,0) 2px) 30% 88%/22px 22px no-repeat;pointer-events:none;z-index:0}
+.home-premium .pcard{isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fdeeee 74%,#fffdf4 100%);border:1.5px solid #ecd27c;box-shadow:0 10px 24px rgba(190,145,20,.16)}
+.home-premium .pcard::before{content:"";position:absolute;top:-26px;right:-30px;width:236px;height:168px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23a50d1a' stroke-opacity='.14' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23a50d1a' fill-opacity='.10'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;z-index:0}
+.home-premium .pcard::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23d92335' fill-opacity='.55'/%3E%3C/svg%3E") no-repeat 76% 9%/13px 13px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23d92335' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat 94% 56%/9px 9px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23d92335' fill-opacity='.40'/%3E%3C/svg%3E") no-repeat 58% 93%/10px 10px,radial-gradient(circle,rgba(193,15,30,.20) 1.2px,rgba(193,15,30,0) 2.2px) 88% 30%/26px 26px no-repeat,radial-gradient(circle,rgba(193,15,30,.16) 1px,rgba(193,15,30,0) 2px) 30% 88%/22px 22px no-repeat;pointer-events:none;z-index:0}
 .home-premium .pcard-top{z-index:2}
 .home-premium .pcard-badge-top{z-index:2}
 
@@ -645,17 +645,17 @@ img[width][height]{height:auto}
    Mesma altura em todos os cartoes do carrossel. */
 .premium-head{margin:10px 0 12px!important;gap:9px;flex-wrap:nowrap}
 .premium-head h2{font-size:1.68rem!important;font-weight:800;color:#0f2418;letter-spacing:-.015em}
-.premium-crown{color:#e0a800}
+.premium-crown{color:#a50d1a}
 .premium-crown .ic{width:34px;height:34px}
 .premium-sub{display:none!important}
 .home-premium .premium-track{align-items:stretch}
 .home-premium .premium-slide{display:flex;height:auto}
-.home-premium .pcard{height:100%;display:flex;flex-direction:column;gap:0;padding:20px 18px 16px;border-radius:26px;border:1.5px solid #ecd27c;isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fff8e1 74%,#fffdf4 100%);box-shadow:0 10px 24px rgba(190,145,20,.16);overflow:hidden}
+.home-premium .pcard{height:100%;display:flex;flex-direction:column;gap:0;padding:20px 18px 16px;border-radius:26px;border:1.5px solid #ecd27c;isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fdeeee 74%,#fffdf4 100%);box-shadow:0 10px 24px rgba(190,145,20,.16);overflow:hidden}
 .home-premium .pcard-badge-top{position:static;transform:none;align-self:flex-start;display:inline-flex;margin:0 0 12px 0;z-index:2;line-height:1;pointer-events:none}
-.home-premium .pcard-badge-top .badge-premium{font-size:.76rem;padding:7px 16px;letter-spacing:.1em;background:linear-gradient(180deg,#ffd94d,#f5b800);border:1px solid #d9a400;color:#5c4300;box-shadow:0 4px 12px rgba(217,164,0,.38);white-space:nowrap}
+.home-premium .pcard-badge-top .badge-premium{font-size:.76rem;padding:7px 16px;letter-spacing:.1em;background:linear-gradient(180deg,#e83a4a,#c10f1e);border:1px solid #a50d1a;color:#ffffff;box-shadow:0 4px 12px rgba(193,15,30,.38);white-space:nowrap}
 .home-premium .pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative;z-index:2;margin-bottom:0}
 .home-premium .pcard-photo{display:block;flex:none;line-height:0}
-.home-premium .pcard-photo img{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #eec95e;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.home-premium .pcard-photo img{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #e85d6a;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
 .home-premium .pcard-head{flex:1;min-width:0;padding-top:4px}
 .home-premium .pcard-name{font-family:inherit;font-size:1.42rem;line-height:1.16;font-weight:800;letter-spacing:-.01em;color:#0f2418;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
 .home-premium .pcard-summary{margin:7px 0 0;font-size:.97rem;line-height:1.45;color:#68736c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -667,7 +667,7 @@ img[width][height]{height:auto}
 @media(max-width:380px){.home-premium .pcard{padding:17px 14px 14px}.home-premium .pcard-photo img{width:100px;height:100px}.home-premium .pcard-name{font-size:1.28rem}.home-premium .pcard-join{font-size:.95rem;padding:12px 16px}.home-premium .pcard-clicks{font-size:.85rem}.premium-head h2{font-size:1.5rem!important}.premium-crown .ic{width:30px;height:30px}} 
 
 /* Pedido 174 */ 
-.home-premium .pcard::before{top:-10px;right:-12px;width:118px;height:84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23d9a400' stroke-opacity='.07' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23d9a400' fill-opacity='.05'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain} 
+.home-premium .pcard::before{top:-10px;right:-12px;width:118px;height:84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23a50d1a' stroke-opacity='.07' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23a50d1a' fill-opacity='.05'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain} 
 .home-premium .pcard-house169 .pcard-house-foot174{margin-top:0;padding-top:12px;display:flex;align-items:stretch;justify-content:stretch;gap:0} 
 .home-premium .pcard-house169 .pcard-house-join174{flex:1 1 auto;width:100%;max-width:100%;box-sizing:border-box;margin-top:0;white-space:nowrap;overflow:visible;text-align:center;font-size:1rem;padding:13px 10px} 
 @media(max-width:380px){.home-premium .pcard-house169 .pcard-house-join174{font-size:.93rem;padding:12px 8px;gap:6px}}
@@ -676,8 +676,8 @@ img[width][height]{height:auto}
 .hamb-btn{flex:none;display:flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;padding:10px;border:none;border-radius:50%;background:#e9fbf0;cursor:pointer}.hamb-btn span{display:block;height:2.5px;border-radius:2px;background:#0a7a42}.drawer-overlay{position:fixed;inset:0;background:rgba(6,40,24,.45);z-index:90}.side-drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:#fff;z-index:95;transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 28px rgba(6,61,36,.18);overflow-y:auto;padding:16px}.side-drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.drawer-close{border:none;background:#eef2ef;width:38px;height:38px;border-radius:50%;font-size:1.3rem;cursor:pointer}.drawer-cat{display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-bottom:1px solid #edf0ee;color:#24352b;text-decoration:none;font-weight:600}.drawer-expand{margin-top:12px;width:100%;background:#e9fbf0;color:#0a7a42;border:1px solid #d7f2df;font-weight:800;padding:11px;border-radius:999px;cursor:pointer}.header-inner{flex-wrap:nowrap!important}.top-nav{flex-wrap:nowrap!important}
 
 /* Pedido nº 194: botaozinho Ranking ao lado do titulo Premium (inicial) */
-.premium-rank-btn194{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#fff8e1;border:1px solid #ecd27a;color:#8a6d00;font-size:.78rem;font-weight:800;line-height:1;text-decoration:none;white-space:nowrap}
-.premium-rank-btn194 .ic{width:15px;height:15px;color:#d9a400}
+.premium-rank-btn194{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#fdeeee;border:1px solid #e5737d;color:#8f0a16;font-size:.78rem;font-weight:800;line-height:1;text-decoration:none;white-space:nowrap}
+.premium-rank-btn194 .ic{width:15px;height:15px;color:#a50d1a}
 .premium-rank-btn194:active{background:#fdf0bd}
 @media(max-width:380px){.premium-rank-btn194{font-size:.72rem;padding:5px 9px}.premium-rank-btn194 .ic{width:14px;height:14px}}
 
@@ -736,7 +736,7 @@ img[width][height]{height:auto}
 /* Pedido 247 - menu lateral mockup v3 */
 .drawer-top247{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
 .drawer-btn247{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 6px;border-radius:12px;text-decoration:none;font-weight:800;font-size:.82rem;letter-spacing:.02em;text-align:center}
-.drawer-rank247{background:linear-gradient(135deg,#f6c945,#ffd700);color:#1a1a1a;border:1px solid #d4af37}
+.drawer-rank247{background:linear-gradient(135deg,#d92335,#c10f1e);color:#1a1a1a;border:1px solid #b3122a}
 .drawer-adult247{background:#fff;color:#24352b;border:1px solid #d9e0db}
 .drawer-badge18{display:inline-grid;place-items:center;background:#e53935;color:#fff;font-size:.62rem;font-weight:900;border-radius:50%;width:26px;height:26px;flex:none;line-height:1}
 .drawer-trophy247{font-size:1rem;line-height:1}

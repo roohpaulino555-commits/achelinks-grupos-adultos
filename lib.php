@@ -2877,7 +2877,7 @@ function checkout_social_html_94(): string {
         . '.chk94-reviews h2{border:none;padding:0;margin:0 0 10px;font-size:1.08rem;display:block}'
         . '.chk94-track{display:flex;transition:transform .55s ease}'
         . '.chk94-slide{flex:0 0 100%;min-width:0;padding:2px 4px;text-align:center}'
-        . '.chk94-stars{color:#f5b800;font-size:1.25rem;letter-spacing:3px;line-height:1}'
+        . '.chk94-stars{color:#c10f1e;font-size:1.25rem;letter-spacing:3px;line-height:1}'
         . '.chk94-quote{font-size:1.05rem;line-height:1.5;margin:10px 0 6px;color:#24352b}'
         . '.chk94-author{margin:0;font-weight:700;color:#0a7a42}.chk94-author span{font-weight:400;color:#5b6b62}'
         . '.chk94-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}'
