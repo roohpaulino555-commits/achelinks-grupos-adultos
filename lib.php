@@ -1841,7 +1841,31 @@ function adsterra_seed_395(): void { static $ran395 = false; if ($ran395) return
 // admin (adsterra_smartlink).
 function adsterra_smartlink_url_396(): string { return 'https://full-measure.org/4/3b45524a0b16dbf610468a772e010139'; }
 function adsterra_smartlink_seed_396(): void { static $ran396 = false; if ($ran396) return; $ran396 = true; try { if ((string)(setting_get('adsterra_seed396_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_smartlink') ?? '')) === '') setting_set('adsterra_smartlink', adsterra_smartlink_url_396()); setting_set('adsterra_seed396_done', (string)time()); } catch (Throwable $e) {} }
-function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); if ($slot === 'painel_banner') painel_banner_seed_424(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+function adsterra_code(string $slot): string { adsterra_seed_395(); if ($slot === 'smartlink') adsterra_smartlink_seed_396(); if ($slot === 'painel_banner') painel_banner_seed_424(); if ($slot === 'socialbar') socialbar_seed_432(); try { return trim((string)(setting_get('adsterra_' . $slot) ?? '')); } catch (Throwable $e) { return ''; } }
+// Pedido nº 432 (dono, 2026-12-29): NOVA ZONA SOCIAL BAR da Adsterra —
+// zona SocialBar_1, ID 33189003, ATIVA na conta do dono (a conta nao
+// oferece Interstitial; a Social Bar e o formato que renderiza DENTRO
+// da pagina e funciona no navegador interno do Facebook). Codigo
+// OFICIAL copiado EXATAMENTE como a Adsterra fornece:
+// <script data-cfasync="false" src="https://carwheelcn.com/14/35891ae2780429a7de45debb64984063"></script>
+// Zona PROPRIA no gerenciador (adsterra_socialbar, campo + liga/desliga
+// proprios), ja nasce com esse codigo salvo e LIGADA (aplicacao unica
+// abaixo, mesmo padrao dos nº 395/424: so grava se o campo estiver
+// vazio e so liga se o liga/desliga nunca foi salvo; depois disso o
+// campo e 100% editavel pelo dono e nunca e sobrescrito).
+function adsterra_socialbar_code_432(): string { return '<script data-cfasync="false" src="https://carwheelcn.com/14/35891ae2780429a7de45debb64984063"></script>'; }
+function socialbar_seed_432(): void { static $ran432 = false; if ($ran432) return; $ran432 = true; try { if ((string)(setting_get('adsterra_socialbar432_done') ?? '') !== '') return; if (trim((string)(setting_get('adsterra_socialbar') ?? '')) === '') setting_set('adsterra_socialbar', adsterra_socialbar_code_432()); $on432 = setting_get('adsterra_socialbar_on'); if ($on432 === null || (string)$on432 === '') setting_set('adsterra_socialbar_on', '1'); setting_set('adsterra_socialbar432_done', (string)time()); } catch (Throwable $e) {} }
+// Social Bar no ar: ela e uma BARRINHA SOBRE A PAGINA (formato de
+// impressao/renderizacao, NAO se amarra a clique nenhum) — por isso o
+// codigo oficial entra CRU no fim do <body> das paginas publicas, como
+// o formato manda, SEM wrapper de slot (ad_wrap_418), SEM ouvinte de
+// clique e SEM lista branca: 'Ver grupo', 'Entrar no grupo' e os botoes
+// de cookies seguem 100% limpos. Exclusoes IGUAIS as das outras zonas:
+// ads_excluded_area_414() devolve '' no PORTAO +18 (nº 414) e no
+// PAINEL DO USUARIO (nº 411 — a excecao do painel e SO o banner do
+// nº 424); o layout tambem nao chama esta funcao no admin, no portao
+// nem no painel. Zona desligada no gerenciador ou campo vazio = ''.
+function adsterra_socialbar_432(): string { if (ads_excluded_area_414() || !ads_consent_ok() || !adsterra_on_408('socialbar')) return ''; $code432 = adsterra_code('socialbar'); if ($code432 === '') return ''; return '<!-- ad-zone432:socialbar -->' . $code432; }
 function smartlink_partner_button_396(): string { return ''; }
 // Pedido nº 426 (dono, 2026-12-29): a caixinha 'Conteudo parceiro' do
 // nº 396 SAIU — ela era um botao/link com a URL do Smartlink na inicial,
@@ -1985,6 +2009,7 @@ function adsterra_zones_408(): array { return [
  'entre_cards' => 'Entre os cards — anúncio do TAMANHO DE UM CARD dentro da grade de grupos (cole um Native Banner da Adsterra; aparece no meio dos cartões das listas e da inicial, nº 418)',
  'entre_fileiras' => 'Entre as fileiras — banner FININHO entre as fileiras/seções de cards (cole um banner fino da Adsterra, ex. 728x90 ou 320x50, nº 418)',
  'fim' => 'Fim de página — banner antes do rodapé (todas as páginas públicas)',
+ 'socialbar' => 'Social Bar — barrinha sobre a página (zona SocialBar_1, ID 33189003, Adsterra; código oficial carregado no fim do body das páginas públicas, como o formato manda; formato de impressão, NÃO se amarra a clique nenhum — Ver grupo, Entrar no grupo e cookies seguem limpos; NUNCA no portão +18 e NUNCA no painel do usuário, nº 432)',
  'painel_banner' => 'Painel do usuário — UM banner de impressão entre o cartão do grupo e o bloco verde "Por que destacar" (EXCEÇÃO do nº 424 ao nº 411; formato de banner, ex. 320x50 ou 300x250; SÓ este banner entra no painel — popunder, Smartlink e os demais formatos seguem proibidos lá)',
  'popunder' => 'Popunder — carregador no fim da página',
  'smartlink' => 'Smartlink (Direct Link) — regra FINAL do nº 429: dispara SOMENTE nos botões de navegação/estrutura do site (Ranking, logo/cabeçalho, Meu Painel, menus e gaveta lateral, seletores de plataforma, busca, categorias, menu inferior e rodapé) e NUNCA no botão Ver grupo (cards, listas, busca, categoria, relacionados, Premium e Ranking), NUNCA no botão Entrar/Entrar no grupo (página do grupo ou qualquer outro lugar) e NUNCA nos botões de cookies (Aceitar/Recusar/Configurar/Salvar)',

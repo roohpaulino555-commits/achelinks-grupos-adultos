@@ -259,7 +259,7 @@ function layout(string $title, string $body, array $seo = []): void {
         . '</div>'
         . '<p class="footer231-legal">© AcheLinks Grupos VIP · Todos os direitos reservados · Feito no Brasil</p>'
         . '</div></footer>')
-        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . (($isAdminPage || $isGate414) ? '' : shopee_flow_script()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : smartlink_group_script_409()) . (($isAdminPage || $isGate414) ? '' : cookie_consent_176()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : adsterra_popunder() . ads_click_guard_430()) . '</body></html>';
+        . ($isAdminPage ? '' : '<nav class="bottom-nav"><a href="' . e(site_base()) . '/"><span class="b-icon">' . icon_svg('home', 'ic ic-nav') . '</span>Início</a><a class="b-center" href="?p=cadastrar-grupo"><span class="b-icon">' . icon_svg('plus', 'ic ic-nav') . '</span>Divulgar</a><a href="?p=painel"><span class="b-icon">' . icon_svg('user', 'ic ic-nav') . '</span>Meu Painel</a></nav>') . $ageOverlay393 . (($isAdminPage || $isGate414) ? '' : shopee_flow_script()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : smartlink_group_script_409()) . (($isAdminPage || $isGate414) ? '' : cookie_consent_176()) . (($isAdminPage || $isPainel411 || $isGate414) ? '' : adsterra_popunder() . ads_click_guard_430() . adsterra_socialbar_432()) . '</body></html>';
 }
 
 
@@ -3103,7 +3103,7 @@ if ($p === 'admin') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_adsterra'])) {
         if (!admin_csrf_ok()) { $adsterraMsg = '<p class="err">Sessão vencida (CSRF). Recarregue a página e tente de novo. Nada foi salvo.</p>'; }
         else {
-            foreach (['topo','meio_native','meio_banner','entre_cards','entre_fileiras','fim','painel_banner','popunder','smartlink'] as $slotAds) { setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? ''))); setting_set('adsterra_' . $slotAds . '_on', isset($_POST['adsterra_' . $slotAds . '_on']) ? '1' : '0'); }
+            foreach (['topo','meio_native','meio_banner','entre_cards','entre_fileiras','fim','socialbar','painel_banner','popunder','smartlink'] as $slotAds) { setting_set('adsterra_' . $slotAds, trim((string)($_POST['adsterra_' . $slotAds] ?? ''))); setting_set('adsterra_' . $slotAds . '_on', isset($_POST['adsterra_' . $slotAds . '_on']) ? '1' : '0'); }
             header('Location: ?p=admin&aba=adsterra&adsterra=ok'); exit;
         }
     }
