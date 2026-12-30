@@ -882,8 +882,9 @@ if ($p === 'ranking') {
     $rkJoin186 = function (array $g): string {
         return '<a class="rk186-join" data-no-smartlink429="1" href="' . e(group_url($g)) . '">Ver grupo</a>';
     };
+    // Pedido nº 431 (dono, 2026-12-29): Ranking continua ordenando pelos cliques REAIS (fetch acima, clicks DESC), mas a QUANTIDADE de cliques nao aparece mais pro publico por enquanto — funcao retorna vazio; a contagem segue guardada e visivel no painel/admin.
     $rkClicks186 = function (array $g): string {
-        return '<span class="rk186-clicks">' . icon_svg('zap') . ' ' . number_format((int)$g['clicks'], 0, ',', '.') . ' cliques</span>';
+        return '';
     };
     $body186 = '<style>'
         . '.rk186-wrap{max-width:680px;margin:0 auto}'
@@ -1038,10 +1039,8 @@ if ($p === 'grupo') {
         . '<h1 class="detail-name">' . e($g['name']) . '</h1>'
         . '<a class="detail-cat" href="?p=home">' . e($g['category']) . ($place ? ' · ' . e($place) : '') . '</a>'
         . (($gold || $isNewD) ? '<p class="detail-badges">' . $gold . $isNewD . '</p>' : '')
-        . '<div class="detail-stats">'
-        . '<div class="detail-stat"><strong>' . number_format((int)$g['views'], 0, ',', '.') . '</strong><span>visualizações</span></div>'
-        . '<div class="detail-stat"><strong>' . number_format((int)$g['clicks'], 0, ',', '.') . '</strong><span>cliques em Entrar</span></div>'
-        . '</div></div>';
+        // Pedido nº 431 (dono, 2026-12-29): caixinhas publicas de visualizacoes e cliques ESCONDIDAS por enquanto — register_group_view e a contagem de cliques continuam rodando e guardando os numeros reais (visiveis no Meu Painel/admin); quando o dono pedir, voltam com o historico acumulado.
+        . '</div>';
     // Pedido nº 209: CURTIR (coracao) e SALVAR com contadores REAIS
     // (COUNT das tabelas group_likes209/group_saves209) e estado de
     // quem esta vendo (curtido/salvo em destaque). Salvar deslogado
@@ -1846,7 +1845,7 @@ if ($p === 'cadastrar-grupo') {
         $previewCard = '<div class="pv-wrap"><h2 class="pv-title">Prévia do seu anúncio</h2><p class="meta">É assim que o seu grupo vai aparecer no site. A prévia muda na hora, conforme você preenche o nome, a descrição e a foto — antes de você concluir e publicar.</p>'
             . '<article class="card card-v3 pv-card"><span class="card-round"><img class="card-round-img" id="pvPhoto" width="96" height="96" src="' . e($pvDefaultPhoto) . '" alt="Prévia da foto do grupo"></span>'
             . '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3 id="pvName">' . e($reg['name'] !== '' ? $reg['name'] : 'Nome do grupo') . '</h3>'
-            . '<p class="card-summary" id="pvSummary">Grupo adulto +18</p><p class="meta card-stats">' . icon_svg('eye') . ' <strong>0 visualizações</strong></p></div></div>'
+            . '<p class="card-summary" id="pvSummary">Grupo adulto +18</p></div></div>' // Pedido nº 431: previa sem numero publico de visualizacoes
             . '<span class="btn-join-card">Entrar no grupo</span></div></article></div>';
         $previewScript = '<script>(function(){var n=document.getElementById("regName"),d=document.getElementById("regDescription"),f=document.getElementById("regPhoto"),pn=document.getElementById("pvName"),ps=document.getElementById("pvSummary"),pp=document.getElementById("pvPhoto"),rp=document.getElementById("regPhotoImg"),rn=document.getElementById("regPhotoName");if(!n||!pn)return;var defPhoto=pp.getAttribute("src");function summ(){var s=(d?d.value:"").replace(/\s+/g," ").trim();if(s.length>=10){var parts=s.split(/[.!?,;:]/);var first=(parts[0]||s).trim();if(first.length>=4)s=first;}if(s.length<10){s="Grupo adulto +18";}var w=s.split(/\s+/).filter(Boolean);if(w.length>5)w=w.slice(0,5);return w.join(" ").replace(/[ .,;:!?]+$/,"");}function upd(){var nm=(n.value||"").trim()||"Nome do grupo";pn.textContent=nm;if(rn)rn.textContent=nm;ps.textContent=summ();}[n,d].forEach(function(el){if(el){el.addEventListener("input",upd);el.addEventListener("change",upd);}});if(f){f.addEventListener("change",function(){if(f.files&&f.files[0]){var u120=URL.createObjectURL(f.files[0]);pp.src=u120;if(rp)rp.src=u120;}else{pp.src=defPhoto;if(rp)rp.src=defPhoto;}});}upd();})();</script>';
         // Pedido nº 102: validacao VISIVEL na pagina (JS) — antes, faltando
