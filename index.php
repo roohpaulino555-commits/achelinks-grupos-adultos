@@ -1,5 +1,53 @@
 <?php
 declare(strict_types=1);
+// Pedido nº 435: PREVIA EXCLUSIVA do link curto whatsappdadebora.
+// Quando o pedido chega pelo subdomínio curto, o site responde com uma
+// pagina de PASSAGEM propria, ANTES de qualquer sessao, contagem ou
+// layout do site principal: ela carrega SOMENTE as og tags dela —
+// titulo 'Grupos da Débora', SEM descricao nenhuma (sem meta
+// description, sem og:description, sem twitter:description) e sem
+// nenhuma palavra proibida no texto — mantendo a imagem de previa do
+// nº 419 (grupos-vip-previa-whatsapp.jpg). Quem compartilha esse link
+// (Facebook/WhatsApp) le a previa DESTA pagina; a pessoa que clica e
+// encaminhada na hora (meta refresh + JS, com link manual de reserva)
+// pra inicial do site principal, repassando a query original (ref/utm),
+// onde a visita e contada do jeito de sempre — a passagem em si NAO
+// conta visita nem muda nenhuma metrica. As og tags e os titulos de
+// SEO do site principal (gruposvip) NAO mudam em nada (decisao do
+// nº 393): esta previa especial vale SO pro host do link curto.
+$host435 = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$host435 = (string)preg_replace('/:\d+$/', '', $host435);
+if ($host435 === 'whatsappdadebora.achelinks.com.br') {
+    $qs435 = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_QUERY) ?? '');
+    $dest435 = 'https://gruposvip.achelinks.com.br/' . ($qs435 !== '' ? '?' . $qs435 : '');
+    $destE435 = htmlspecialchars($dest435, ENT_QUOTES, 'UTF-8');
+    $img435 = 'https://gruposvip.achelinks.com.br/assets/grupos-vip-previa-whatsapp.jpg?v=419';
+    header('Content-Type: text/html; charset=UTF-8');
+    header('X-Robots-Tag: noindex, follow');
+    echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>Grupos da Débora</title>'
+        . '<meta name="robots" content="noindex,follow">'
+        . '<meta property="og:type" content="website">'
+        . '<meta property="og:title" content="Grupos da Débora">'
+        . '<meta property="og:url" content="https://whatsappdadebora.achelinks.com.br/">'
+        . '<meta property="og:image" content="' . $img435 . '">'
+        . '<meta property="og:image:width" content="554"><meta property="og:image:height" content="554"><meta property="og:image:type" content="image/jpeg">'
+        . '<meta property="og:image:alt" content="Grupos da Débora">'
+        . '<meta name="twitter:card" content="summary">'
+        . '<meta name="twitter:title" content="Grupos da Débora">'
+        . '<meta name="twitter:image" content="' . $img435 . '">'
+        . '<meta name="twitter:image:alt" content="Grupos da Débora">'
+        . '<meta http-equiv="refresh" content="0;url=' . $destE435 . '">'
+        . '</head><body style="margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#fff;color:#1c2420;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box">'
+        . '<main><img src="' . $img435 . '" alt="Grupos da Débora" width="120" height="120" style="border-radius:24px">'
+        . '<h1 style="font-size:1.6rem;margin:18px 0 8px">Grupos da Débora</h1>'
+        . '<p style="margin:0 0 20px;color:#6f7a73">Você está sendo direcionado…</p>'
+        . '<p><a href="' . $destE435 . '" style="display:inline-block;background:#c10f1e;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:12px">Continuar</a></p></main>'
+        . '<script>window.location.replace(' . json_encode($dest435, JSON_INVALID_UTF8_SUBSTITUTE) . ');</script>'
+        . '</body></html>';
+    exit;
+}
 // Pedido nº 34: sessao segura (cookie HttpOnly, SameSite e Secure no HTTPS).
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
     'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')]);
