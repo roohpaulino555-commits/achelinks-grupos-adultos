@@ -7296,7 +7296,8 @@ function fb_promo_mark_posted_172(int $queueId, string $postUrl = ''): bool {
         . ($isNew ? '<span class="new-ribbon new-ribbon-round">NOVO</span>' : '') . '</span>';
     // Pedido nº 137 (2026-12-23, CORRECAO do nº 136): o contador do CARTAO mostra SO o olhinho com o total de IMPRESSOES reais do grupo (impressions, cada exibicao do cartao nas listas, contadas por record_impressions — que ja inclui a exibicao atual). VISUALIZACOES e CLIQUES NAO aparecem no cartao: ficam DENTRO da pagina do grupo (os dois contadores la) e seguem no Meu Painel e nas Analises/admin, sem mudanca.
     // Pedido nº 168: cartao publico sem rotulo — so o olhinho + o numero.
-    $stats = '<p class="meta card-stats">' . platform_badge($g) . ' ' . icon_svg('eye') . ' <strong>' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</strong></p>';
+    // Pedido nº 431 (dono, 2026-12-29): numeros publicos de visualizacoes/impressoes/cliques ESCONDIDOS por enquanto — o cartao mostra SO o selo da plataforma. A contagem de impressions/views/clicks CONTINUA registrada e guardada (record_impressions, register_group_view e cliques seguem intactos) e segue visivel no Meu Painel e no admin; quando o dono pedir, o numero real acumulado volta a aparecer.
+    $stats = '<p class="meta card-stats">' . platform_badge($g) . '</p>';
     // Pedido nº 43: CARTAO INTEIRO CLICAVEL. O .card-link e um link so,
     // com ::after cobrindo todo o <article> (stretched link): clicar na
     // foto, no nome, no resuminho, nos cliques ou em qualquer area vazia
@@ -7381,7 +7382,7 @@ function premium_card(array $g): string {
         . '<div class="pcard-head">'
         . '<h3 class="pcard-name">' . e($g['name']) . '</h3>'
         . '<p class="pcard-summary">' . e($desc162) . '</p></div></div>'
-        . '<div class="pcard-foot"><span class="pcard-clicks">' . icon_svg('eye') . ' ' . number_format((int)($g['impressions'] ?? 0), 0, ',', '.') . '</span>'
+        . '<div class="pcard-foot">' // Pedido nº 431: olhinho + impressoes escondidos do publico (contagem continua guardada)
         . '<a class="pcard-join join-plat-' . group_platform($g) . '" data-no-smartlink429="1" href="' . e(group_url($g)) . '">' . icon_svg('message') . ' Ver grupo</a></div></article>';
 }
 
